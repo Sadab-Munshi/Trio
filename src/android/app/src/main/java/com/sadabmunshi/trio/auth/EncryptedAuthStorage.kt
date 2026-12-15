@@ -36,11 +36,14 @@ class EncryptedAuthStorage internal constructor(
         val encoded = preferences.getString(SESSION_KEY, null) ?: return null
         return try {
             json.decodeFromString(UserSession.serializer(), encoded)
-        } catch (failure: Exception) {
-            // Do not silently treat a corrupt encrypted credential as an absent
-            // session: that would hide storage/serialization failures and could
-            // leave callers believing a login succeeded.
-            throw IllegalStateException("Could not read the encrypted Supabase session", failure)
+        } catch (_: Exception) {
+            // A malformed credential must never be imported as an authenticated
+            // session. Remove only this invalid value so the SDK can finish
+            // startup as signed out instead of crashing its autoload coroutine.
+            check(preferences.edit().remove(SESSION_KEY).commit()) {
+                "Could not clear the invalid encrypted Supabase session"
+            }
+            null
         }
     }
 

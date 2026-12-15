@@ -500,6 +500,11 @@ class MainActivity : ComponentActivity() {
         // Non-null and fully initialized — proven by the guard above.
         val app = requireNotNull(application as? TrioApp)
 
+        // [TrioAuth] Only after the database/safe-mode gates: auth callback
+        // exchange needs the encrypted session store and must not bypass the
+        // existing startup protections. Normal minis:// links are untouched.
+        com.sadabmunshi.trio.auth.handleTrioAuthCallback(this, intent)
+
         // Parse deep link from launch intent. A real deep-link in the
         // launch intent always wins over a saved-state restore (the
         // user explicitly tapped a link). Otherwise, if we were killed
@@ -817,7 +822,9 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra("shared_content", false)) {
             com.sadabmunshi.trio.share.ShareCoordinator.processPendingShare(this)
         }
-        handleDeepLink(intent.data)
+        if (!com.sadabmunshi.trio.auth.handleTrioAuthCallback(this, intent)) {
+            handleDeepLink(intent.data)
+        }
         raiseA11yRepairPrompt(intent)
     }
 

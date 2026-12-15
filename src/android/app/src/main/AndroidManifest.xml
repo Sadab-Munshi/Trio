@@ -257,6 +257,16 @@
                     android:host="oauth"
                     android:path="/callback" />
             </intent-filter>
+            <!-- Trio Supabase PKCE callback; kept separate from the existing minis:// filter. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="trio"
+                    android:host="oauth"
+                    android:path="/callback" />
+            </intent-filter>
         </activity>
 
         <!-- T-android-dynamic-app-icon: launcher-icon aliases. Exactly

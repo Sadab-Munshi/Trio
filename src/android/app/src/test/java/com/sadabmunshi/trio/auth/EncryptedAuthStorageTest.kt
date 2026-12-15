@@ -5,6 +5,7 @@ import com.sadabmunshi.trio.ProductionSources
 import io.github.jan.supabase.auth.user.UserSession
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -50,11 +51,11 @@ class EncryptedAuthStorageTest {
     }
 
     @Test
-    fun `encrypted auth storage refuses malformed persisted session`() = runBlocking {
+    fun `malformed persisted session is cleared without authenticating`() = runBlocking {
         preferences.edit().putString("auth_session", "not-json").commit()
 
-        val failure = runCatching { EncryptedAuthStorage(preferences).loadSession() }.exceptionOrNull()
-        assertTrue(failure is IllegalStateException)
+        assertNull(EncryptedAuthStorage(preferences).loadSession())
+        assertFalse(preferences.contains("auth_session"))
     }
 
     @Test
