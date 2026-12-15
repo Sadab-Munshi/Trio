@@ -14,6 +14,9 @@
   six-digit email OTP, PKCE, encrypted session/verifier storage, consent and
   name onboarding, and Settings sign-out. Exact redirect, SDK pins, blank-config
   fallback, and resend/throttling behavior are recorded in the agent guide.
+- Phase 2, Part 2 profile sync: authenticated PostgREST profile fetch/upsert,
+  consent/name gating, per-user encrypted offline completion cache, and quiet
+  last-seen update. Next: app_config/quota launch checks.
 
 ## Next (in order)
 1. app_config fetch and local cache in the app; minimum-version and
@@ -45,3 +48,7 @@
   navigation order; About now reports config presence state using booleans only.
   GitHub variable metadata was inaccessible (403); next: confirm the repo vars
   and install a rebuilt debug APK.
+- 2026-12-15 — Phase 2 Part 2 profile sync (09db28a): added authenticated
+  `user_profiles` fetch/upsert, encrypted per-user onboarding cache, and
+  best-effort `last_seen_at`; the consent checkbox explicitly records both
+  timestamps per owner approval. Next: app_config/quota launch checks.
