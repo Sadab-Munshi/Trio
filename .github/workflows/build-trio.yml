@@ -177,6 +177,7 @@ jobs:
       - name: Assemble signed release APK
         if: steps.signing.outputs.configured == 'true'
         working-directory: src/android
+        shell: bash
         env:
           TRIO_KEYSTORE_PATH: ${{ runner.temp }}/trio-release.p12
           TRIO_KEYSTORE_PASSWORD: ${{ secrets.TRIO_KEYSTORE_PASSWORD }}
@@ -184,26 +185,129 @@ jobs:
           TRIO_KEY_PASSWORD: ${{ secrets.TRIO_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew \
-            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
-            -Dorg.gradle.workers.max=2 \
-            -Dorg.gradle.parallel=false \
-            --stacktrace --console=plain :app:assembleRelease 2>&1 \
-            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleRelease.log"
+
+          run_gradle_with_network_retries() {
+            local log_file="$1"
+            shift
+            local retry_pattern='Could not resolve|Could not GET|was not found in any of the following sources|timed out|Connection reset|Read timed out|503|429'
+            local tmp_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+            local attempt attempt_log gradle_status tee_status
+            local -a pipeline_status
+
+            : > "$log_file"
+            for attempt in 1 2 3; do
+              attempt_log="$(mktemp "$tmp_dir/trio-gradle-attempt.XXXXXX")"
+              printf 'Gradle attempt %d/3: %s\n' "$attempt" "$*" | tee -a "$log_file"
+
+              set +e
+              ./gradlew \
+                "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+                "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+                -Dorg.gradle.workers.max=2 \
+                -Dorg.gradle.parallel=false \
+                -Dorg.gradle.internal.http.connectionTimeout=60000 \
+                -Dorg.gradle.internal.http.socketTimeout=120000 \
+                "$@" 2>&1 | tee -a "$log_file" "$attempt_log"
+              pipeline_status=( "${PIPESTATUS[@]}" )
+              set -e
+
+              gradle_status="${pipeline_status[0]}"
+              tee_status="${pipeline_status[1]}"
+              if (( tee_status != 0 )); then
+                rm -f "$attempt_log"
+                printf 'tee failed with status %s; not retrying.\n' "$tee_status" >&2
+                return "$tee_status"
+              fi
+              if (( gradle_status == 0 )); then
+                rm -f "$attempt_log"
+                return 0
+              fi
+
+              if ! grep -Eiq "$retry_pattern" "$attempt_log"; then
+                rm -f "$attempt_log"
+                printf 'Gradle failed with status %s; no retryable network/resolution marker in this attempt.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              rm -f "$attempt_log"
+              if (( attempt == 3 )); then
+                printf 'Gradle failed with status %s after 3 network/resolution attempts.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              printf 'Retryable dependency/network failure; retrying in 30 seconds (%d/3 attempts used).\n' "$attempt" | tee -a "$log_file"
+              sleep 30
+            done
+          }
+
+          run_gradle_with_network_retries \
+            "$GITHUB_WORKSPACE/ci-logs/gradle-assembleRelease.log" \
+            --stacktrace --console=plain :app:assembleRelease
 
       - name: Assemble debug APK (no complete signing secrets)
         if: steps.signing.outputs.configured != 'true'
         working-directory: src/android
+        shell: bash
         run: |
           set -euo pipefail
-          ./gradlew \
-            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
-            -Dorg.gradle.workers.max=2 \
-            -Dorg.gradle.parallel=false \
-            --stacktrace --console=plain :app:assembleDebug 2>&1 \
-            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleDebug.log"
+
+          run_gradle_with_network_retries() {
+            local log_file="$1"
+            shift
+            local retry_pattern='Could not resolve|Could not GET|was not found in any of the following sources|timed out|Connection reset|Read timed out|503|429'
+            local tmp_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+            local attempt attempt_log gradle_status tee_status
+            local -a pipeline_status
+
+            : > "$log_file"
+            for attempt in 1 2 3; do
+              attempt_log="$(mktemp "$tmp_dir/trio-gradle-attempt.XXXXXX")"
+              printf 'Gradle attempt %d/3: %s\n' "$attempt" "$*" | tee -a "$log_file"
+
+              set +e
+              ./gradlew \
+                "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+                "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+                -Dorg.gradle.workers.max=2 \
+                -Dorg.gradle.parallel=false \
+                -Dorg.gradle.internal.http.connectionTimeout=60000 \
+                -Dorg.gradle.internal.http.socketTimeout=120000 \
+                "$@" 2>&1 | tee -a "$log_file" "$attempt_log"
+              pipeline_status=( "${PIPESTATUS[@]}" )
+              set -e
+
+              gradle_status="${pipeline_status[0]}"
+              tee_status="${pipeline_status[1]}"
+              if (( tee_status != 0 )); then
+                rm -f "$attempt_log"
+                printf 'tee failed with status %s; not retrying.\n' "$tee_status" >&2
+                return "$tee_status"
+              fi
+              if (( gradle_status == 0 )); then
+                rm -f "$attempt_log"
+                return 0
+              fi
+
+              if ! grep -Eiq "$retry_pattern" "$attempt_log"; then
+                rm -f "$attempt_log"
+                printf 'Gradle failed with status %s; no retryable network/resolution marker in this attempt.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              rm -f "$attempt_log"
+              if (( attempt == 3 )); then
+                printf 'Gradle failed with status %s after 3 network/resolution attempts.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              printf 'Retryable dependency/network failure; retrying in 30 seconds (%d/3 attempts used).\n' "$attempt" | tee -a "$log_file"
+              sleep 30
+            done
+          }
+
+          run_gradle_with_network_retries \
+            "$GITHUB_WORKSPACE/ci-logs/gradle-assembleDebug.log" \
+            --stacktrace --console=plain :app:assembleDebug
 
       - name: Stage APK for artifact and release
         id: stage-apk
@@ -400,15 +504,67 @@ jobs:
 
       - name: Run debug unit tests (non-blocking)
         working-directory: src/android
+        shell: bash
         run: |
           set -euo pipefail
-          ./gradlew \
-            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
-            -Dorg.gradle.workers.max=2 \
-            -Dorg.gradle.parallel=false \
-            --stacktrace --console=plain :app:testDebugUnitTest 2>&1 \
-            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-testDebugUnitTest.log"
+
+          run_gradle_with_network_retries() {
+            local log_file="$1"
+            shift
+            local retry_pattern='Could not resolve|Could not GET|was not found in any of the following sources|timed out|Connection reset|Read timed out|503|429'
+            local tmp_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+            local attempt attempt_log gradle_status tee_status
+            local -a pipeline_status
+
+            : > "$log_file"
+            for attempt in 1 2 3; do
+              attempt_log="$(mktemp "$tmp_dir/trio-gradle-attempt.XXXXXX")"
+              printf 'Gradle attempt %d/3: %s\n' "$attempt" "$*" | tee -a "$log_file"
+
+              set +e
+              ./gradlew \
+                "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+                "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+                -Dorg.gradle.workers.max=2 \
+                -Dorg.gradle.parallel=false \
+                -Dorg.gradle.internal.http.connectionTimeout=60000 \
+                -Dorg.gradle.internal.http.socketTimeout=120000 \
+                "$@" 2>&1 | tee -a "$log_file" "$attempt_log"
+              pipeline_status=( "${PIPESTATUS[@]}" )
+              set -e
+
+              gradle_status="${pipeline_status[0]}"
+              tee_status="${pipeline_status[1]}"
+              if (( tee_status != 0 )); then
+                rm -f "$attempt_log"
+                printf 'tee failed with status %s; not retrying.\n' "$tee_status" >&2
+                return "$tee_status"
+              fi
+              if (( gradle_status == 0 )); then
+                rm -f "$attempt_log"
+                return 0
+              fi
+
+              if ! grep -Eiq "$retry_pattern" "$attempt_log"; then
+                rm -f "$attempt_log"
+                printf 'Gradle failed with status %s; no retryable network/resolution marker in this attempt.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              rm -f "$attempt_log"
+              if (( attempt == 3 )); then
+                printf 'Gradle failed with status %s after 3 network/resolution attempts.\n' "$gradle_status" | tee -a "$log_file"
+                return "$gradle_status"
+              fi
+
+              printf 'Retryable dependency/network failure; retrying in 30 seconds (%d/3 attempts used).\n' "$attempt" | tee -a "$log_file"
+              sleep 30
+            done
+          }
+
+          run_gradle_with_network_retries \
+            "$GITHUB_WORKSPACE/ci-logs/gradle-testDebugUnitTest.log" \
+            --stacktrace --console=plain :app:testDebugUnitTest
 
       - name: Upload unit-test logs
         if: always()
