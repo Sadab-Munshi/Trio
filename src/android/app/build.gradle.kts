@@ -26,6 +26,14 @@ val appCustomization = Properties().apply {
 fun customizationValue(key: String): String =
     (appCustomization.getProperty(key) ?: "").replace("\"", "\\\"")
 
+// Optional Supabase Auth configuration. These are public client values, not
+// service-role secrets; a missing value leaves sign-in disabled without
+// affecting the normal app entry point.
+fun supabaseBuildValue(name: String): String =
+    ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
+        .trim().replace("\\", "\\\\").replace("\"", "\\\"")
+        .replace("\n", "\\n").replace("\r", "\\r")
+
 android {
     namespace = "com.sadabmunshi.trio"
     // Match the r28 toolchain used by deps/build_proot.sh; keeping this exact
@@ -74,6 +82,14 @@ android {
         // install starts on; the user can switch to beta in About.
         buildConfigField("String", "RELEASE_REPO", "\"Sadab-Munshi/Trio\"")
         buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
+
+        // Supabase Auth remains opt-in when both public build values are blank.
+        buildConfigField("String", "SUPABASE_URL", "\"${supabaseBuildValue("SUPABASE_URL")}\"")
+        buildConfigField(
+            "String",
+            "SUPABASE_PUBLISHABLE_KEY",
+            "\"${supabaseBuildValue("SUPABASE_PUBLISHABLE_KEY")}\"",
+        )
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -572,6 +588,11 @@ dependencies {
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")
+
+    // Supabase Auth 3.0.3 is aligned with the pinned Kotlin/coroutines/
+    // serialization baseline; use its matching Ktor OkHttp engine.
+    implementation("io.github.jan-tennert.supabase:auth-kt:3.0.3")
+    implementation("io.ktor:ktor-client-okhttp:3.0.2")
 
     // Kotlinx Serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")

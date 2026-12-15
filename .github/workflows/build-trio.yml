@@ -195,6 +195,8 @@ jobs:
           TRIO_KEYSTORE_PASSWORD: ${{ secrets.TRIO_KEYSTORE_PASSWORD }}
           TRIO_KEY_ALIAS: ${{ secrets.TRIO_KEY_ALIAS }}
           TRIO_KEY_PASSWORD: ${{ secrets.TRIO_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
 
@@ -260,6 +262,9 @@ jobs:
         if: steps.signing.outputs.configured != 'true'
         working-directory: src/android
         shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
 
@@ -517,6 +522,9 @@ jobs:
       - name: Run debug unit tests (non-blocking)
         working-directory: src/android
         shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
 
