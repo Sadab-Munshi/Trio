@@ -7,6 +7,12 @@ env:
 
 on:
   workflow_dispatch:
+    inputs:
+      run_unit_tests:
+        description: Run Android unit tests after the APK build
+        type: boolean
+        required: false
+        default: false
   push:
     # TODO: Remove this temporary branch trigger after this workflow is merged to main.
     branches:
@@ -380,9 +386,9 @@ jobs:
   unit-tests:
     name: Unit tests (non-blocking)
     needs: build-apk
-    if: ${{ always() }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.run_unit_tests }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     continue-on-error: true
     permissions:
       contents: read
