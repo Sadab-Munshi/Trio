@@ -21,7 +21,7 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -184,7 +184,12 @@ jobs:
           TRIO_KEY_PASSWORD: ${{ secrets.TRIO_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew --stacktrace --console=plain :app:assembleRelease 2>&1 \
+          ./gradlew \
+            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.workers.max=2 \
+            -Dorg.gradle.parallel=false \
+            --stacktrace --console=plain :app:assembleRelease 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleRelease.log"
 
       - name: Assemble debug APK (no complete signing secrets)
@@ -192,7 +197,12 @@ jobs:
         working-directory: src/android
         run: |
           set -euo pipefail
-          ./gradlew --stacktrace --console=plain :app:assembleDebug 2>&1 \
+          ./gradlew \
+            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.workers.max=2 \
+            -Dorg.gradle.parallel=false \
+            --stacktrace --console=plain :app:assembleDebug 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleDebug.log"
 
       - name: Stage APK for artifact and release
@@ -268,7 +278,7 @@ jobs:
     needs: build-apk
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     continue-on-error: true
     permissions:
       contents: read
@@ -392,7 +402,12 @@ jobs:
         working-directory: src/android
         run: |
           set -euo pipefail
-          ./gradlew --stacktrace --console=plain :app:testDebugUnitTest 2>&1 \
+          ./gradlew \
+            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            "-Pkotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC" \
+            -Dorg.gradle.workers.max=2 \
+            -Dorg.gradle.parallel=false \
+            --stacktrace --console=plain :app:testDebugUnitTest 2>&1 \
             | tee "$GITHUB_WORKSPACE/ci-logs/gradle-testDebugUnitTest.log"
 
       - name: Upload unit-test logs
