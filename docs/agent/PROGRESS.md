@@ -16,17 +16,17 @@
   fallback, and resend/throttling behavior are recorded in the agent guide.
 - Phase 2, Part 2 profile sync: authenticated PostgREST profile fetch/upsert,
   consent/name gating, per-user encrypted offline completion cache, and quiet
-  last-seen update. Next: app_config/quota launch checks.
+  last-seen update.
+- Phase 2, Part 2 launch checks: cached app_config with a numeric minimum-version
+  gate, parallel quota RPC, and suspension screen with optional reason/sign-out.
 
 ## Next (in order)
-1. app_config fetch and local cache in the app; minimum-version and
-   suspended-user checks at launch.
-2. Edge Functions: llm-proxy (quota, kill switch, usage recording),
+1. Edge Functions: llm-proxy (quota, kill switch, usage recording),
    oauth-google, oauth-microsoft (encrypt tokens), mcp-broker.
-3. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
-4. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
+2. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
+3. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
    approval cards for write actions, opt-in chat sync, remote error logs.
-5. Separate static admin website (users, models, connector marketplace).
+4. Separate static admin website (users, models, connector marketplace).
 
 ## Known open items
 - Palette: accent colors are still close to the original app; the intended
@@ -52,3 +52,7 @@
   `user_profiles` fetch/upsert, encrypted per-user onboarding cache, and
   best-effort `last_seen_at`; the consent checkbox explicitly records both
   timestamps per owner approval. Next: app_config/quota launch checks.
+- 2026-12-15 — Phase 2 Part 2 launch checks (9dfa563): added cached/default
+  app_config, numeric SemVer update gate, parallel quota RPC, and suspended
+  account reason/sign-out UI. Next: Edge Functions llm-proxy, oauth-google,
+  oauth-microsoft, and mcp-broker.
