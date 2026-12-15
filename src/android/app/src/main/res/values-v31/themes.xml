@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash first frame: use the selected Trio light palette. -->
+<resources>
+    <style name="Theme.Trio" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/trio_window_background</item>
+        <item name="android:colorBackground">@color/trio_window_background</item>
+        <item name="android:colorAccent">@color/trio_primary</item>
+        <item name="android:windowSplashScreenBackground">@color/trio_window_background</item>
+    </style>
+</resources>

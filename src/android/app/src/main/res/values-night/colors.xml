@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="trio_primary">#6A94CE</color>
+    <color name="trio_window_background">#000000</color>
     <!--
       T-android-shortcut-icons-blank: night-theme glyph color for the
       app-icon shortcut adaptive icons — light glyph on the dark night

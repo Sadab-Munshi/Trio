@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- T153 — dark-mode window theme.
-     The default values/themes.xml inherits from `Material.Light.NoActionBar`,
-     so even on a system in dark mode the first frame shown by the OS (cold
-     start, Activity recreation, OS-driven cross-fades between Activities)
-     paints a white window background, which then flashes through every
-     in-app NavHost transition until the Composition catches up.
-     Override here so `night` configurations land on a true dark base
-     theme: window background is the solid black we use for ChatColors
-     dark `background`, status / nav bars stay translucent so the
-     edge-to-edge theming in MainActivity continues to draw behind them. -->
+<!-- T153 — dark-mode window theme. The OS-painted first frame (cold
+     start, Activity recreation, cross-fades between Activities) uses the
+     same dark base as TrioTheme; edge-to-edge system bars remain controlled
+     by MainActivity. -->
 <resources>
     <style name="Theme.Trio" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:windowBackground">@color/trio_window_background</item>
+        <item name="android:colorBackground">@color/trio_window_background</item>
+        <item name="android:colorAccent">@color/trio_primary</item>
     </style>
 </resources>

@@ -18,124 +18,112 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Accent: iOS blue, desaturated. [T-android-accent-blue-parity]
-//
-// Was a teal (#2E8B8B / #4DD9D9) that predated iOS settling on blue. The hue
-// now comes from iOS Assets.xcassets/AccentColor.colorset (sRGB components
-// r0.212 g0.525 b0.933 -> #3686EE light, r0.329 g0.565 b0.894 -> #5490E4 dark),
-// but iOS's saturation (84% / 73%) read as glaring on Android's darker
-// surfaces, so SATURATION is dialled back ~30% with hue and lightness kept:
-//   light  #3686EE  S84% L57%  ->  #528AD2  S59% L57%
-//   dark   #5490E4  S73% L61%  ->  #6A94CE  S51% L61%
-//
-// Lightness is deliberately NOT raised, which is the other way to "lighten".
-// It would have softened dark mode further but pushed light-mode contrast on
-// white from 3.62 to 2.62 — below WCAG AA's 4.5 for text. Desaturating keeps
-// dark mode at 5.93 (passing) and leaves light mode where it was.
-//
-// Names keep the `Teal` prefix only to avoid churning 90+ call sites; the
-// value is the contract, not the name.
-private val TealPrimary = Color(0xFF528AD2)
-private val TealOnPrimary = Color(0xFFFFFFFF)
-private val TealPrimaryContainer = Color(0xFFB2DFDB)
-private val TealOnPrimaryContainer = Color(0xFF00332F)
-private val TealSecondary = Color(0xFF4A6360)
-private val TealOnSecondary = Color(0xFFFFFFFF)
-private val TealSecondaryContainer = Color(0xFFCCE8E4)
-private val TealOnSecondaryContainer = Color(0xFF05201D)
-private val TealTertiary = Color(0xFF46617A)
-private val TealOnTertiary = Color(0xFFFFFFFF)
-private val TealTertiaryContainer = Color(0xFFCDE5FF)
-private val TealOnTertiaryContainer = Color(0xFF001D32)
-private val TealBackground = Color(0xFFF5FAFA)
-private val TealOnBackground = Color(0xFF171D1C)
-private val TealSurface = Color(0xFFF5FAFA)
-private val TealOnSurface = Color(0xFF171D1C)
-private val TealSurfaceVariant = Color(0xFFDAE5E2)
-private val TealOnSurfaceVariant = Color(0xFF3F4947)
-private val TealOutline = Color(0xFF6F7977)
+// Trio's fixed Material 3 brand palette. The Android accent follows the
+// shared widget palette: a restrained Trio blue in light and dark appearances.
+// Keep the neutral grouped surfaces so chat cards and settings retain their
+// established light/dark contrast; only the semantic M3 roles use the blue
+// family. Dynamic color is intentionally not applied here.
+private val TrioLightPrimary = Color(0xFF528AD2)
+private val TrioLightOnPrimary = Color(0xFFFFFFFF)
+private val TrioLightPrimaryContainer = Color(0xFFD9E8FA)
+private val TrioLightOnPrimaryContainer = Color(0xFF173B61)
+private val TrioLightSecondary = Color(0xFF4F6680)
+private val TrioLightOnSecondary = Color(0xFFFFFFFF)
+private val TrioLightSecondaryContainer = Color(0xFFDEE7F1)
+private val TrioLightOnSecondaryContainer = Color(0xFF1E2D3E)
+private val TrioLightTertiary = Color(0xFF625D88)
+private val TrioLightOnTertiary = Color(0xFFFFFFFF)
+private val TrioLightTertiaryContainer = Color(0xFFE4E0FA)
+private val TrioLightOnTertiaryContainer = Color(0xFF272344)
+private val TrioLightOnBackground = Color(0xFF1D2430)
+private val TrioLightOnSurface = Color(0xFF1D2430)
+private val TrioLightOnSurfaceVariant = Color(0xFF49515D)
 
-private val TealDarkPrimary = Color(0xFF6A94CE)
-private val TealDarkOnPrimary = Color(0xFF003737)
-private val TealDarkPrimaryContainer = Color(0xFF1A6B6B)
-private val TealDarkOnPrimaryContainer = Color(0xFFB2DFDB)
-private val TealDarkSecondary = Color(0xFFB1CCC8)
-private val TealDarkOnSecondary = Color(0xFF1C3532)
-private val TealDarkSecondaryContainer = Color(0xFF334B48)
-private val TealDarkOnSecondaryContainer = Color(0xFFCCE8E4)
-private val TealDarkBackground = Color(0xFF0E1514)
-private val TealDarkOnBackground = Color(0xFFDEE4E2)
-private val TealDarkSurface = Color(0xFF0E1514)
-private val TealDarkOnSurface = Color(0xFFDEE4E2)
-private val TealDarkSurfaceVariant = Color(0xFF3F4947)
-private val TealDarkOnSurfaceVariant = Color(0xFFBEC9C6)
-private val TealDarkOutline = Color(0xFF899390)
+private val TrioDarkPrimary = Color(0xFF6A94CE)
+private val TrioDarkOnPrimary = Color(0xFF0C2036)
+private val TrioDarkPrimaryContainer = Color(0xFF304F74)
+private val TrioDarkOnPrimaryContainer = Color(0xFFD9E8FA)
+private val TrioDarkSecondary = Color(0xFFBBC9D9)
+private val TrioDarkOnSecondary = Color(0xFF293548)
+private val TrioDarkSecondaryContainer = Color(0xFF3A4C62)
+private val TrioDarkOnSecondaryContainer = Color(0xFFE0E8F2)
+private val TrioDarkTertiary = Color(0xFFC9C4E8)
+private val TrioDarkOnTertiary = Color(0xFF302B4C)
+private val TrioDarkTertiaryContainer = Color(0xFF494364)
+private val TrioDarkOnTertiaryContainer = Color(0xFFE6E1FF)
+private val TrioDarkOnBackground = Color(0xFFE3E5EA)
+private val TrioDarkOnSurface = Color(0xFFE3E5EA)
+private val TrioDarkOnSurfaceVariant = Color(0xFFC5C8CF)
 
 // Neutral grouped-card surfaces (iOS-style system-grouped background).
-// Override Material3's tonal `surfaceContainer*` so cards don't pick up the
-// teal primary tint.
 // Light: page = #F2F2F7 gray, card = white
 // Dark:  page = #000, card = #1C1C1E
 private val NeutralGroupedBg = Color(0xFFF2F2F7)
 private val NeutralGroupedCard = Color(0xFFFFFFFF)
 private val NeutralGroupedCardElevated = Color(0xFFF7F7FA)
 private val NeutralOutline = Color(0xFFD1D1D6)
+private val NeutralOutlineVariant = Color(0xFFC4CAD3)
 
 private val NeutralDarkGroupedBg = Color(0xFF000000)
 private val NeutralDarkGroupedCard = Color(0xFF1C1C1E)
 private val NeutralDarkGroupedCardElevated = Color(0xFF2C2C2E)
-private val NeutralDarkOutline = Color(0xFF38383A)
+private val NeutralDarkOutline = Color(0xFF8B929E)
+private val NeutralDarkOutlineVariant = Color(0xFF454A53)
 
 private val LightColorScheme = lightColorScheme(
-    primary = TealPrimary,
-    onPrimary = TealOnPrimary,
-    primaryContainer = TealPrimaryContainer,
-    onPrimaryContainer = TealOnPrimaryContainer,
-    secondary = TealSecondary,
-    onSecondary = TealOnSecondary,
-    secondaryContainer = TealSecondaryContainer,
-    onSecondaryContainer = TealOnSecondaryContainer,
-    tertiary = TealTertiary,
-    onTertiary = TealOnTertiary,
-    tertiaryContainer = TealTertiaryContainer,
-    onTertiaryContainer = TealOnTertiaryContainer,
+    primary = TrioLightPrimary,
+    onPrimary = TrioLightOnPrimary,
+    primaryContainer = TrioLightPrimaryContainer,
+    onPrimaryContainer = TrioLightOnPrimaryContainer,
+    secondary = TrioLightSecondary,
+    onSecondary = TrioLightOnSecondary,
+    secondaryContainer = TrioLightSecondaryContainer,
+    onSecondaryContainer = TrioLightOnSecondaryContainer,
+    tertiary = TrioLightTertiary,
+    onTertiary = TrioLightOnTertiary,
+    tertiaryContainer = TrioLightTertiaryContainer,
+    onTertiaryContainer = TrioLightOnTertiaryContainer,
     background = NeutralGroupedBg,
-    onBackground = TealOnBackground,
+    onBackground = TrioLightOnBackground,
     surface = NeutralGroupedBg,
-    onSurface = TealOnSurface,
+    onSurface = TrioLightOnSurface,
     surfaceVariant = NeutralGroupedCard,
-    onSurfaceVariant = TealOnSurfaceVariant,
+    onSurfaceVariant = TrioLightOnSurfaceVariant,
     surfaceContainerLowest = NeutralGroupedBg,
     surfaceContainerLow = NeutralGroupedCard,
     surfaceContainer = NeutralGroupedCard,
     surfaceContainerHigh = NeutralGroupedCardElevated,
     surfaceContainerHighest = NeutralGroupedCardElevated,
     outline = NeutralOutline,
-    outlineVariant = NeutralOutline,
+    outlineVariant = NeutralOutlineVariant,
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TealDarkPrimary,
-    onPrimary = TealDarkOnPrimary,
-    primaryContainer = TealDarkPrimaryContainer,
-    onPrimaryContainer = TealDarkOnPrimaryContainer,
-    secondary = TealDarkSecondary,
-    onSecondary = TealDarkOnSecondary,
-    secondaryContainer = TealDarkSecondaryContainer,
-    onSecondaryContainer = TealDarkOnSecondaryContainer,
+    primary = TrioDarkPrimary,
+    onPrimary = TrioDarkOnPrimary,
+    primaryContainer = TrioDarkPrimaryContainer,
+    onPrimaryContainer = TrioDarkOnPrimaryContainer,
+    secondary = TrioDarkSecondary,
+    onSecondary = TrioDarkOnSecondary,
+    secondaryContainer = TrioDarkSecondaryContainer,
+    onSecondaryContainer = TrioDarkOnSecondaryContainer,
+    tertiary = TrioDarkTertiary,
+    onTertiary = TrioDarkOnTertiary,
+    tertiaryContainer = TrioDarkTertiaryContainer,
+    onTertiaryContainer = TrioDarkOnTertiaryContainer,
     background = NeutralDarkGroupedBg,
-    onBackground = TealDarkOnBackground,
+    onBackground = TrioDarkOnBackground,
     surface = NeutralDarkGroupedBg,
-    onSurface = TealDarkOnSurface,
+    onSurface = TrioDarkOnSurface,
     surfaceVariant = NeutralDarkGroupedCard,
-    onSurfaceVariant = TealDarkOnSurfaceVariant,
+    onSurfaceVariant = TrioDarkOnSurfaceVariant,
     surfaceContainerLowest = NeutralDarkGroupedBg,
     surfaceContainerLow = NeutralDarkGroupedCard,
     surfaceContainer = NeutralDarkGroupedCard,
     surfaceContainerHigh = NeutralDarkGroupedCardElevated,
     surfaceContainerHighest = NeutralDarkGroupedCardElevated,
     outline = NeutralDarkOutline,
-    outlineVariant = NeutralDarkOutline,
+    outlineVariant = NeutralDarkOutlineVariant,
 )
 
 // App-wide FAB accent color (warm beige, matching iOS New Chat button).
