@@ -5,10 +5,10 @@ platform: ios,macos
 source: src/ios/Debug/DebugJSONRPC.swift, src/shared/manual/concepts/skills.md
 see_also: concepts/skills.md, cli/trio-bonjour.md, recipes/ios-dev-in-trio.md
 
-iCTRL (github.com/OpenMinis/iCtrl, a separate Trio project, not part of Trio) is an XCUITest runner on the iPhone that serves a JSON-RPC 2.0 API on port 8200: tap, type, swipe, read the view tree, screenshot, launch apps. Trio drives it from the shell. Facts below come from the iCTRL README and the `ictrl-phone-control` SKILL.md; for how to drive the phone, read the skill, not this page.
+iCTRL (github.com/OpenMinis/iCtrl, a separate OpenMinis project, not part of the Trio app) is an XCUITest runner on the iPhone that serves a JSON-RPC 2.0 API on port 8200: tap, type, swipe, read the view tree, screenshot, launch apps. Trio drives it from the shell. Facts below come from the iCTRL README and the `ictrl-phone-control` SKILL.md; for how to drive the phone, read the skill, not this page.
 
 ## 怎么用 / driving it (model)
-- The full operating manual is served by the runner itself, no pairing: `curl -s http://127.0.0.1:8200/skill` (method list: `/schema`). If the skill is installed, it is `/var/trio/skills/ictrl-phone-control/SKILL.md` (`ls /var/trio/skills`). It is not in the TrioSkills repository.
+- The full operating manual is served by the runner itself, no pairing: `curl -s http://127.0.0.1:8200/skill` (method list: `/schema`). If the skill is installed, it is `/var/trio/skills/ictrl-phone-control/SKILL.md` (`ls /var/trio/skills`). It is not in the OpenMinis/MinisSkills community catalog.
 - Inside Trio use the static CLI from the device: `wget -qO ictrl http://127.0.0.1:8200/skill/clients/cli; wget -qO ictrl.sh http://127.0.0.1:8200/skill/clients/cli.sh; sh ictrl.sh pair`, then `sh ictrl.sh call device_info`. Run it through `sh ictrl.sh` (files arrive without the exec bit).
 - Pairing: the phone shows a pairing notification; the user long-presses it → ✅ Allow (phone unlocked). The key is cached and expires only after 30 days unused; pair again only when a call returns 401.
 - Not reachable (`/schema` gives no answer): the runner is not running, or it stopped (see below). Every request is encrypted; there is no plain HTTP path.

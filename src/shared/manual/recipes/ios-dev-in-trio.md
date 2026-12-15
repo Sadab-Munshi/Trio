@@ -5,7 +5,7 @@ platform: ios,macos
 source: src/ios/Agent/Session/SkillStore.swift, src/ios/Views/Skills/SkillsManagementView.swift, deps/ish/asbestos/guest-arm64/gen.c
 see_also: concepts/skills.md, recipes/ictrl-phone-control.md, cli/trio-bonjour.md, faq/ish-limits.md
 
-Building, signing and installing iOS apps from Trio is done with the official skill `ios-dev` (github.com/OpenMinis/MinisSkills, folder `ios-dev`; import it in Settings → Skills (`trio://settings/skills`) → "+" → "Trio Skills / Trio 技能", see concepts/skills.md). Once installed, read `/var/trio/skills/ios-dev/SKILL.md` and follow it; it ships `scripts/doctor.py` as the first self-check. Points from that SKILL.md the user usually asks about:
+Building, signing and installing iOS apps from Trio is covered by the `ios-dev` skill in the external OpenMinis/MinisSkills community catalog (folder `ios-dev`; import it in Settings → Skills (`trio://settings/skills`) → "+" → "Trio Skills / Trio 技能", see concepts/skills.md). Once installed, read `/var/trio/skills/ios-dev/SKILL.md` and follow it; it ships `scripts/doctor.py` as the first self-check. Points from that SKILL.md the user usually asks about:
 
 ## ios-dev 能做什么 / scope (from the skill)
 - On the phone, no Mac or Xcode: compile ObjC / C with clang + lld from a `project.yaml`, package an IPA, get a development certificate + profile, sign, install onto the user's own iPhone, read the app list back.
@@ -18,7 +18,7 @@ Building, signing and installing iOS apps from Trio is done with the official sk
 - Error codes such as 409, `-21669`, `-80045`: see the skill's Key facts and `references/account.md`; run `python3 scripts/doctor.py` first.
 
 ## ish-pkgs 源与 ipatool / the ish-pkgs apk repository
-Trio publishes prebuilt aarch64 packages for the Trio shell at github.com/OpenMinis/ish-pkgs (signed apk repository). Add it once:
+The Trio shell's signed Alpine package repository is maintained separately by OpenMinis at https://github.com/OpenMinis/ish-pkgs. Add it once:
 ```sh
 wget -O /etc/apk/keys/ish-pkgs.rsa.pub https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main/ish-pkgs.rsa.pub
 echo "https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main" >> /etc/apk/repositories

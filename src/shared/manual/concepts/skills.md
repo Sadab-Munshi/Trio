@@ -1,5 +1,5 @@
-# Skill 体系与官方仓库 / skills and the official repository
-keywords: skill, skills, 技能, 技能库, SKILL.md, TrioSkills, 官方仓库, official repo, OpenMinis/MinisSkills, github, 安装 skill, 导入, import, 添加到 trio, 更新, 卸载, 删除, available_skills, more skills not shown, 触发, trigger, 不触发, 斜杠, slash, /技能名, skill-creator, 创建 skill, 打包, 分享, zip, 贡献, contribute, pull request, 第三方 skill, 风险, Trio Skills, trio://settings/skills, 备份, 同步, 被清空
+# Skill 体系与社区目录 / skills and the community catalog
+keywords: skill, skills, 技能, 技能库, SKILL.md, TrioSkills, 社区技能目录, community skills catalog, OpenMinis/MinisSkills, github, 安装 skill, 导入, import, 添加到 trio, 更新, 卸载, 删除, available_skills, more skills not shown, 触发, trigger, 不触发, 斜杠, slash, /技能名, skill-creator, 创建 skill, 打包, 分享, zip, 贡献, contribute, pull request, 第三方 skill, 风险, Trio Skills, trio://settings/skills, 备份, 同步, 被清空
 kind: concept
 platform: ios,macos,android,windows
 source: src/ios/Agent/Session/SkillStore.swift, src/ios/Views/Skills/SkillsManagementView.swift, src/ios/Agent/Chat/AIChatViewModel+SlashCommands.swift, src/ios/Agent/Backup/BackupExporter.swift, src/ios/Shared/DeepLinkRouter.swift, src/android/app/src/main/java/com/sadabmunshi/trio/data/repository/SkillRepository.kt, src/android/app/src/main/java/com/sadabmunshi/trio/ui/settings/TrioSkillsBrowserScreen.kt, src/android/app/src/main/java/com/sadabmunshi/trio/ui/chat/ChatViewModelSlashExt.kt, src/android/app/src/main/java/com/sadabmunshi/trio/backup/BackupExporter.kt, src/windows/crates/trio-agent/src/session/skills.rs, src/windows/crates/trio-agent/src/session/skill_github.rs, src/windows/crates/trio-agent/src/session/slash.rs, src/windows/crates/trio-ui/src/skills/mod.rs
@@ -7,8 +7,8 @@ see_also: concepts/directories.md, deeplinks/routes.md
 
 A skill is a folder of instructions (and optional scripts) the model reads when a task matches. Installed skills are global: every chat sees them, and deleting a chat does not delete them.
 
-## 官方来源 / where to get skills
-- Official repository: https://github.com/OpenMinis/MinisSkills - one folder per skill. Look here first.
+## 社区技能目录 / community skills catalog
+- Public skills catalog maintained by OpenMinis: https://github.com/OpenMinis/MinisSkills. It is separate from the Trio app repository; each skill has its own folder.
 <!--@platform ios,macos-->
 - In the app: Settings → Skills (`trio://settings/skills`) → "+" → "Trio Skills / Trio 技能": a browser on that repository. Open a skill's folder and tap "Import This / 导入此项"; an installed skill of the same name asks to update.
 <!--@end-->
@@ -18,7 +18,7 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 <!--@platform windows-->
 - In the app: Settings → Skills → "Trio Skills": a list of that repository's skills with an Import button on each.
 <!--@end-->
-- Finding an official skill (for the model):
+- Finding a skill in the community catalog (for the model):
   - List the folders: `curl -s https://api.github.com/repos/OpenMinis/MinisSkills/contents` (unauthenticated GitHub API, rate-limited per IP), or `gh api repos/OpenMinis/MinisSkills/contents` when `gh` is installed and logged in, or open the repository page with `trio-browser-use`.
   - Read a candidate's `description`: `curl -s https://raw.githubusercontent.com/OpenMinis/MinisSkills/main/<folder>/SKILL.md | head -20`.
   - Found one: tell the user its name and what it does, and ask them to import it in the app (the in-app entry above). The user installs it because its scripts will run in their shell. There is no command or tool for the model to install a skill; do not `git clone` or copy it into /var/trio/skills and treat it as installed.
@@ -46,7 +46,7 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 <!--@end-->
 
 ## 安装、更新、卸载 / install, update, remove
-- Official browser (above).
+- In-app browser for the external community catalog (above).
 - GitHub link: Settings → Skills → Import → GitHub URL of a SKILL.md (`github.com/user/repo/blob/main/<skill>/SKILL.md`); the other files of that folder are downloaded too.
 - Paste SKILL.md text, or pick a file: `SKILL.md`, `.skill` or `.zip`.
 - By hand: create `/var/trio/skills/<name>/SKILL.md`; the app picks up new folders when it reloads skills (launch, return to the app, or Rescan on the skill page).
@@ -57,7 +57,7 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 - The system prompt has a "Skills:" section with `<available_skills>`: name, description (its first 300 characters, cut at a punctuation mark where possible) and path of each skill. The instructions themselves are not in the prompt: read the SKILL.md in full before using a skill.
 - A SKILL.md may also set `triggers:` (short trigger words, a comma-separated string or a YAML list), shown next to the description, at most 50 characters in total (extra items are dropped). Put the most important "when to use" words at the start of the description.
 - At most 20 are listed. With 20 or fewer enabled, all of them, newest first. With more: built-in skills, then up to 10 changed in the last 7 days, then the most used (a use = reading its SKILL.md). Then one line: `N more skills not shown above: <names>. List or search /var/trio/skills/ to find the rest.`
-- The Skills section also says: when no installed skill fits the task, look for an official skill in the GitHub repository https://github.com/OpenMinis/MinisSkills (how: "Finding an official skill" above).
+- The Skills section also says: when no installed skill fits the task, look in the external OpenMinis/MinisSkills community catalog (how: "Finding a skill in the community catalog" above).
 - So a skill missing from the list may still be installed: `ls /var/trio/skills`, `rg -il '<keyword>' /var/trio/skills/*/SKILL.md`.
 <!--@platform ios,macos,android-->
 - Typing `/` in the composer lists the enabled skills; picking one only inserts `/<name> ` into the message. The app runs nothing: the model sees the text and decides to read that SKILL.md.
@@ -77,7 +77,7 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 <!--@platform android,windows-->
 - Share: the skill's page → export as .zip; the other person imports the .zip.
 <!--@end-->
-- Contribute to the official repository: a pull request to OpenMinis/MinisSkills. Its README's checklist: lower-case kebab-case folder name, SKILL.md with `name` and `description`, body under 500 lines (more in `references/`), no secrets, scripts in `scripts/`.
+- Contribute to the external OpenMinis/MinisSkills community catalog with a pull request. Its README's checklist: lower-case kebab-case folder name, SKILL.md with `name` and `description`, body under 500 lines (more in `references/`), no secrets, scripts in `scripts/`.
 
 ## 排障 / troubleshooting
 - Does not trigger: not in the listed 20 (search as above), switched off for this chat, or a vague description. Name the skill in the request.
@@ -88,10 +88,10 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 <!--@end-->
 
 ## 常见问法
-- 官方 skill 在哪 / where are the official skills
+- 社区 skill 在哪 / where are the community skills
 - 这个怎么添加到 trio / how do I install this skill
 - 怎么打包技能库 / 怎么分享 skill / how do I share a skill
 - skill 不触发 / 为什么没用我装的 skill / my skill is not used
 - 装了 skill 看不到 / installed skill does not show up
 - 怎么写一个 skill / how do I create a skill
-- 怎么给官方仓库贡献 skill / contribute a skill to TrioSkills
+- 怎么给社区技能目录贡献 skill / contribute a skill to the community catalog

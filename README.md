@@ -23,8 +23,6 @@ Official website: **[trio.app](https://trio.app)**
   <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
 </a>
 
-![Trio for Android](assets/screenshots.png)
-
 ---
 
 ## What it does
@@ -52,7 +50,7 @@ A few things people use it for:
 - **Automate device workflows** — combine the Linux shell, Android integrations,
   and skills to handle repeatable tasks.
 
-**→ [OpenMinis/AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** — a curated,
+**External community resource: [OpenMinis/AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** — a curated,
 community-contributed collection of use cases and workflows across health,
 productivity, research, finance and developer tooling.
 
@@ -70,9 +68,10 @@ for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run
 Trio as-is.** Skills that have been adapted to Trio's tools simply run better —
 they can reach the Linux shell, device integrations and native offloads directly.
 
-**→ [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — skills
-adapted for Trio alongside ones built for it from scratch, covering TTS, search,
-media downloads, health analysis, cloud APIs and more.
+**External skills catalog: [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — maintained by
+OpenMinis as a separate community project, with skills adapted for Trio alongside
+ones built for it from scratch, covering TTS, search, media downloads, health
+analysis, cloud APIs and more.
 
 ---
 
@@ -157,7 +156,7 @@ been changed as part of the Android-focused documentation cleanup.
   [GitHub Issues](https://github.com/Sadab-Munshi/Trio/issues)
 
 This repository is a mirror of a private development tree, so it **does not
-accept pull requests** — there is nowhere for them to land. Issues are the way
-to shape the product, and [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
-and [MinisSkills](https://github.com/OpenMinis/MinisSkills) both do take
-contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
+accept pull requests** — there is nowhere for them to land. GitHub Issues are the
+way to shape the Trio app; the separate [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
+and [MinisSkills](https://github.com/OpenMinis/MinisSkills) community projects
+accept contributions to their own catalogs. See [CONTRIBUTING.md](CONTRIBUTING.md).

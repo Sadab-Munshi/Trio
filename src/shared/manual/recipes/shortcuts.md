@@ -66,7 +66,7 @@ On the Mac the same actions are built into the app; their behaviour on macOS is 
 - Another app's result into one fixed chat: run that app's action, then Follow Up Session with that chat and the result as Prompt.
 
 ## 让 Trio 写快捷指令 / have Trio build a shortcut
-Official skill `shortcuts-builder` (https://github.com/OpenMinis/MinisSkills/tree/main/shortcuts-builder; not preinstalled - Settings → Skills → Trio Skills, see concepts/skills.md). What it does:
+Community skill `shortcuts-builder` from the external OpenMinis/MinisSkills catalog (https://github.com/OpenMinis/MinisSkills/tree/main/shortcuts-builder; not preinstalled - Settings → Skills → Trio Skills, see concepts/skills.md). What it does:
 - decides first whether the job fits a shortcut (pure shortcut, shortcut + Trio, or not a shortcut);
 - asks what is missing, plans the action chain, writes unsigned XML to `/var/trio/attachments/shortcut/drafts/` and validates it;
 - signs only if the user wants a finished `.shortcut`, with a backend the user picks: their own Mac over SSH, or the third-party HubSign (the draft is uploaded; needs explicit consent). The product lands in `/var/trio/attachments/shortcut/`; the first import needs one tap on Allow.

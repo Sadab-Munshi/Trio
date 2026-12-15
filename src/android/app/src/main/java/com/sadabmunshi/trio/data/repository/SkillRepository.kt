@@ -483,7 +483,7 @@ class SkillRepository(private val context: Context) {
 
         return buildString {
             append("Skills:\n")
-            append("Reusable instruction sets stored at /var/trio/skills/<name>/SKILL.md. Read the SKILL.md file to load full instructions before using a skill. If no installed skill fits the task, try finding an official skill in the GitHub repo https://github.com/OpenMinis/MinisSkills.\n\n")
+            append("Reusable instruction sets stored at /var/trio/skills/<name>/SKILL.md. Read the SKILL.md file to load full instructions before using a skill. If no installed skill fits the task, try the external OpenMinis community catalog at https://github.com/OpenMinis/MinisSkills (separate from the Trio app repository).\n\n")
             append(xml)
             if (hasMore) {
                 val selectedIds = selected.mapTo(HashSet(selected.size)) { it.id }

@@ -43,8 +43,9 @@ android {
         applicationId = "com.sadabmunshi.trio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "1.16-beta.10"
+        // Keep the Android versionCode monotonic so existing installs can update.
+        versionCode = 49
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

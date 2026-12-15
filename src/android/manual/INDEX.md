@@ -92,6 +92,7 @@ note: rg -i '<word>' /var/trio/docs/INDEX.md, then open the listed file
 - command: README.md, cli/_gotchas.md, cli/_map.md
 - command list: cli/_map.md
 - commands: cli/_map.md
+- community skills catalog: concepts/skills.md
 - config: cli/trio-config.md
 - confirmation timed out: errors/config-errors.md
 - contacts: cli/android-contacts.md
@@ -214,7 +215,6 @@ note: rg -i '<word>' /var/trio/docs/INDEX.md, then open the listed file
 - numpy: faq/ish-limits.md
 - oauth: config/providers.md
 - obsidian: concepts/mounts.md
-- official repo: concepts/skills.md
 - offload placeholder: errors/tool-errors.md
 - offloads: concepts/directories.md, concepts/trio-url-scheme.md
 - old_string must not be empty: errors/tool-errors.md
@@ -413,7 +413,6 @@ note: rg -i '<word>' /var/trio/docs/INDEX.md, then open the listed file
 - 失效模型: faq/model-list.md
 - 存储占用: faq/ish-limits.md
 - 安装 skill: concepts/skills.md
-- 官方仓库: concepts/skills.md
 - 定时: cli/trio-scheduled.md
 - 定时任务: cli/trio-scheduled.md
 - 密码短语: faq/backup-restore.md
@@ -486,6 +485,7 @@ note: rg -i '<word>' /var/trio/docs/INDEX.md, then open the listed file
 - 百分号编码: concepts/trio-url-scheme.md
 - 目录: README.md, concepts/directories.md
 - 确认超时: errors/config-errors.md
+- 社区技能目录: concepts/skills.md
 - 禁用变量: config/envvars.md
 - 第三方 skill: concepts/skills.md
 - 编译失败: faq/ish-limits.md

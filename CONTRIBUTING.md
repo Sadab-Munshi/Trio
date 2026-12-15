@@ -20,12 +20,12 @@ Everything else. The product is shaped by what people report:
 - **[Open an issue](https://github.com/Sadab-Munshi/Trio/issues)** — bugs,
   crashes, papercuts, feature requests, questions about behaviour. A clear
   report is worth more to us than a patch, because it tells us what to build.
-- **Share what you have built** — real workflows and use cases go in
-  **[AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)**, which does
-  take contributions.
-- **Write a skill** — **[MinisSkills](https://github.com/OpenMinis/MinisSkills)**
-  also takes contributions, and skills are how most people extend Trio
-  without touching the app at all.
+- **Share what you have built** — real workflows and use cases go in the
+  separate **[AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** community
+  project, which accepts contributions.
+- **Write a skill** — the separate **[MinisSkills](https://github.com/OpenMinis/MinisSkills)**
+  catalog is maintained by OpenMinis and accepts contributions. Skills are how
+  most people extend Trio without touching the app at all.
 - **Talk to us** — the [Telegram group](https://t.me/+2NzhOJuzRyI1YmM1) is
   where most day-to-day discussion happens.
 
