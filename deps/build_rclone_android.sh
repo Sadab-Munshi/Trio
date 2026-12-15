@@ -31,12 +31,18 @@ SRC="$ROOT/deps/rclone-mobile"
 BUILD="$ROOT/deps/build/rclone"
 
 command -v go >/dev/null || { echo "error: go toolchain not found" >&2; exit 1; }
-command -v gomobile >/dev/null || {
-  echo "error: gomobile not installed. Run:" >&2
-  echo "  go install golang.org/x/mobile/cmd/gomobile@latest" >&2
+if ! command -v gomobile >/dev/null || ! command -v gobind >/dev/null; then
+  MOBILE_VERSION="${GOMOBILE_VERSION:-$(awk '$1 == "golang.org/x/mobile" { print $2; exit }' "$SRC/go.mod")}"
+  if [ -z "$MOBILE_VERSION" ]; then
+    echo "error: gomobile/gobind are missing and deps/rclone-mobile/go.mod has no pinned x/mobile version" >&2
+    exit 1
+  fi
+  echo "error: gomobile/gobind not installed. Install the pinned tools with:" >&2
+  echo "  go install golang.org/x/mobile/cmd/gomobile@${MOBILE_VERSION}" >&2
+  echo "  go install golang.org/x/mobile/cmd/gobind@${MOBILE_VERSION}" >&2
   echo "  gomobile init" >&2
   exit 1
-}
+fi
 [ -n "${ANDROID_NDK_HOME:-}${ANDROID_HOME:-}" ] || {
   echo "error: set ANDROID_NDK_HOME (or ANDROID_HOME) first" >&2; exit 1; }
 

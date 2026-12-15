@@ -12,12 +12,25 @@ Gradle.
 | Android SDK | compileSdk 36, targetSdk 35, minSdk 26 |
 | Android NDK | **r28+**; set `ANDROID_NDK_HOME` or install through the SDK Manager |
 | CMake | **3.22.1**; install through the SDK Manager |
-| Go + gomobile | **Go 1.25+**; install gomobile with `go install golang.org/x/mobile/cmd/gomobile@latest`, then run `gomobile init` |
+| Go + gomobile | **Go 1.25.5**; install `gomobile` and `gobind` at the `golang.org/x/mobile` version pinned in `deps/rclone-mobile/go.mod`, then run `gomobile init` |
 | Shell tools | `curl`, `tar`, `make`, `awk`, `sed` |
 
 Gradle comes from the wrapper (Gradle 8.11.1, AGP 8.7.3, Kotlin 2.1.0); do not
 install it separately. Only `arm64-v8a` is built, so use an arm64 device or
 emulator image.
+
+## Install Go mobile binding tools
+
+From the repository root after cloning, use the `golang.org/x/mobile` version
+already pinned by the rclone module for both tools. Avoid unpinned installs:
+they can require a newer Go toolchain than the one pinned by this repository.
+
+```sh
+MOBILE_VERSION="$(awk '$1 == "golang.org/x/mobile" { print $2; exit }' deps/rclone-mobile/go.mod)"
+go install "golang.org/x/mobile/cmd/gomobile@${MOBILE_VERSION}"
+go install "golang.org/x/mobile/cmd/gobind@${MOBILE_VERSION}"
+gomobile init
+```
 
 ## Clone and initialize PRoot
 
