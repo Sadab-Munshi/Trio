@@ -2852,4 +2852,5 @@
     <string name="empty_chat_hint_per_chat">每个会话独立拥有 **workspace**、**attachments**、**offloads**、**browser** 目录 — 会话结束时清理。</string>
     <string name="empty_chat_hint_shared">所有会话共用 **shared**、**skills**、**memory**、**mounts** — 跨会话持久保留。</string>
     <string name="chat_link_session_missing">该会话已不存在</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

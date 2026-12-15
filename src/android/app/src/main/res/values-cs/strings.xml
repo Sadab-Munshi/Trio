@@ -2777,4 +2777,5 @@
     <string name="empty_chat_hint_title">Rozvržení pracovního prostoru</string>
     <string name="empty_chat_hint_per_chat">Každá konverzace má vlastní složky **workspace**, **attachments**, **offloads** a **browser** – po skončení relace se vymažou.</string>
     <string name="empty_chat_hint_shared">Všechny konverzace sdílejí **shared**, **skills**, **memory** a **mounts** — trvale napříč relacemi.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

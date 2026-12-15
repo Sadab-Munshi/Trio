@@ -2745,4 +2745,5 @@
     <string name="empty_chat_hint_title">Structure de l’espace</string>
     <string name="empty_chat_hint_per_chat">Chaque conversation a ses propres dossiers **workspace**, **attachments**, **offloads** et **browser** — effacés à la fin de la session.</string>
     <string name="empty_chat_hint_shared">Toutes les conversations partagent **shared**, **skills**, **memory** et **mounts** — persistants entre sessions.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

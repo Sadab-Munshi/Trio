@@ -139,6 +139,8 @@ terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## License
 
+Based on OpenMinis (GPL-3.0).
+
 Trio is licensed under the **[GNU General Public License v3.0](LICENSE)**.
 The Android sandbox uses PRoot (GPLv2), not iSH. Other platform sources and
 dependencies remain in this repository and are outside the Android build

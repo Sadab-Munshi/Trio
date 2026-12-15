@@ -2739,4 +2739,5 @@
     <string name="empty_chat_hint_title">Layout ng workspace</string>
     <string name="empty_chat_hint_per_chat">May sariling **workspace**, **attachments**, **offloads**, at **browser** na folder ang bawat chat — binubura kapag natapos ang session.</string>
     <string name="empty_chat_hint_shared">Magkakabahagi ang lahat ng chat sa **shared**, **skills**, **memory**, at **mounts** — nananatili sa lahat ng session.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

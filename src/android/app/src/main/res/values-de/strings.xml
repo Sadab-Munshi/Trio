@@ -2745,4 +2745,5 @@
     <string name="empty_chat_hint_title">Arbeitsbereich-Struktur</string>
     <string name="empty_chat_hint_per_chat">Jeder Chat erhält eigene **workspace**-, **attachments**-, **offloads**- und **browser**-Ordner — werden mit Sitzungsende gelöscht.</string>
     <string name="empty_chat_hint_shared">Alle Chats teilen **shared**, **skills**, **memory** und **mounts** — sitzungsübergreifend persistent.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

@@ -432,6 +432,7 @@
     <string name="about_github_repository">GitHub Repository</string>
     <string name="about_version_format">Version %1$s (build %2$s)</string>
     <string name="about_built_format">Built %1$s</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 
     <!-- T172 — chat sheets i18n (MoveToSessionSheet / OffloadPermissionDialog /
          SessionSkillsSheet / SpeechLanguagePickerSheet / StandardChatSheet /

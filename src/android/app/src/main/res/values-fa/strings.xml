@@ -2737,4 +2737,5 @@
     <string name="empty_chat_hint_title">چیدمان فضای کاری</string>
     <string name="empty_chat_hint_per_chat">هر گفتگو پوشه‌های **فضای کاری**، **پیوست‌ها**، **فرمان‌های بومی** و **مرورگر** مخصوص به خود را دارد — که با پایان گفتگو پاک می‌شوند.</string>
     <string name="empty_chat_hint_shared">همهٔ گفتگوها **shared**، **skills**، **memory** و **mounts** را به‌طور مشترک دارند — ماندگار در میان گفتگوها.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

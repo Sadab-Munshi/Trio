@@ -2737,4 +2737,5 @@
     <string name="empty_chat_hint_title">Munkaterület elrendezése</string>
     <string name="empty_chat_hint_per_chat">Minden csevegés saját **workspace**, **attachments**, **offloads** és **browser** mappát kap – ezek a munkamenet végén törlődnek.</string>
     <string name="empty_chat_hint_shared">Minden csevegés közösen használja a **shared**, **skills**, **memory** és **mounts** mappát — ezek munkamenetek között is megmaradnak.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

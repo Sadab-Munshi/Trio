@@ -2779,4 +2779,5 @@
     <string name="empty_chat_hint_title">Układ obszaru roboczego</string>
     <string name="empty_chat_hint_per_chat">Każdy czat ma własne foldery **workspace**, **attachments**, **offloads** i **browser** — czyszczone po zakończeniu sesji.</string>
     <string name="empty_chat_hint_shared">Wszystkie czaty współdzielą **shared**, **skills**, **memory** i **mounts** — trwałe między sesjami.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

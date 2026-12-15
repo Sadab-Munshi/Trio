@@ -2780,4 +2780,5 @@
     <string name="empty_chat_hint_title">Структура рабочего пространства</string>
     <string name="empty_chat_hint_per_chat">У каждого чата есть собственные папки **рабочая область**, **вложения**, **offloads** и **браузер** — они очищаются по окончании сессии.</string>
     <string name="empty_chat_hint_shared">Все чаты используют общие **shared**, **skills**, **memory** и **mounts** — они сохраняются между сессиями.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

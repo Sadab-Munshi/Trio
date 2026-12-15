@@ -2739,4 +2739,5 @@
     <string name="empty_chat_hint_title">Çalışma alanı düzeni</string>
     <string name="empty_chat_hint_per_chat">Her sohbetin kendi **workspace**, **attachments**, **offloads** ve **browser** klasörleri vardır — oturum bitince silinir.</string>
     <string name="empty_chat_hint_shared">Tüm sohbetler **shared**, **skills**, **memory** ve **mounts** klasörlerini paylaşır — oturumlar arasında kalıcıdır.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

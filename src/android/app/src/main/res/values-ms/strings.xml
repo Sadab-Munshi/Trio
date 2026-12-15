@@ -2723,4 +2723,5 @@
     <string name="empty_chat_hint_title">Susun atur ruang kerja</string>
     <string name="empty_chat_hint_per_chat">Setiap sembang mendapat folder **workspace**, **attachments**, **offloads**, dan **browser** sendiri — dipadam apabila sesi tamat.</string>
     <string name="empty_chat_hint_shared">Semua sembang berkongsi **shared**, **skills**, **memory**, dan **mounts** — berterusan merentas sesi.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

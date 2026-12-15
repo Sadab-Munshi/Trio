@@ -1,4 +1,4 @@
-package com.openminis.app.ui.settings
+package com.sadabmunshi.trio.ui.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,10 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import com.openminis.app.AppBuildInfo
-import com.openminis.app.BuildConfig
-import com.openminis.app.R
-import com.openminis.app.ui.components.openExternalUrl
+import com.sadabmunshi.trio.AppBuildInfo
+import com.sadabmunshi.trio.BuildConfig
+import com.sadabmunshi.trio.R
+import com.sadabmunshi.trio.ui.components.openExternalUrl
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -100,9 +100,16 @@ fun AboutScreen(onBack: () -> Unit) {
                 )
             }
             Text(
-                stringResource(R.string.about_minis_tagline),
+                stringResource(R.string.about_trio_tagline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+            Text(
+                stringResource(R.string.about_original_project_attribution),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
@@ -118,7 +125,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 // LocalInAppBrowserLauncher ambient defaults to a no-op when
                 // no InAppBrowserHost is in the tree above this screen — and
                 // nothing wraps Settings, so the row used to be a dead tap.
-                onClick = { openExternalUrl(context, "https://github.com/OpenMinis/OpenMinis") },
+                onClick = { openExternalUrl(context, "https://github.com/Sadab-Munshi/Trio") },
                 trailing = { ExternalLinkIcon() },
                 showDivider = false,
             )

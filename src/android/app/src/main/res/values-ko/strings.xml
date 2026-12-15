@@ -2726,4 +2726,5 @@
     <string name="empty_chat_hint_title">워크스페이스 구성</string>
     <string name="empty_chat_hint_per_chat">각 대화마다 전용 **workspace**, **attachments**, **offloads**, **browser** 폴더 — 세션 종료 시 정리됩니다。</string>
     <string name="empty_chat_hint_shared">모든 대화가 **shared**, **skills**, **memory**, **mounts**를 공유 — 세션 간에 유지됩니다。</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

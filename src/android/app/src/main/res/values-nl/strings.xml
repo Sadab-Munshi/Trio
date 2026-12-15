@@ -2737,4 +2737,5 @@
     <string name="empty_chat_hint_title">Indeling van werkruimte</string>
     <string name="empty_chat_hint_per_chat">Elke chat krijgt eigen mappen voor **werkruimte**, **bijlagen**, **offloads** en **browser**, die worden gewist als de sessie eindigt.</string>
     <string name="empty_chat_hint_shared">Alle chats delen **shared**, **skills**, **memory** en **mounts** — blijvend over sessies heen.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

@@ -2744,4 +2744,5 @@
     <string name="empty_chat_hint_title">Tata letak ruang kerja</string>
     <string name="empty_chat_hint_per_chat">Setiap obrolan punya folder **workspace**, **attachments**, **offloads**, dan **browser** sendiri — dihapus saat sesi berakhir.</string>
     <string name="empty_chat_hint_shared">Semua obrolan berbagi **shared**, **skills**, **memory**, dan **mounts** — persisten lintas sesi.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

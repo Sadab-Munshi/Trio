@@ -2727,4 +2727,5 @@
     <string name="empty_chat_hint_title">ワークスペース構成</string>
     <string name="empty_chat_hint_per_chat">各会話に専用の **workspace**、**attachments**、**offloads**、**browser** フォルダ — セッション終了時に削除されます。</string>
     <string name="empty_chat_hint_shared">すべての会話で **shared**、**skills**、**memory**、**mounts** を共有 — セッションをまたいで保持されます。</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

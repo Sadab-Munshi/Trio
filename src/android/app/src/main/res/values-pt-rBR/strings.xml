@@ -2739,4 +2739,5 @@
     <string name="empty_chat_hint_title">Layout do workspace</string>
     <string name="empty_chat_hint_per_chat">Cada chat tem suas próprias pastas **workspace**, **attachments**, **offloads** e **browser** — apagadas quando a sessão termina.</string>
     <string name="empty_chat_hint_shared">Todos os chats compartilham **shared**, **skills**, **memory** e **mounts** — persistentes entre as sessões.</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>

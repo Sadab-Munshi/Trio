@@ -2723,4 +2723,5 @@
     <string name="empty_chat_hint_title">เลย์เอาต์พื้นที่ทำงาน</string>
     <string name="empty_chat_hint_per_chat">แต่ละแชทมีโฟลเดอร์ **workspace**, **attachments**, **offloads** และ **browser** ของตัวเอง — จะถูกลบเมื่อเซสชันสิ้นสุด</string>
     <string name="empty_chat_hint_shared">แชททั้งหมดใช้ **shared**, **skills**, **memory** และ **mounts** ร่วมกัน — คงอยู่ข้ามเซสชัน</string>
+    <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
 </resources>
