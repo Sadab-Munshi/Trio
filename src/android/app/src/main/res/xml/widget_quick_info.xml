@@ -2,7 +2,7 @@
 <!-- [FEAT-WIDGET-V1-ANDROID] updatePeriodMillis is 0 on purpose: the app redraws the widget when its data changes. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:configure="com.openminis.app.widget.WidgetConfigActivity"
+    android:configure="com.sadabmunshi.trio.widget.WidgetConfigActivity"
     android:initialLayout="@layout/widget_quick"
     android:minWidth="250dp"
     android:minHeight="40dp"

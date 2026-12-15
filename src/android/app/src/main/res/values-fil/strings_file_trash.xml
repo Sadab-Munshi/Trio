@@ -50,7 +50,7 @@
     <string name="file_trash_restore">I-restore</string>
     <string name="file_trash_restore_all">I-restore Lahat</string>
     <string name="file_trash_restore_to_shared">I-restore sa Shared na Folder</string>
-    <string name="file_trash_batch_footer">Ibinabalik ng I-restore ang mga file kung saan sila dati. Ang file na kinuha na ang pangalan ay babalik sa bagong pangalan; walang papalitan. Inilalagay sila ng I-restore sa Shared na Folder sa /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Ibinabalik ng I-restore ang mga file kung saan sila dati. Ang file na kinuha na ang pangalan ay babalik sa bagong pangalan; walang papalitan. Inilalagay sila ng I-restore sa Shared na Folder sa /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Burahin nang permanente?</string>
     <string name="file_trash_cannot_undo">Hindi ito maaaring i-undo.</string>
     <plurals name="file_trash_restored">

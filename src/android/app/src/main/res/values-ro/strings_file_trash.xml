@@ -53,7 +53,7 @@
     <string name="file_trash_restore">Restaurează</string>
     <string name="file_trash_restore_all">Restaurează tot</string>
     <string name="file_trash_restore_to_shared">Restaurează în dosarul partajat</string>
-    <string name="file_trash_batch_footer">Restaurează pune fișierele înapoi unde au fost. Un fișier al cărui nume este din nou ocupat revine cu un nume nou; nimic nu este înlocuit. Restaurează în dosarul partajat le pune în /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Restaurează pune fișierele înapoi unde au fost. Un fișier al cărui nume este din nou ocupat revine cu un nume nou; nimic nu este înlocuit. Restaurează în dosarul partajat le pune în /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Ștergi definitiv?</string>
     <string name="file_trash_cannot_undo">Această acțiune nu poate fi anulată.</string>
     <plurals name="file_trash_restored">

@@ -1,6 +1,6 @@
 ---
 name: 🐛 Bug Report
-about: Report a bug or unexpected behavior in Minis
+about: Report a bug or unexpected behavior in Trio
 title: "[Bug] "
 labels: ["bug", "triage"]
 ---
@@ -16,7 +16,7 @@ labels: ["bug", "triage"]
 |-------|-------|
 | Platform / 平台 | Android |
 | OS Version / 系统版本 | <!-- e.g. Android 15 --> |
-| Minis Version / 应用版本 | <!-- e.g. 1.2.3 (build 456) --> |
+| Trio Version / 应用版本 | <!-- e.g. 1.2.3 (build 456) --> |
 | Device Model / 设备型号 | <!-- e.g. Pixel 9 --> |
 
 ## 🔁 Steps to Reproduce / 重现步骤

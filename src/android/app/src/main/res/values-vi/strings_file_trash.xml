@@ -47,7 +47,7 @@
     <string name="file_trash_restore">Khôi phục</string>
     <string name="file_trash_restore_all">Khôi phục tất cả</string>
     <string name="file_trash_restore_to_shared">Khôi phục vào Thư mục dùng chung</string>
-    <string name="file_trash_batch_footer">Khôi phục sẽ đặt các tệp về vị trí cũ. Tệp có tên đã bị dùng sẽ được đặt lại với tên mới; không có gì bị ghi đè. Khôi phục vào Thư mục dùng chung sẽ đặt chúng vào /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Khôi phục sẽ đặt các tệp về vị trí cũ. Tệp có tên đã bị dùng sẽ được đặt lại với tên mới; không có gì bị ghi đè. Khôi phục vào Thư mục dùng chung sẽ đặt chúng vào /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Xóa vĩnh viễn?</string>
     <string name="file_trash_cannot_undo">Không thể hoàn tác.</string>
     <plurals name="file_trash_restored">

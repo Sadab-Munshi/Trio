@@ -472,7 +472,7 @@ func ListenSocks(addr string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	creds := socksJSON{Addr: ln.Addr().String(), Username: "minis", Password: randomHex(16)}
+	creds := socksJSON{Addr: ln.Addr().String(), Username: "trio", Password: randomHex(16)}
 	s := srv
 	server := &socks5.Server{
 		Logf:     func(string, ...any) {},

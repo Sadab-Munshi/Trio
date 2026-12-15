@@ -3,7 +3,7 @@ package main
 // C entry points for the local network entry (deps/rclone-mobile/nethub):
 // a SOCKS5 server on 127.0.0.1 that routes each connection to the tailnet,
 // an upstream proxy, or direct, by the caller's policy tag. Strings returned
-// are freed with MinisTsFreeString, envelope {"ok":...} as for MinisTs*.
+// are freed with TrioTsFreeString, envelope {"ok":...} as for TrioTs*.
 
 /*
 #include <stdlib.h>
@@ -21,8 +21,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/OpenMinis/minis-rclone/nethub"
-	"github.com/OpenMinis/minis-rclone/tsnet"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/nethub"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/tsnet"
 )
 
 var (
@@ -35,7 +35,7 @@ func theHub() *nethub.Hub {
 	return hub
 }
 
-// MinisNetConfigure applies the routing configuration (nethub.Config as
+// TrioNetConfigure applies the routing configuration (nethub.Config as
 // JSON, upstream passwords included) and starts the entry if it is not
 // listening yet. Result: {"addr","port","password","httpPort"}. The password
 // changes only when the process restarts. httpPort is the entry's HTTP proxy
@@ -43,8 +43,8 @@ func theHub() *nethub.Hub {
 // HTTP(S)_PROXY: BusyBox wget, apk and Python cannot use socks5h. 0 when it
 // could not listen; the shell then gets no HTTP proxy variables.
 //
-//export MinisNetConfigure
-func MinisNetConfigure(configJSON *C.char) *C.char {
+//export TrioNetConfigure
+func TrioNetConfigure(configJSON *C.char) *C.char {
 	var cfg nethub.Config
 	if err := json.Unmarshal([]byte(C.GoString(configJSON)), &cfg); err != nil {
 		return tsResult("", err)
@@ -68,28 +68,28 @@ func MinisNetConfigure(configJSON *C.char) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetStop stops the local entry (clients must fall back to direct).
+// TrioNetStop stops the local entry (clients must fall back to direct).
 //
-//export MinisNetStop
-func MinisNetStop() *C.char {
+//export TrioNetStop
+func TrioNetStop() *C.char {
 	theHub().StopHTTP()
 	theHub().Stop()
 	return tsResult("", nil)
 }
 
-// MinisNetStopHTTP stops only the HTTP front, behind the app's back: the
+// TrioNetStopHTTP stops only the HTTP front, behind the app's back: the
 // debug fault injection for "iOS reclaimed the front's socket".
 //
-//export MinisNetStopHTTP
-func MinisNetStopHTTP() *C.char {
+//export TrioNetStopHTTP
+func TrioNetStopHTTP() *C.char {
 	theHub().StopHTTP()
 	return tsResult("", nil)
 }
 
-// MinisNetStatus: {"listening","addr","httpAddr","connections","failures"}.
+// TrioNetStatus: {"listening","addr","httpAddr","connections","failures"}.
 //
-//export MinisNetStatus
-func MinisNetStatus() *C.char {
+//export TrioNetStatus
+func TrioNetStatus() *C.char {
 	h := theHub()
 	conns, fails := h.Stats()
 	addr := h.Addr()
@@ -98,13 +98,13 @@ func MinisNetStatus() *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetHealth: liveness of the local entry plus Go runtime numbers, for
+// TrioNetHealth: liveness of the local entry plus Go runtime numbers, for
 // the app's periodic health check and the diagnose screen:
 // {"alive","addr","httpAddr","active","connections","failures","goroutines","heapMB"}.
 // httpAddr is "" when the HTTP front is not listening.
 //
-//export MinisNetHealth
-func MinisNetHealth() *C.char {
+//export TrioNetHealth
+func TrioNetHealth() *C.char {
 	h := theHub()
 	conns, fails := h.Stats()
 	var ms runtime.MemStats
@@ -115,14 +115,14 @@ func MinisNetHealth() *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetDiagnose runs every check of the diagnose screen in order: local
+// TrioNetDiagnose runs every check of the diagnose screen in order: local
 // entry self-test, each upstream proxy (with its credentials), system DNS,
 // a direct connection, then the Tailscale node (state, MagicDNS, ping).
 // Result: {"checks":[{name,status,detail,ms}], "runtime":{...}}. Secrets
 // never appear in it.
 //
-//export MinisNetDiagnose
-func MinisNetDiagnose(timeoutMs C.int) *C.char {
+//export TrioNetDiagnose
+func TrioNetDiagnose(timeoutMs C.int) *C.char {
 	timeout := time.Duration(timeoutMs) * time.Millisecond
 	if timeout <= 0 {
 		timeout = 8 * time.Second
@@ -174,23 +174,23 @@ func MinisNetDiagnose(timeoutMs C.int) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetDecide reports where a connection from tag to host would go.
+// TrioNetDecide reports where a connection from tag to host would go.
 //
-//export MinisNetDecide
-func MinisNetDecide(tag, host *C.char) *C.char {
+//export TrioNetDecide
+func TrioNetDecide(tag, host *C.char) *C.char {
 	d := theHub().Decide(C.GoString(tag), C.GoString(host))
 	b, _ := json.Marshal(map[string]any{"kind": d.Kind, "route": d.Route, "rule": d.Rule, "exit": d.Exit()})
 	return tsResult(string(b), nil)
 }
 
-// MinisNetHookRoutes reports which destinations of tag iSH's transparent
+// TrioNetHookRoutes reports which destinations of tag iSH's transparent
 // forwarding (deps/ish fs/xnet.h) must hand to the entry: nethub.HookSnapshot
 // as JSON, {"route","tailnet","everything","hook","exempt","self"}.
 // localJSON is the device's current networks as a JSON array of CIDRs
 // (e.g. ["10.17.41.0/24"]); entries that do not parse are skipped.
 //
-//export MinisNetHookRoutes
-func MinisNetHookRoutes(tag, localJSON *C.char) *C.char {
+//export TrioNetHookRoutes
+func TrioNetHookRoutes(tag, localJSON *C.char) *C.char {
 	var raw []string
 	if s := C.GoString(localJSON); s != "" {
 		if err := json.Unmarshal([]byte(s), &raw); err != nil {
@@ -207,13 +207,13 @@ func MinisNetHookRoutes(tag, localJSON *C.char) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetHookRoutes2 is MinisNetHookRoutes plus iSH's stage 2 fields
+// TrioNetHookRoutes2 is TrioNetHookRoutes plus iSH's stage 2 fields
 // ("udpHook", "resolvers", "dnsIntercept"; ish_xnet_set_routes2).
 // resolversJSON is the shell's nameservers as a JSON array of addresses
 // (its /etc/resolv.conf); entries that do not parse are skipped.
 //
-//export MinisNetHookRoutes2
-func MinisNetHookRoutes2(tag, localJSON, resolversJSON *C.char) *C.char {
+//export TrioNetHookRoutes2
+func TrioNetHookRoutes2(tag, localJSON, resolversJSON *C.char) *C.char {
 	var rawLocal, rawResolvers []string
 	if s := C.GoString(localJSON); s != "" {
 		if err := json.Unmarshal([]byte(s), &rawLocal); err != nil {
@@ -241,14 +241,14 @@ func MinisNetHookRoutes2(tag, localJSON, resolversJSON *C.char) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetShellProbe checks the iSH shell's UDP and DNS paths from inside
+// TrioNetShellProbe checks the iSH shell's UDP and DNS paths from inside
 // the app (nethub/shellprobe.go): a UDP round trip through the entry's
 // relay, and each name of namesJSON looked up as the shell's intercepted DNS
 // is answered, with resolver ("ip" or "ip:port", the shell's nameserver).
 // Result: {"udp":{"ms","error"},"dns":[{name,via,rule,rcode,answers,ms,error}]}.
 //
-//export MinisNetShellProbe
-func MinisNetShellProbe(resolver, namesJSON *C.char, timeoutMs C.int) *C.char {
+//export TrioNetShellProbe
+func TrioNetShellProbe(resolver, namesJSON *C.char, timeoutMs C.int) *C.char {
 	timeout := time.Duration(timeoutMs) * time.Millisecond
 	if timeout <= 0 {
 		timeout = 5 * time.Second
@@ -278,11 +278,11 @@ func MinisNetShellProbe(resolver, namesJSON *C.char, timeoutMs C.int) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetProbe dials addr for tag exactly as a SOCKS client of the entry
+// TrioNetProbe dials addr for tag exactly as a SOCKS client of the entry
 // would be routed, closes it, and reports the decision and time taken.
 //
-//export MinisNetProbe
-func MinisNetProbe(tag, addr *C.char, timeoutMs C.int) *C.char {
+//export TrioNetProbe
+func TrioNetProbe(tag, addr *C.char, timeoutMs C.int) *C.char {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeoutMs)*time.Millisecond)
 	defer cancel()
 	t0 := time.Now()
@@ -296,11 +296,11 @@ func MinisNetProbe(tag, addr *C.char, timeoutMs C.int) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisNetTestUpstream connects through one upstream (nethub.Upstream JSON)
+// TrioNetTestUpstream connects through one upstream (nethub.Upstream JSON)
 // to target ("host:port") and reports the time taken.
 //
-//export MinisNetTestUpstream
-func MinisNetTestUpstream(upstreamJSON, target *C.char, timeoutMs C.int) *C.char {
+//export TrioNetTestUpstream
+func TrioNetTestUpstream(upstreamJSON, target *C.char, timeoutMs C.int) *C.char {
 	var u nethub.Upstream
 	if err := json.Unmarshal([]byte(C.GoString(upstreamJSON)), &u); err != nil {
 		return tsResult("", err)
@@ -313,9 +313,9 @@ func MinisNetTestUpstream(upstreamJSON, target *C.char, timeoutMs C.int) *C.char
 	return tsResult(string(b), nil)
 }
 
-// MinisTsSetExitNode uses the peer with Tailscale IP ip as exit node ("" = none).
+// TrioTsSetExitNode uses the peer with Tailscale IP ip as exit node ("" = none).
 //
-//export MinisTsSetExitNode
-func MinisTsSetExitNode(ip *C.char) *C.char {
+//export TrioTsSetExitNode
+func TrioTsSetExitNode(ip *C.char) *C.char {
 	return tsResult("", tsnet.SetExitNode(C.GoString(ip)))
 }

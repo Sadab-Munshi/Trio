@@ -47,7 +47,7 @@
     <string name="file_trash_restore">Pulihkan</string>
     <string name="file_trash_restore_all">Pulihkan Semua</string>
     <string name="file_trash_restore_to_shared">Pulihkan ke Folder Bersama</string>
-    <string name="file_trash_batch_footer">Pulihkan mengembalikan file ke lokasi semula. File yang namanya sudah dipakai dikembalikan dengan nama baru; tidak ada yang ditimpa. Pulihkan ke Folder Bersama menempatkannya di /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Pulihkan mengembalikan file ke lokasi semula. File yang namanya sudah dipakai dikembalikan dengan nama baru; tidak ada yang ditimpa. Pulihkan ke Folder Bersama menempatkannya di /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Hapus permanen?</string>
     <string name="file_trash_cannot_undo">Tindakan ini tidak dapat dibatalkan.</string>
     <plurals name="file_trash_restored">

@@ -53,7 +53,7 @@
     <string name="file_trash_restore">Restaurar</string>
     <string name="file_trash_restore_all">Restaurar todo</string>
     <string name="file_trash_restore_to_shared">Restaurar en la carpeta compartida</string>
-    <string name="file_trash_batch_footer">Restaurar devuelve los archivos a su ubicación original. Un archivo cuyo nombre vuelve a estar en uso regresa con un nombre nuevo; no se reemplaza nada. Restaurar en la carpeta compartida los coloca en /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Restaurar devuelve los archivos a su ubicación original. Un archivo cuyo nombre vuelve a estar en uso regresa con un nombre nuevo; no se reemplaza nada. Restaurar en la carpeta compartida los coloca en /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">¿Eliminar permanentemente?</string>
     <string name="file_trash_cannot_undo">Esta acción no se puede deshacer.</string>
     <plurals name="file_trash_restored">

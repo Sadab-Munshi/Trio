@@ -14,7 +14,7 @@ plugins {
 
 // Build-time customization values that must NOT ship in the public
 // open-source mirror. `provider-customization.properties` is tracked in the PRIVATE
-// MinisApp repo (with real values) and listed under `private:` in
+// TrioApp repo (with real values) and listed under `private:` in
 // PUBLISH_MANIFEST.yml so it is never synced; the public repo ships only
 // `provider-customization.properties.example` (empty values). A build without a
 // configured value compiles fine but fails at runtime the first time the
@@ -27,7 +27,7 @@ fun customizationValue(key: String): String =
     (appCustomization.getProperty(key) ?: "").replace("\"", "\\\"")
 
 android {
-    namespace = "com.openminis.app"
+    namespace = "com.sadabmunshi.trio"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
     // Live Updates APIs — Notification.ProgressStyle, FLAG_PROMOTED_ONGOING,
     // NotificationManager.canPostPromotedNotifications(), setShortCriticalText —
@@ -37,7 +37,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.openminis.app"
+        applicationId = "com.sadabmunshi.trio"
         minSdk = 26
         targetSdk = 35
         versionCode = 48
@@ -48,7 +48,7 @@ android {
         // DEV_TOOLS gates the on-device developer tooling (127.0.0.1:5321
         // debug server, LLM request log, StreamJitterProbe markers). It is
         // true for `debug` and, by default, the `perf` build type below;
-        // `perf` can opt out with -Pminis.perfDevTools=false. False for
+        // `perf` can opt out with -Ptrio.perfDevTools=false. False for
         // `release`. Kept separate from BuildConfig.DEBUG so a non-debuggable
         // build can still carry the tooling.
         buildConfigField("boolean", "DEV_TOOLS", "false")
@@ -68,7 +68,7 @@ android {
         // prerelease flag and cut a tag at its first '-') see them as version
         // 0 and never offer them. UPDATE_CHANNEL is the channel a fresh
         // install starts on; the user can switch to beta in About.
-        buildConfigField("String", "RELEASE_REPO", "\"OpenMinis/OpenMinis\"")
+        buildConfigField("String", "RELEASE_REPO", "\"Sadab-Munshi/Trio\"")
         buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
 
         ndk {
@@ -100,20 +100,20 @@ android {
     // otherwise `release` and `perf` keep the debug config, so a machine
     // without the keystore builds as before. A missing variable never fails
     // the configuration phase.
-    val minisKeystorePath = System.getenv("MINIS_KEYSTORE_PATH").orEmpty()
-    val minisKeystorePassword = System.getenv("MINIS_KEYSTORE_PASSWORD").orEmpty()
-    val minisSigning = minisKeystorePath.isNotEmpty() && minisKeystorePassword.isNotEmpty()
+    val trioKeystorePath = System.getenv("TRIO_KEYSTORE_PATH").orEmpty()
+    val trioKeystorePassword = System.getenv("TRIO_KEYSTORE_PASSWORD").orEmpty()
+    val trioSigning = trioKeystorePath.isNotEmpty() && trioKeystorePassword.isNotEmpty()
     signingConfigs {
-        if (minisSigning) {
-            create("minis") {
-                storeFile = file(minisKeystorePath)
-                storePassword = minisKeystorePassword
-                keyAlias = System.getenv("MINIS_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "minis"
-                keyPassword = minisKeystorePassword
+        if (trioSigning) {
+            create("trio") {
+                storeFile = file(trioKeystorePath)
+                storePassword = trioKeystorePassword
+                keyAlias = System.getenv("TRIO_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "trio"
+                keyPassword = trioKeystorePassword
             }
         }
     }
-    val releaseSigning = signingConfigs.getByName(if (minisSigning) "minis" else "debug")
+    val releaseSigning = signingConfigs.getByName(if (trioSigning) "trio" else "debug")
     // `debug` signs with the same keystore when it is available, so a debug
     // build made on the maintainer's machine no longer depends on the
     // per-machine ~/.android/debug.keystore. Stricter than release on
@@ -121,13 +121,13 @@ android {
     // Android default debug signing instead of failing a debug build.
     // Without the variables nothing is assigned and `debug` is exactly the
     // Android default, which is what an outside contributor gets.
-    val minisDebugSigning = minisSigning && file(minisKeystorePath).isFile
+    val trioDebugSigning = trioSigning && file(trioKeystorePath).isFile
 
     buildTypes {
         getByName("debug") {
             buildConfigField("boolean", "DEV_TOOLS", "true")
-            if (minisDebugSigning) {
-                signingConfig = signingConfigs.getByName("minis")
+            if (trioDebugSigning) {
+                signingConfig = signingConfigs.getByName("trio")
             }
         }
         // `perf`: the debug variant minus android:debuggable. ART refuses to
@@ -138,7 +138,7 @@ android {
         // on `debug` therefore do not represent what users run. `perf` keeps
         // the debug server and probes (DEV_TOOLS) so the measurement harness
         // works, but is profileable/AOT-compilable like a release build.
-        // -Pminis.perfDevTools=false removes developer instrumentation while
+        // -Ptrio.perfDevTools=false removes developer instrumentation while
         // retaining a profileable build for measuring ordinary app work.
         // Same signing config as release, so it installs in place.
         create("perf") {
@@ -146,13 +146,13 @@ android {
             isDebuggable = false
             isProfileable = true
             matchingFallbacks += listOf("debug")
-            val perfDevTools = providers.gradleProperty("minis.perfDevTools")
+            val perfDevTools = providers.gradleProperty("trio.perfDevTools")
                 .map { it.toBooleanStrict() }.getOrElse(true)
             buildConfigField("boolean", "DEV_TOOLS", perfDevTools.toString())
             signingConfig = releaseSigning
         }
         release {
-            // [OpenMinis#363] Produce native-debug-symbols.zip alongside the
+            // [Trio#363] Produce native-debug-symbols.zip alongside the
             // APK so a stripped release .so can still be symbolicated after
             // the fact (`ndk-stack -sym`, or upload to Play Console). Without
             // it every native frame in a field report is a bare PC and the
@@ -262,7 +262,7 @@ android {
 // :app:installDebug, :app:testDebugUnitTest --tests '…' and
 // app/build/outputs/apk/debug/app-debug.apk.
 // - The store flavor only ships as a release AAB, so its debug and perf
-//   variants are off unless -Pminis.storeDev=true (to try the store
+//   variants are off unless -Ptrio.storeDev=true (to try the store
 //   behaviour on a device with installStoreDebug). That keeps the
 //   aggregate assembleDebug / assemblePerf building ONE variant, not two.
 // - assembleRelease is narrowed to the github APK (bundleStoreRelease builds
@@ -275,7 +275,7 @@ android {
 // - The github APKs are also copied to their pre-flavor paths
 //   (outputs/apk/<type>/app-<type>.apk); the flavored originals stay at
 //   outputs/apk/github/<type>/app-github-<type>.apk.
-val storeDevVariants = providers.gradleProperty("minis.storeDev").map { it.toBoolean() }.getOrElse(false)
+val storeDevVariants = providers.gradleProperty("trio.storeDev").map { it.toBoolean() }.getOrElse(false)
 androidComponents {
     beforeVariants(selector().withFlavor("distribution" to "store")) { variant ->
         if (variant.buildType != "release" && !storeDevVariants) variant.enable = false
@@ -398,18 +398,18 @@ abstract class WriteBuildInfoTask : DefaultTask() {
         outputDir.file("build_info/commit.txt").get().asFile.writeText(if (dirty) "$head-dirty" else head)
     }
 }
-// [FEAT-261103-02] Pack the Minis manual into the minis-manual.zip asset that
-// MinisManual unpacks to /var/minis/docs. [DOC-261106-03] The source is the
+// [FEAT-261103-02] Pack the Trio manual into the trio-manual.zip asset that
+// TrioManual unpacks to /var/trio/docs. [DOC-261106-03] The source is the
 // Android cut in src/android/manual, which scripts/manual/gen_manual.py writes
 // and checks (like the Windows cut and the iOS payload), not the shared
 // union in src/shared/manual: that also holds the apple-*/windows-* pages and
 // <!--@platform--> passages for other platforms, which the model then read.
 // Its VERSION is replaced by a stamp of the manual version, the app version and a content hash, also written to
-// minis-manual.version; the app reinstalls the manual whenever the stamp it
+// trio-manual.version; the app reinstalls the manual whenever the stamp it
 // finds on disk differs. Entries are sorted with a fixed timestamp, so an
 // unchanged manual packs to the same bytes. No source directory: no assets,
 // and the app leaves an installed manual alone.
-abstract class PackMinisManualTask : DefaultTask() {
+abstract class PackTrioManualTask : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
@@ -430,7 +430,7 @@ abstract class PackMinisManualTask : DefaultTask() {
         out.mkdirs()
         val root = sourceRoot.get().asFile
         if (!root.isDirectory) {
-            logger.warn("Minis manual: ${root.path} not found, the APK carries no manual")
+            logger.warn("Trio manual: ${root.path} not found, the APK carries no manual")
             return
         }
         // Dot-files (.DS_Store, editor droppings) are not manual pages.
@@ -453,7 +453,7 @@ abstract class PackMinisManualTask : DefaultTask() {
         // The zip epoch, as a local DOS time so the bytes do not depend on the
         // build machine's time zone.
         val fixedTime = LocalDateTime.of(1980, 1, 1, 0, 0)
-        ZipOutputStream(File(out, "minis-manual.zip").outputStream().buffered()).use { zip ->
+        ZipOutputStream(File(out, "trio-manual.zip").outputStream().buffered()).use { zip ->
             fun put(name: String, bytes: ByteArray) {
                 zip.putNextEntry(ZipEntry(name).apply { timeLocal = fixedTime })
                 zip.write(bytes)
@@ -462,7 +462,7 @@ abstract class PackMinisManualTask : DefaultTask() {
             for ((path, f) in files) if (path != "VERSION") put(path, f.readBytes())
             put("VERSION", (stamp + "\n").toByteArray())
         }
-        File(out, "minis-manual.version").writeText(stamp + "\n")
+        File(out, "trio-manual.version").writeText(stamp + "\n")
     }
 }
 
@@ -474,15 +474,15 @@ androidComponents {
             repoDir.set(rootProject.layout.projectDirectory.dir("../.."))
         }
         variant.sources.assets?.addGeneratedSourceDirectory(task, WriteBuildInfoTask::outputDir)
-        // -PminisManualDir=<dir> packs another directory (a trial manual) instead.
-        val manualRoot = (findProperty("minisManualDir") as String?)?.let { layout.projectDirectory.dir(it) }
+        // -PtrioManualDir=<dir> packs another directory (a trial manual) instead.
+        val manualRoot = (findProperty("trioManualDir") as String?)?.let { layout.projectDirectory.dir(it) }
             ?: rootProject.layout.projectDirectory.dir("manual")
-        val manualTask = tasks.register<PackMinisManualTask>("pack${cap}MinisManual") {
+        val manualTask = tasks.register<PackTrioManualTask>("pack${cap}TrioManual") {
             sourceRoot.set(manualRoot)
             sources.from(fileTree(manualRoot))
             appVersion.set("${android.defaultConfig.versionName}(${android.defaultConfig.versionCode})")
         }
-        variant.sources.assets?.addGeneratedSourceDirectory(manualTask, PackMinisManualTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(manualTask, PackTrioManualTask::outputDir)
     }
 }
 
@@ -631,32 +631,32 @@ dependencies {
 }
 
 // [CHORE-261115-04] Signing-key rotation (APK Signature Scheme v3), OFF by
-// default. With MINIS_SIGNING_ROTATION=1 every assemble*Release APK is
+// default. With TRIO_SIGNING_ROTATION=1 every assemble*Release APK is
 // re-signed after the build:
-//   - v1 + v2 with the original key (MINIS_KEYSTORE_PATH / _PASSWORD /
-//     MINIS_KEY_ALIAS): what Android 8.x (API 26-27) verifies, and the key
+//   - v1 + v2 with the original key (TRIO_KEYSTORE_PATH / _PASSWORD /
+//     TRIO_KEY_ALIAS): what Android 8.x (API 26-27) verifies, and the key
 //     every published build so far carries;
-//   - v3 with the new key (MINIS_KEYSTORE_V2_PATH / _PASSWORD /
-//     MINIS_KEY_V2_ALIAS) and the proof-of-rotation MINIS_SIGNING_LINEAGE
+//   - v3 with the new key (TRIO_KEYSTORE_V2_PATH / _PASSWORD /
+//     TRIO_KEY_V2_ALIAS) and the proof-of-rotation TRIO_SIGNING_LINEAGE
 //     (old -> new), used from API 28 (--rotation-min-sdk-version 28).
 // AGP's signingConfig has no lineage support, hence apksigner. Rotation is
 // one way: a device that installed a rotated build refuses later builds
 // signed with the old key alone. Without the variable nothing here runs and
 // the build is exactly as before (open-source builds never set it); with it
 // set but incomplete the build fails instead of silently signing old-only.
-if (System.getenv("MINIS_SIGNING_ROTATION") == "1") {
+if (System.getenv("TRIO_SIGNING_ROTATION") == "1") {
     val env = { name: String -> System.getenv(name).orEmpty() }
     val required = listOf(
-        "MINIS_KEYSTORE_PATH", "MINIS_KEYSTORE_PASSWORD",
-        "MINIS_KEYSTORE_V2_PATH", "MINIS_KEYSTORE_V2_PASSWORD", "MINIS_SIGNING_LINEAGE",
+        "TRIO_KEYSTORE_PATH", "TRIO_KEYSTORE_PASSWORD",
+        "TRIO_KEYSTORE_V2_PATH", "TRIO_KEYSTORE_V2_PASSWORD", "TRIO_SIGNING_LINEAGE",
     )
     val missing = required.filter { env(it).isEmpty() }
-    if (missing.isNotEmpty()) throw GradleException("MINIS_SIGNING_ROTATION=1 but not set: $missing")
-    listOf("MINIS_KEYSTORE_PATH", "MINIS_KEYSTORE_V2_PATH", "MINIS_SIGNING_LINEAGE").forEach {
-        if (!file(env(it)).isFile) throw GradleException("MINIS_SIGNING_ROTATION=1 but $it is not a file")
+    if (missing.isNotEmpty()) throw GradleException("TRIO_SIGNING_ROTATION=1 but not set: $missing")
+    listOf("TRIO_KEYSTORE_PATH", "TRIO_KEYSTORE_V2_PATH", "TRIO_SIGNING_LINEAGE").forEach {
+        if (!file(env(it)).isFile) throw GradleException("TRIO_SIGNING_ROTATION=1 but $it is not a file")
     }
-    val oldAlias = env("MINIS_KEY_ALIAS").ifEmpty { "minis" }
-    val newAlias = env("MINIS_KEY_V2_ALIAS").ifEmpty { "minis" }
+    val oldAlias = env("TRIO_KEY_ALIAS").ifEmpty { "trio" }
+    val newAlias = env("TRIO_KEY_V2_ALIAS").ifEmpty { "trio" }
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     val apkRoot = layout.buildDirectory.dir("outputs/apk")
     tasks.matching { Regex("assemble\\w*Release").matches(it.name) }.configureEach {
@@ -676,10 +676,10 @@ if (System.getenv("MINIS_SIGNING_ROTATION") == "1") {
                     "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
                     "--v4-signing-enabled", "false",
                     "--rotation-min-sdk-version", "28",
-                    "--lineage", env("MINIS_SIGNING_LINEAGE"),
-                    "--ks", env("MINIS_KEYSTORE_PATH"), "--ks-key-alias", oldAlias, "--ks-pass", "env:MINIS_KEYSTORE_PASSWORD",
+                    "--lineage", env("TRIO_SIGNING_LINEAGE"),
+                    "--ks", env("TRIO_KEYSTORE_PATH"), "--ks-key-alias", oldAlias, "--ks-pass", "env:TRIO_KEYSTORE_PASSWORD",
                     "--next-signer",
-                    "--ks", env("MINIS_KEYSTORE_V2_PATH"), "--ks-key-alias", newAlias, "--ks-pass", "env:MINIS_KEYSTORE_V2_PASSWORD",
+                    "--ks", env("TRIO_KEYSTORE_V2_PATH"), "--ks-key-alias", newAlias, "--ks-pass", "env:TRIO_KEYSTORE_V2_PASSWORD",
                 )
                 val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
                 val log = p.inputStream.bufferedReader().readText()

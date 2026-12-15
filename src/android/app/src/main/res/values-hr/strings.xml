@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">Trio</string>
     <string name="new_chat">Novi razgovor</string>
     <string name="settings">Postavke</string>
     <string name="providers">Pružatelji</string>
@@ -57,7 +57,7 @@
     <string name="check_update_later">Kasnije</string>
     <string name="check_update_open_release">Otvori stranicu izdanja</string>
     <string name="check_update_verify_failed">Preuzeta datoteka nije prošla provjeru. Pokušajte ponovno.</string>
-    <string name="check_update_package_invalid">Preuzeti paket nije novija verzija aplikacije Minis pa nije instaliran.</string>
+    <string name="check_update_package_invalid">Preuzeti paket nije novija verzija aplikacije Trio pa nije instaliran.</string>
     <string name="check_update_checking">Provjera…</string>
     <string name="check_update_up_to_date">Koristite najnoviju verziju.</string>
     <string name="check_update_no_release">Još nema objavljenog izdanja.</string>
@@ -104,7 +104,7 @@
 
     <!-- T67: Voice permission settings-gate dialog (shown when RECORD_AUDIO is permanently denied) -->
     <string name="mic_permission_title">Potrebno dopuštenje za mikrofon</string>
-    <string name="mic_permission_message">Glasovni unos treba dopuštenje za mikrofon. Dodirnite Otvori postavke da ga odobrite za Minis.</string>
+    <string name="mic_permission_message">Glasovni unos treba dopuštenje za mikrofon. Dodirnite Otvori postavke da ga odobrite za Trio.</string>
     <string name="mic_permission_open_settings">Otvori postavke</string>
     <string name="mic_permission_cancel">Odustani</string>
 
@@ -118,7 +118,7 @@
     <string name="bg_overlay_nudge_channel_name">Dopuštenje za pozadinski sloj</string>
     <string name="bg_overlay_nudge_channel_description">Podsjeća vas da odobrite sistemsko dopuštenje za prikaz preko drugih aplikacija kako bi se pozadinski sloj zadatka mogao prikazati.</string>
     <string name="bg_overlay_nudge_title">Omogući pozadinski sloj</string>
-    <string name="bg_overlay_nudge_body">Odobrite "Prikaz preko drugih aplikacija" kako bi Minis mogao prikazati trenutni alat dok radite u drugoj aplikaciji. Dodirnite za otvaranje zaslona s dopuštenjima.</string>
+    <string name="bg_overlay_nudge_body">Odobrite "Prikaz preko drugih aplikacija" kako bi Trio mogao prikazati trenutni alat dok radite u drugoj aplikaciji. Dodirnite za otvaranje zaslona s dopuštenjima.</string>
     <!-- T-android-overlay-reply-status-34599 — manual-dismiss button on the floating overlay -->
     <string name="overlay_dismiss">Odbaci</string>
     <string name="overlay_streaming">Generiranje…</string>
@@ -130,8 +130,8 @@
     <!-- [T-android-a11y-force-stop-recovery] Accessibility grant repair. Shown
          when a force-stop has stripped the service out of Settings.Secure. -->
     <string name="a11y_repair_dialog_title">Pristupačnost isključena</string>
-    <string name="a11y_repair_dialog_message_shizuku">Minis je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Shizuku je dostupan pa se dopuštenje može odmah vratiti bez otvaranja postavki.</string>
-    <string name="a11y_repair_dialog_message_manual">Minis je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Ponovno omogućite Minis u Postavke → Pristupačnost za nastavak.</string>
+    <string name="a11y_repair_dialog_message_shizuku">Trio je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Shizuku je dostupan pa se dopuštenje može odmah vratiti bez otvaranja postavki.</string>
+    <string name="a11y_repair_dialog_message_manual">Trio je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Ponovno omogućite Trio u Postavke → Pristupačnost za nastavak.</string>
     <string name="a11y_repair_action_repair">Popravi sada</string>
     <string name="a11y_repair_action_open_settings">Otvori postavke</string>
     <string name="a11y_repair_cancel">Ne sada</string>
@@ -143,7 +143,7 @@
     <string name="a11y_repair_failed">Popravak nije uspio — pokušajte ga omogućiti u Postavkama</string>
     <string name="a11y_repair_footer_shizuku">Android uklanja dopuštenje za pristupačnost svaki put kad se aplikacija prisilno zaustavi i ne vraća ga automatski. Shizuku ga može izravno vratiti.</string>
     <string name="a11y_repair_footer_manual">Android uklanja dopuštenje za pristupačnost svaki put kad se aplikacija prisilno zaustavi i ne vraća ga automatski. Instalirajte i autorizirajte Shizuku da ubuduće ovo popravite jednim dodirom.</string>
-    <string name="bg_service_notification_title">Minis Agent aktivan</string>
+    <string name="bg_service_notification_title">Trio Agent aktivan</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <!-- Shown on the ongoing notification / Live Update chip once the agent
          task has finished but the service is still alive because the user is
@@ -160,11 +160,11 @@
     <string name="battery_opt_section_footer">Uz izuzeće, Android neće uspavati aplikaciju usred zadatka. Provjerava se pri svakom povratku na ovaj zaslon.</string>
     <string name="battery_opt_row_title">Dopusti rad u pozadini</string>
     <string name="battery_opt_already_exempt">Već dopušteno</string>
-    <string name="battery_opt_request_subtitle">Dodirnite da dopustite Minisu neprekinut rad</string>
+    <string name="battery_opt_request_subtitle">Dodirnite da dopustite Triju neprekinut rad</string>
     <string name="rom_autostart_section_title">Dopuštenje za automatsko pokretanje</string>
-    <string name="rom_autostart_section_footer">Neka Android sučelja (%1$s) zahtijevaju dodatno dopuštenje za automatsko pokretanje uz standardne postavke sustava. Bez njega Minis može biti zaustavljen već nekoliko minuta nakon odlaska u pozadinu.</string>
+    <string name="rom_autostart_section_footer">Neka Android sučelja (%1$s) zahtijevaju dodatno dopuštenje za automatsko pokretanje uz standardne postavke sustava. Bez njega Trio može biti zaustavljen već nekoliko minuta nakon odlaska u pozadinu.</string>
     <string name="rom_autostart_row_title">Otvori postavke automatskog pokretanja</string>
-    <string name="rom_autostart_row_subtitle">Omogući Minis na %1$s</string>
+    <string name="rom_autostart_row_subtitle">Omogući Trio na %1$s</string>
 
     <!-- T68: Browser settings — UA list "Not set" placeholder for empty Custom UA -->
     <string name="browser_settings_ua_not_set">Nije postavljeno</string>
@@ -183,7 +183,7 @@
     <string name="settings_appearance_subtitle">Tema, veličina fonta i prikaz</string>
     <string name="settings_section_agent_runtime">Okruženje Agenta</string>
     <string name="settings_skills">Vještine</string>
-    <string name="settings_skills_subtitle">Upravljajte vještinama i uputama Minis Agenta</string>
+    <string name="settings_skills_subtitle">Upravljajte vještinama i uputama Trio Agenta</string>
     <string name="settings_memory">Memorija</string>
     <string name="settings_memory_subtitle">Trajno znanje kroz sesije</string>
     <!-- [T-mcp-integration-android] MCP Integrations settings entry + management screen -->
@@ -193,7 +193,7 @@
     <string name="mcp_add">Dodaj MCP poslužitelj</string>
     <string name="mcp_edit">Uredi MCP poslužitelj</string>
     <string name="mcp_section_servers">Poslužitelji</string>
-    <string name="mcp_section_footer">MCP poslužitelji omogućuju Agentu pozivanje vanjskih alata putem minis-mcp-cli. Konfiguracije se pohranjuju u /var/minis/mcp-servers/servers.json (kompatibilno s Claude Desktopom).</string>
+    <string name="mcp_section_footer">MCP poslužitelji omogućuju Agentu pozivanje vanjskih alata putem trio-mcp-cli. Konfiguracije se pohranjuju u /var/trio/mcp-servers/servers.json (kompatibilno s Claude Desktopom).</string>
     <string name="mcp_empty_title">Nema MCP poslužitelja</string>
     <string name="mcp_empty_action">Dodajte poslužitelj gumbom +.</string>
     <string name="mcp_transport_http">HTTP</string>
@@ -338,7 +338,7 @@
     <string name="settings_section_logs">Zapisi</string>
     <string name="settings_logs_subtitle">Pregledajte i izvezite zapise aplikacije</string>
     <string name="settings_section_about">O aplikaciji</string>
-    <string name="settings_about_minis">O aplikaciji Minis</string>
+    <string name="settings_about_trio">O aplikaciji Trio</string>
     <string name="settings_about_subtitle">Verzija i informacije o projektu</string>
     <string name="settings_privacy_policy">Pravila privatnosti</string>
     <string name="settings_feedback">Povratne informacije</string>
@@ -346,7 +346,7 @@
     <string name="settings_feedback_telegram">Povratne informacije (Telegram)</string>
     <string name="settings_feedback_email">Povratne informacije (e-pošta)</string>
     <string name="about_title">O aplikaciji</string>
-    <string name="about_minis_tagline">Minis je AI agent koji živi na vašem uređaju. Vaši ključevi i datoteke ostaju ovdje; razgovori se šalju samo AI pružatelju kojeg odaberete.</string>
+    <string name="about_trio_tagline">Trio je AI agent koji živi na vašem uređaju. Vaši ključevi i datoteke ostaju ovdje; razgovori se šalju samo AI pružatelju kojeg odaberete.</string>
     <string name="about_links">Poveznice</string>
     <string name="about_github_repository">GitHub repozitorij</string>
     <string name="about_version_format">Verzija %1$s (build %2$s)</string>
@@ -364,7 +364,7 @@
     <string name="time_yesterday">Jučer</string>
     <string name="time_today">Danas</string>
     <string name="offload_perm_dialog_title">Zahtjev za dopuštenje</string>
-    <string name="offload_perm_dialog_intro">Minis Agent želi koristiti:</string>
+    <string name="offload_perm_dialog_intro">Trio Agent želi koristiti:</string>
     <string name="offload_perm_dialog_tool_label">Alat: %1$s</string>
     <!-- T338: session-scoped tri-action labels for the ASK_ONCE dialog.
          None of these persist a PermissionLevel — the user goes to
@@ -428,8 +428,8 @@
     <string name="common_close">Zatvori</string>
     <string name="common_skip">Preskoči</string>
     <string name="common_next">Dalje</string>
-    <string name="onboarding_welcome_title">Dobro došli u Minis</string>
-    <string name="onboarding_welcome_subtitle">Vaš Minis Agent s terminalom, preglednikom i izravnim pristupom uređaju.</string>
+    <string name="onboarding_welcome_title">Dobro došli u Trio</string>
+    <string name="onboarding_welcome_subtitle">Vaš Trio Agent s terminalom, preglednikom i izravnim pristupom uređaju.</string>
     <string name="onboarding_get_started">Započni</string>
     <string name="onboarding_provider_title">Dodajte pružatelja</string>
     <string name="onboarding_provider_subtitle">Za početak unesite API ključ barem jednog pružatelja.</string>
@@ -602,12 +602,12 @@
     <string name="browser_nav_forward">Naprijed</string>
     <string name="browser_stop">Zaustavi</string>
     <string name="browser_reload">Osvježi</string>
-    <string name="browser_minis_browsing">Minis pregledava</string>
-    <!-- Streaming indicator shown while the assistant is composing a reply. %1$s is the Soul-customized assistant name (default "Minis"). -->
+    <string name="browser_trio_browsing">Trio pregledava</string>
+    <!-- Streaming indicator shown while the assistant is composing a reply. %1$s is the Soul-customized assistant name (default "Trio"). -->
     <string name="chat_typing_indicator">%1$s razmišlja</string>
     <string name="read_aloud_unavailable">Čitanje naglas nije uspjelo: nema upotrebljivog govornog pogona. Provjerite postavke glasovnog izlaza ili instalirajte sustavski govorni pogon.</string>
     <string name="chat_error_stream_dropped_partial">Veza je prekinuta — ovaj odgovor može biti nepotpun. Dodirnite Pokušaj ponovno za nastavak.</string>
-    <!-- Composer placeholder. %1$s is the Soul-customized assistant name (default "Minis"). The parenthetical is an inline hint reminding the user that typing '@' opens the file-mention picker. T-android-placeholder-single-line collapses the prior two-row (title + hint) layout into a single line, matching iOS 19e1d61f. -->
+    <!-- Composer placeholder. %1$s is the Soul-customized assistant name (default "Trio"). The parenthetical is an inline hint reminding the user that typing '@' opens the file-mention picker. T-android-placeholder-single-line collapses the prior two-row (title + hint) layout into a single line, matching iOS 19e1d61f. -->
     <string name="chat_input_placeholder">Poruka za %1$s (@ za spominjanje datoteka)</string>
     <string name="chat_input_placeholder_hint_1">Isprobajte @ za spominjanje datoteka koje %1$s treba pročitati</string>
     <string name="chat_input_placeholder_hint_2">Upišite / za SKILL-ove i brze naredbe</string>
@@ -615,7 +615,7 @@
     <string name="chat_input_placeholder_hint_4">Dugo pritisnite bilo gdje u odgovoru da ga cijelog označite i kopirate</string>
     <string name="browser_takeover">Preuzmi kontrolu</string>
     <string name="browser_in_control">Vi upravljate</string>
-    <string name="browser_minis_paused">Minis je pauziran</string>
+    <string name="browser_trio_paused">Trio je pauziran</string>
     <string name="browser_hand_back">Vrati kontrolu</string>
     <string name="browser_takeover_pending">Pauza nakon ovog koraka…</string>
     <string name="browser_settings_done">Gotovo</string>
@@ -648,13 +648,13 @@
     <string name="browser_history_results">Rezultati</string>
     <string name="browser_history_clear_dialog_title">Očistiti povijest pregledavanja?</string>
     <string name="browser_history_clear_dialog_message">Ovo će ukloniti svu povijest pregledavanja. Ovo se ne može poništiti.</string>
-    <string name="terminal_title">Minis Shell</string>
+    <string name="terminal_title">Trio Shell</string>
     <string name="terminal_clear">Očisti</string>
     <string name="terminal_show_keyboard">Prikaži</string>
     <string name="terminal_hide_keyboard">Sakrij</string>
 
     <!-- T172 — settings detail screen i18n keys (Appearance, EnvVars, Logs,
-         Memory, Permissions, Skills, MinisSkillsBrowser, Storage, Usage,
+         Memory, Permissions, Skills, TrioSkillsBrowser, Storage, Usage,
          MirrorSettings, RootfsManagement). Background uses pre-existing
          T127 battery_opt_* / rom_autostart_* keys. -->
     <string name="common_back">Natrag</string>
@@ -665,7 +665,7 @@
     <!-- [T-android-thinking-rules-phase2] Provider-detail Thinking Rules section -->
     <string name="thinking_rules_section">Pravila razmišljanja</string>
     <string name="thinking_rules_footer">Pravila se procjenjuju odozgo prema dolje. Prvo pravilo koje odgovara modelu određuje koji se parametri razmišljanja šalju. Zadana su pravila ugrađena i ne mogu se izbrisati — dodajte pravilo iznad njih da nadjačate neko od njih.</string>
-    <string name="thinking_rules_official_protocol_notice">Ovaj pružatelj koristi službeni protokol, pa njegove parametre razmišljanja održava Minis. Prilagođena pravila vrijede za pružatelje kompatibilne s OpenAI-jem na Chat Completions API-ju.</string>
+    <string name="thinking_rules_official_protocol_notice">Ovaj pružatelj koristi službeni protokol, pa njegove parametre razmišljanja održava Trio. Prilagođena pravila vrijede za pružatelje kompatibilne s OpenAI-jem na Chat Completions API-ju.</string>
     <string name="thinking_rules_default_rules_count">Zadana pravila (%1$d)</string>
     <string name="thinking_rules_add_rule">Dodaj pravilo</string>
     <string name="thinking_rules_move_up">Pomakni gore</string>
@@ -788,7 +788,7 @@
     <string name="log_section_storage_footer">Ukupna pohrana zapisa: %1$s</string>
     <string name="log_cpu_guard_notice_title">Jedna je dretva dugo jako opterećivala procesor. Prikaži zapis</string>
     <string name="log_cpu_guard_notice_dismiss">Odbaci</string>
-    <string name="log_cpu_guard_notice_footer">Minis je primijetio da jedna od njegovih pozadinskih dretvi dugo radi punom snagom na istom mjestu. Ništa nije zaustavljeno. Zapis sadrži samo nazive dretvi i mjesta u kodu, bez sadržaja razgovora; možete ga podijeliti s njegove stranice kada prijavljujete problem.</string>
+    <string name="log_cpu_guard_notice_footer">Trio je primijetio da jedna od njegovih pozadinskih dretvi dugo radi punom snagom na istom mjestu. Ništa nije zaustavljeno. Zapis sadrži samo nazive dretvi i mjesta u kodu, bez sadržaja razgovora; možete ga podijeliti s njegove stranice kada prijavljujete problem.</string>
     <string name="log_section_cpu_guard">Zapisi o procesoru</string>
     <string name="log_section_cpu_guard_footer">Zapisuju se kada pozadinska dretva dugo jako opterećuje procesor na istom mjestu. Čuva se 5 najnovijih.</string>
     <string name="log_delete_all_title">Izbriši sve zapise</string>
@@ -823,7 +823,7 @@
          Label rewritten to match the real behavior. -->
     <string name="perm_level_ask_once">Jednom po pokretanju</string>
     <string name="perm_level_not_allowed">Nije dopušteno</string>
-    <!-- T296: Permissions screen — section headers, minis-config switch, tool titles -->
+    <!-- T296: Permissions screen — section headers, trio-config switch, tool titles -->
     <string name="perm_section_config_tool">Alat za konfiguraciju</string>
     <!-- T336: dedicated SectionCard per integration CLI. Each surfaces
          the CLI title + description, the agent tri-state policy, and
@@ -842,8 +842,8 @@
     <string name="perm_agent_policy">Dopuštenje Agenta</string>
     <string name="perm_a11y_system_ready">Usluga omogućena</string>
     <string name="perm_a11y_system_disabled">Usluga nije omogućena</string>
-    <string name="perm_allow_minis_config">Dopusti minis-config</string>
-    <string name="perm_minis_config_desc">Kad je onemogućeno, Agent ne može čitati ni mijenjati nikakve postavke putem minis-config. Povijest promjena u Zapisi → Promjene konfiguracije ostaje dostupna. Agent će primiti grešku permission_denied i umjesto toga vas može voditi putem izravnih poveznica.</string>
+    <string name="perm_allow_trio_config">Dopusti trio-config</string>
+    <string name="perm_trio_config_desc">Kad je onemogućeno, Agent ne može čitati ni mijenjati nikakve postavke putem trio-config. Povijest promjena u Zapisi → Promjene konfiguracije ostaje dostupna. Agent će primiti grešku permission_denied i umjesto toga vas može voditi putem izravnih poveznica.</string>
     <string name="perm_section_privacy">Privatnost</string>
     <string name="perm_section_media">Mediji</string>
     <string name="perm_section_system">Sustav</string>
@@ -857,7 +857,7 @@
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_settings_subtitle">Povlaštena kontrola Androida putem Shizukua ili AXManagera</string>
     <string name="shizuku_status_header">Stanje</string>
-    <string name="shizuku_status_footer">Shizuku izlaže povlaštene sustavske API-je korisničkim aplikacijama bez roota, pokretanjem male usluge preko bežičnog ADB-a ili roota. Podržana su tri kompatibilna pružatelja — Shizuku (RikkaApps), AXManager (Axeron) i Sui (Magisk/KernelSU modul za uređaje s rootom); instalirajte bilo koji. Nakon ovlaštenja, Minis može koristiti android-shizuku-cli za upravljanje paketima, dopuštenjima, postavkama, unosom i aktivnostima.</string>
+    <string name="shizuku_status_footer">Shizuku izlaže povlaštene sustavske API-je korisničkim aplikacijama bez roota, pokretanjem male usluge preko bežičnog ADB-a ili roota. Podržana su tri kompatibilna pružatelja — Shizuku (RikkaApps), AXManager (Axeron) i Sui (Magisk/KernelSU modul za uređaje s rootom); instalirajte bilo koji. Nakon ovlaštenja, Trio može koristiti android-shizuku-cli za upravljanje paketima, dopuštenjima, postavkama, unosom i aktivnostima.</string>
     <string name="shizuku_actions_header">Sljedeći korak</string>
     <string name="shizuku_capabilities_header">Mogućnosti</string>
     <string name="shizuku_capabilities_footer">Pokrenite `android-shizuku-cli --help` u ljusci za potpune upute. Dostupno bez obzira dolazi li binder od Shizukua, AXManagera ili Suija — sučelje naredbi je identično.</string>
@@ -886,16 +886,16 @@
     <string name="shizuku_cap_service">service</string>
     <string name="shizuku_cap_service_desc">Pozivajte i pregledavajte usluge sustava</string>
     <string name="shizuku_install_footer">Instalirajte bilo koji od Shizuku (RikkaApps), AXManager (Axeron) ili Sui (RikkaApps) — sva tri provode isti protokol i potpuno su zamjenjivi. Shizuku i AXManager su obične aplikacije koje se aktiviraju bežičnim ADB-om. Sui je za uređaje koji već imaju root: instalira se kao Magisk/KernelSU modul, ne treba aplikaciju i ostaje aktivan nakon ponovnog pokretanja. Na KernelSU ili APatch, Sui dodatno zahtijeva Zygisk implementaciju (Zygisk Next / ReZygisk / NeoZygisk) — bez nje se Sui neće učitati. Instalirajte jedan pa se vratite ovamo.</string>
-    <string name="shizuku_start_footer">Otvorite aplikaciju upravitelja i pokrenite uslugu putem bežičnog ADB-a (bez računala) ili roota. Kad prikaže da radi, vratite se ovamo.\n\nKoristite AXManager? Omogućite i Postavke → \"AX-Permission Intercept\" unutar AXManagera — samo taj prekidač tjera AXManager da proslijedi svoj Shizuku-kompatibilni binder Minisu.</string>
-    <string name="shizuku_grant_footer">Usluga radi. Dodirnite Ovlasti Minis za dodjelu pristupa. Sustavski dijalog aplikacije upravitelja tražit će potvrdu.</string>
-    <string name="shizuku_grant_footer_sui">Sui radi. Dodirnite Ovlasti Minis za dodjelu pristupa — Sui će sam prikazati dijalog potvrde. Nema zasebne aplikacije upravitelja koju treba otvoriti.</string>
+    <string name="shizuku_start_footer">Otvorite aplikaciju upravitelja i pokrenite uslugu putem bežičnog ADB-a (bez računala) ili roota. Kad prikaže da radi, vratite se ovamo.\n\nKoristite AXManager? Omogućite i Postavke → \"AX-Permission Intercept\" unutar AXManagera — samo taj prekidač tjera AXManager da proslijedi svoj Shizuku-kompatibilni binder Triju.</string>
+    <string name="shizuku_grant_footer">Usluga radi. Dodirnite Ovlasti Trio za dodjelu pristupa. Sustavski dijalog aplikacije upravitelja tražit će potvrdu.</string>
+    <string name="shizuku_grant_footer_sui">Sui radi. Dodirnite Ovlasti Trio za dodjelu pristupa — Sui će sam prikazati dijalog potvrde. Nema zasebne aplikacije upravitelja koju treba otvoriti.</string>
 
     <string name="shizuku_state_not_installed">Upravitelj nije instaliran</string>
     <string name="shizuku_state_not_installed_subtitle">Instalirajte Shizuku, AXManager ili Sui — bilo koji radi.</string>
     <string name="shizuku_state_not_running">Usluga ne radi</string>
     <string name="shizuku_state_not_running_subtitle">Otvorite aplikaciju upravitelja i pritisnite Pokreni.</string>
     <string name="shizuku_state_need_permission">Potrebno ovlaštenje</string>
-    <string name="shizuku_state_need_permission_subtitle">Usluga radi, ali Minis nije ovlašten.</string>
+    <string name="shizuku_state_need_permission_subtitle">Usluga radi, ali Trio nije ovlašten.</string>
     <string name="shizuku_state_ready">Spremno</string>
     <string name="shizuku_ready_subtitle">verzija=%1$d, uid=%2$d</string>
     <string name="shizuku_ready_subtitle_sui">Sui (root) · verzija=%1$d, uid=%2$d</string>
@@ -915,7 +915,7 @@
     <string name="shizuku_open_btn_subtitle">Pokrenite instaliranog upravitelja za pokretanje ili upravljanje uslugom</string>
     <string name="shizuku_recheck_btn">Provjeri ponovno</string>
     <string name="shizuku_recheck_subtitle">Ponovno ispitaj stanje nakon pokretanja usluge</string>
-    <string name="shizuku_grant_btn">Ovlasti Minis</string>
+    <string name="shizuku_grant_btn">Ovlasti Trio</string>
     <string name="shizuku_grant_subtitle">Prikaži dijalog dopuštenja</string>
 
     <!-- [T-android-privileged-backend] Privileged backend (Shizuku / AXManager) -->
@@ -925,11 +925,11 @@
     <string name="skill_title">Vještine</string>
     <string name="skill_add">Dodaj vještinu</string>
     <string name="skill_section_installed">Instalirano</string>
-    <string name="skill_section_footer">Vještine proširuju Minis Agenta specijaliziranim uputama i tijekovima rada. Učitavaju se u sustavski prompt kad su omogućene.</string>
+    <string name="skill_section_footer">Vještine proširuju Trio Agenta specijaliziranim uputama i tijekovima rada. Učitavaju se u sustavski prompt kad su omogućene.</string>
     <string name="skill_empty_title">Nema instaliranih vještina</string>
-    <string name="skill_empty_action">Dodirnite + za uvoz SKILL.md, .zip ili .skill datoteke ili pregledajte Minis Skills.</string>
+    <string name="skill_empty_action">Dodirnite + za uvoz SKILL.md, .zip ili .skill datoteke ili pregledajte Trio Skills.</string>
     <string name="skill_import_modal_title">Uvoz vještine</string>
-    <string name="skill_minis_skills_modal">Minis Skills</string>
+    <string name="skill_trio_skills_modal">Trio Skills</string>
     <string name="skill_delete_confirm_title">Izbrisati %1$s?</string>
     <string name="skill_delete_confirm_text">Ovo će trajno ukloniti vještinu i njezine datoteke.</string>
     <string name="skill_import_sheet_title">Uvoz vještine</string>
@@ -982,7 +982,7 @@
     <string name="skill_detail_source_file">Uvoz datoteke</string>
     <string name="skill_detail_source_bundled">Ugrađeno</string>
     <string name="skill_detail_source_session">Stvoreno u sesiji</string>
-    <string name="skills_browser_title">Minis Skills</string>
+    <string name="skills_browser_title">Trio Skills</string>
     <string name="skills_browser_import_button">Uvezi ovo</string>
     <string name="skills_browser_hud_importing">Uvoz…</string>
     <string name="skills_browser_error_not_folder">Najprije odaberite mapu vještine</string>
@@ -998,8 +998,8 @@
     <string name="storage_overview_sessions">Datoteke sesija</string>
     <string name="storage_section_sessions">Sesije</string>
     <string name="storage_no_sessions">Nema sesija</string>
-    <string name="storage_section_minis_files">Minis datoteke</string>
-    <string name="storage_no_minis_files">Nema minis datoteka</string>
+    <string name="storage_section_trio_files">Trio datoteke</string>
+    <string name="storage_no_trio_files">Nema trio datoteka</string>
     <string name="storage_section_media">Medijske datoteke</string>
     <string name="storage_no_media_files">Nema medijskih datoteka</string>
     <string name="storage_clear_session_footer">Uklanja sve datoteke koje je stvorila ova sesija. Sam razgovor bit će sačuvan.</string>
@@ -1018,7 +1018,7 @@
     <string name="usage_label_cache_hit_rate">Stopa pogodaka predmemorije</string>
     <string name="usage_detail_input">Ulaz</string>
     <string name="newer_db_title">Vaši podaci potječu iz novije verzije</string>
-    <string name="newer_db_body">Ova je kopija Minisa starija od one koja je stvorila vaše podatke, pa ih ne može sigurno otvoriti.\n\nNišta nije izbrisano — vaši su razgovori netaknuti na ovom uređaju. Ponovno instalirajte noviju verziju Minisa i sve će biti tu.</string>
+    <string name="newer_db_body">Ova je kopija Trija starija od one koja je stvorila vaše podatke, pa ih ne može sigurno otvoriti.\n\nNišta nije izbrisano — vaši su razgovori netaknuti na ovom uređaju. Ponovno instalirajte noviju verziju Trija i sve će biti tu.</string>
     <string name="newer_db_versions">Ova verzija podržava format podataka %1$d</string>
     <string name="newer_db_exit">Zatvori</string>
     <string name="usage_attr_unknown_session">Model nepoznat — zapis sesije je izbrisan</string>
@@ -1079,7 +1079,7 @@
     <string name="provider_list_no_providers_configured">Nema konfiguriranih pružatelja</string>
     <string name="provider_list_add_a_provider_to_get_started">Dodajte pružatelja za početak.</string>
     <string name="provider_list_import_provider">Uvezi pružatelja</string>
-    <!-- [T-android-json-open-provider-import-prompt] Shown when a JSON opened/shared into Minis looks like a Provider export. -->
+    <!-- [T-android-json-open-provider-import-prompt] Shown when a JSON opened/shared into Trio looks like a Provider export. -->
     <string name="share_provider_json_title">Otkrivena konfiguracija pružatelja</string>
     <string name="share_expired_toast">Podijeljeni sadržaj je istekao. Podijelite ponovno.</string>
     <string name="share_added_new_chat">Dodano u novi razgovor</string>
@@ -1090,7 +1090,7 @@
     <string name="share_provider_json_attach">Dodaj kao privitak razgovoru</string>
     <string name="share_provider_json_imported">Pružatelj \"%1$s\" uvezen</string>
     <string name="share_provider_json_import_failed">Neispravna datoteka konfiguracije pružatelja</string>
-    <string name="share_open_app_failed">Sadržaj je spremljen. Minis se nije mogao automatski otvoriti — otvorite aplikaciju za nastavak.</string>
+    <string name="share_open_app_failed">Sadržaj je spremljen. Trio se nije mogao automatski otvoriti — otvorite aplikaciju za nastavak.</string>
     <string name="provider_list_api_key">API ključ</string>
     <string name="provider_list_disabled">Onemogućeno</string>
     <string name="provider_detail_export">Izvoz</string>
@@ -1295,8 +1295,8 @@
     <string name="notif_config_confirm_channel_name">Odobrenja konfiguracije</string>
     <string name="notif_config_confirm_channel_description">Obavještava kad promjena konfiguracije čeka vaše odobrenje dok je aplikacija u pozadini.</string>
     <string name="notif_config_confirm_title">⚙️ Promjena konfiguracije čeka odobrenje</string>
-    <string name="notif_config_confirm_body_single">Promjena traži vaš pregled — otvorite Minis za odobrenje ili odbijanje.</string>
-    <string name="notif_config_confirm_body_multi">%d promjena traži vaš pregled — otvorite Minis za odobrenje ili odbijanje.</string>
+    <string name="notif_config_confirm_body_single">Promjena traži vaš pregled — otvorite Trio za odobrenje ili odbijanje.</string>
+    <string name="notif_config_confirm_body_multi">%d promjena traži vaš pregled — otvorite Trio za odobrenje ili odbijanje.</string>
     <string name="notif_task_failed_body">Zadatak je završio greškom. Dodirnite za otvaranje razgovora.</string>
 
     <!-- T-selection-add-to-input — long-press text selection menu action -->
@@ -1309,7 +1309,7 @@
     <!-- Parent of the two above when both apply; plain wording is correct for
          a container that holds both scopes. -->
     <string name="read_aloud_group">Čitaj naglas</string>
-    <!-- T-minis-textkit selection menu actions (Copy / Copy Markdown / Copy Rich Text) -->
+    <!-- T-trio-textkit selection menu actions (Copy / Copy Markdown / Copy Rich Text) -->
     <string name="selection_copy">Kopiraj</string>
     <string name="selection_copy_markdown">Kopiraj Markdown</string>
     <string name="selection_copy_rich_text">Kopiraj obogaćeni tekst</string>
@@ -1330,7 +1330,7 @@
 
     <!-- T-bg-overlay phase 2 — floating tool-status overlay toggle. -->
     <string name="settings_bg_overlay">Preklop pozadinskog zadatka</string>
-    <string name="settings_bg_overlay_footer">Prikaži malu plutajuću kapsulu s trenutačnim alatom dok je Minis u pozadini. Zahtijeva dopuštenje za prikaz preko drugih aplikacija. Dodirnite kapsulu da vratite Minis u prvi plan; povucite je za pomicanje.</string>
+    <string name="settings_bg_overlay_footer">Prikaži malu plutajuću kapsulu s trenutačnim alatom dok je Trio u pozadini. Zahtijeva dopuštenje za prikaz preko drugih aplikacija. Dodirnite kapsulu da vratite Trio u prvi plan; povucite je za pomicanje.</string>
     <string name="settings_bg_overlay_permission_needed">Dopustite prikaz preko drugih aplikacija za omogućavanje</string>
     <!-- [T-android-dynamic-island] Android 16 Live Updates / dynamic-island toggle. -->
     <string name="settings_dynamic_island">Dynamic Island (Live Updates)</string>
@@ -1338,8 +1338,8 @@
     <string name="settings_dynamic_island_unsupported">Vaša trenutačna verzija sustava još ne podržava Live Updates (potreban je Android 16+ s uključenom značajkom).</string>
 
     <!-- T182 agent loop section i18n -->
-    <string name="agent_loop_section_title">Modeli koje Minis može pozvati pri izvođenju</string>
-    <string name="agent_loop_section_footer">Tijekom Minis zadatka agent poziva ove modele za podzadatke poput generiranja slike ili sažimanja teksta — poslove koje njegov vlastiti model ne može obaviti. Mogu se pozvati i iz terminala putem minis-model-use. Samo su ovi vidljivi Agentu.</string>
+    <string name="agent_loop_section_title">Modeli koje Trio može pozvati pri izvođenju</string>
+    <string name="agent_loop_section_footer">Tijekom Trio zadatka agent poziva ove modele za podzadatke poput generiranja slike ili sažimanja teksta — poslove koje njegov vlastiti model ne može obaviti. Mogu se pozvati i iz terminala putem trio-model-use. Samo su ovi vidljivi Agentu.</string>
     <string name="agent_loop_section_empty_hint">Nema dodanih modela ni grupa</string>
     <string name="agent_loop_section_add_models">Dodaj modele</string>
     <string name="agent_loop_section_add_groups">Dodaj grupe</string>
@@ -1404,9 +1404,9 @@
 
     <!-- T235 — Shared Folders (fixed: Shared / Skills / Memory) -->
     <string name="settings_shared_folders">Dijeljene mape</string>
-    <string name="settings_shared_folders_subtitle">Pregledajte /var/minis shared, skills i memory</string>
+    <string name="settings_shared_folders_subtitle">Pregledajte /var/trio shared, skills i memory</string>
     <string name="shared_folders_title">Dijeljene mape</string>
-    <string name="shared_folders_info_banner">Ovi su direktoriji vidljivi unutar Linux sandboxa. Skills i Memory održavaju alati Minis Agenta — nemojte ih ručno uređivati.</string>
+    <string name="shared_folders_info_banner">Ovi su direktoriji vidljivi unutar Linux sandboxa. Skills i Memory održavaju alati Trio Agenta — nemojte ih ručno uređivati.</string>
     <string name="shared_folder_name_shared">Dijeljeno</string>
     <string name="shared_folder_name_skills">Vještine</string>
     <string name="shared_folder_name_memory">Memorija</string>
@@ -1415,7 +1415,7 @@
 
     <!-- T219-2 — Mount External Folders settings UI -->
     <string name="settings_mount_external_folders">Montiraj vanjske mape</string>
-    <string name="settings_mount_external_folders_subtitle">Poveži odabrane mape u /var/minis/mounts/</string>
+    <string name="settings_mount_external_folders_subtitle">Poveži odabrane mape u /var/trio/mounts/</string>
     <string name="settings_backup_restore">Sigurnosna kopija &amp; vraćanje</string>
     <string name="settings_backup_restore_subtitle">Izvezite šifriranu sigurnosnu kopiju ili vratite iz nje</string>
     <!-- [T-android-backup-ui] Backup & Restore screen -->
@@ -1637,7 +1637,7 @@
     <string name="backup_dest_edit_failed">Povezivanje s ovim postavkama nije uspjelo pa nisu spremljene. %1$s</string>
     <string name="backup_dest_remove_footer">Uklanjanjem se ovaj poslužitelj i njegova lozinka zaboravljaju na ovom uređaju. Sigurnosne kopije već pohranjene na poslužitelju ostaju netaknute.</string>
     <string name="mount_folders_title">Montirane mape</string>
-    <string name="mount_folders_info_banner">Odabrane mape povezane su na /var/minis/mounts/&lt;name&gt;. Istodobno se može montirati do 10 mapa.</string>
+    <string name="mount_folders_info_banner">Odabrane mape povezane su na /var/trio/mounts/&lt;name&gt;. Istodobno se može montirati do 10 mapa.</string>
     <string name="mount_picker_intro_title">Odaberite mapu</string>
     <string name="mount_picker_intro_message">Android ne dopušta montiranje cijele interne pohrane — odaberite određenu mapu unutar nje, poput Dokumenata ili Preuzimanja.\n\nOdabirnik datoteka koji se sljedeći otvara pripada sustavu. Ako mapa prikaže \u201cnije moguće koristiti ovu mapu\u201d, uđite u jednu od njezinih podmapa ili se pokretom Natrag vratite ovamo.</string>
     <string name="mount_picker_intro_continue">Odaberi mapu</string>
@@ -1647,7 +1647,7 @@
     <string name="mount_add_dialog_title">Dodaj montiranje</string>
     <string name="mount_add_source_path">Izvorna putanja</string>
     <string name="mount_add_name_label">Naziv montiranja</string>
-    <string name="mount_add_name_hint">To će biti naziv mape unutar /var/minis/mounts/</string>
+    <string name="mount_add_name_hint">To će biti naziv mape unutar /var/trio/mounts/</string>
     <string name="mount_add_allow_writes">Dopusti pisanje</string>
     <string name="mount_add_allow_writes_desc">Kad je isključeno, alati file_write/file_edit odbijaju pisanje; ljuska to i dalje može zaobići.</string>
     <string name="mount_add_confirm">Dodaj</string>
@@ -1675,7 +1675,7 @@
     <string name="memory_toggle_on_notice">Memorija je uključena za ovaj chat: čita se i može se zapisivati.</string>
     <string name="memory_toggle_off_notice">Memorija je isključena za ovaj chat: više se ne čita i ne zapisuje.</string>
     <string name="appearance_section_context">Kontekst</string>
-    <string name="appearance_auto_compact_footer">Kada se chat približi ograničenju konteksta modela, starije poruke sažimaju se u sažetak i šalje se bez pitanja. Zadano isključeno: Minis najprije pita. Gumb „%1$s” uključuje ovu opciju.</string>
+    <string name="appearance_auto_compact_footer">Kada se chat približi ograničenju konteksta modela, starije poruke sažimaju se u sažetak i šalje se bez pitanja. Zadano isključeno: Trio najprije pita. Gumb „%1$s” uključuje ovu opciju.</string>
     <string name="slash_thinking_subtitle">Razmišljanje %1$s — dodirnite za promjenu</string>
     <string name="slash_thinking_unsupported">Trenutni model to ne podržava</string>
     <string name="slash_clear_subtitle">Očisti sve poruke u ovoj sesiji</string>
@@ -1723,9 +1723,9 @@
     <!-- [T-android-voice-panel] Inline voice input panel (mirrors iOS InlineVoiceInputView) -->
     <string name="voice_panel_collapse">Sklopi glasovnu ploču</string>
     <string name="voice_panel_no_engine_title">Prepoznavanje govora nije dostupno</string>
-    <string name="voice_panel_no_engine_body">Glasovni unos treba mehanizam za prepoznavanje. Uključite govornu uslugu uređaja ili postavite pružatelja transkripcije u Minisu.</string>
+    <string name="voice_panel_no_engine_body">Glasovni unos treba mehanizam za prepoznavanje. Uključite govornu uslugu uređaja ili postavite pružatelja transkripcije u Triju.</string>
     <string name="voice_panel_no_engine_open_system">Postavke uređaja</string>
-    <string name="voice_panel_no_engine_open_providers">Minis pružatelji</string>
+    <string name="voice_panel_no_engine_open_providers">Trio pružatelji</string>
     <string name="voice_panel_expand">Proširi glasovnu ploču</string>
     <string name="voice_panel_language">Jezik prepoznavanja</string>
     <string name="voice_panel_tap_to_speak">Dodirnite za govor</string>
@@ -1795,30 +1795,30 @@
     <string name="system_permissions_title">Dopuštenja sustava</string>
     <string name="system_permissions_subtitle">Dopuštenja na razini sustava odobrena u Postavkama</string>
     <string name="system_permissions_section_a11y">Pristupačnost</string>
-    <string name="system_permissions_a11y_row">Minis usluga pristupačnosti</string>
+    <string name="system_permissions_a11y_row">Trio usluga pristupačnosti</string>
     <string name="system_permissions_a11y_enabled">Omogućeno — android-a11y-cli je spreman</string>
     <string name="system_permissions_a11y_disabled">Onemogućeno — dodirnite za uključivanje u Postavkama sustava</string>
-    <string name="system_permissions_a11y_footer">Potrebno alatu android-a11y-cli za čitanje stabla sučelja, slanje gesta i praćenje događaja. Bez toga Agenti ne mogu upravljati drugim aplikacijama. Na sljedećem zaslonu uključite prekidač ispod Minisa.</string>
+    <string name="system_permissions_a11y_footer">Potrebno alatu android-a11y-cli za čitanje stabla sučelja, slanje gesta i praćenje događaja. Bez toga Agenti ne mogu upravljati drugim aplikacijama. Na sljedećem zaslonu uključite prekidač ispod Trija.</string>
     <string name="system_permissions_a11y_oem_header">Uslugu stalno nešto zaustavlja?</string>
     <string name="system_permissions_a11y_oem_footer">%1$s može prikazati \"ova usluga nije uspjela\" i zaustaviti uslugu pristupačnosti u pozadini. Dodajte aplikaciju na popis dopuštenog automatskog pokretanja i uklonite ograničenje baterije kako bi ostala povezana.</string>
     <string name="system_permissions_a11y_oem_autostart">Dodaj na popis automatskog pokretanja</string>
-    <string name="system_permissions_a11y_oem_autostart_sub">Otvorite upravitelj automatskog pokretanja i uključite Minis</string>
+    <string name="system_permissions_a11y_oem_autostart_sub">Otvorite upravitelj automatskog pokretanja i uključite Trio</string>
     <string name="system_permissions_a11y_oem_battery">Ukloni ograničenje pozadinskog rada / baterije</string>
     <string name="system_permissions_a11y_oem_battery_sub">Postavite potrošnju baterije na \"Bez ograničenja\"</string>
     <string name="system_permissions_a11y_restricted_header">Prekidač je zasivljen? (\"Ograničena postavka\")</string>
-    <string name="system_permissions_a11y_restricted_footer">Android blokira prekidač pristupačnosti za aplikacije instalirane iz preuzete APK datoteke. To je sigurnosna politika sustava, a ne greška Minisa — s vašom instalacijom sve je u redu. Dopuštanje ograničenih postavki samo ponovno omogućuje prekidač; samo po sebi ne odobrava ništa, a i dalje sami odlučujete hoćete li uslugu uključiti.</string>
+    <string name="system_permissions_a11y_restricted_footer">Android blokira prekidač pristupačnosti za aplikacije instalirane iz preuzete APK datoteke. To je sigurnosna politika sustava, a ne greška Trija — s vašom instalacijom sve je u redu. Dopuštanje ograničenih postavki samo ponovno omogućuje prekidač; samo po sebi ne odobrava ništa, a i dalje sami odlučujete hoćete li uslugu uključiti.</string>
     <string name="system_permissions_a11y_restricted_manual">Dopusti ograničene postavke</string>
     <string name="system_permissions_a11y_restricted_shizuku">Dopusti ograničene postavke putem Shizukua</string>
-    <string name="system_permissions_a11y_restricted_shizuku_sub">Jedan dodir — briše oznaku bez izlaska iz Minisa</string>
+    <string name="system_permissions_a11y_restricted_shizuku_sub">Jedan dodir — briše oznaku bez izlaska iz Trija</string>
     <string name="system_permissions_a11y_restricted_working">Dopuštam…</string>
     <string name="system_permissions_a11y_restricted_failed">Nije uspjelo — upotrijebite ručne korake u nastavku</string>
-    <string name="a11y_service_label">Minis pristupačnost</string>
-    <string name="a11y_service_description">Omogućuje Minisu čitanje strukture sučelja na zaslonu, izvođenje dodira i gesta te primanje sustavskih događaja u ime Agenata koji pozivaju android-a11y-cli.</string>
-    <string name="a11y_service_summary">Pozadinski sustav za automatizaciju sučelja u Minisu</string>
+    <string name="a11y_service_label">Trio pristupačnost</string>
+    <string name="a11y_service_description">Omogućuje Triju čitanje strukture sučelja na zaslonu, izvođenje dodira i gesta te primanje sustavskih događaja u ime Agenata koji pozivaju android-a11y-cli.</string>
+    <string name="a11y_service_summary">Pozadinski sustav za automatizaciju sučelja u Triju</string>
     <string name="back">Natrag</string>
 
     <!-- Welcome / onboarding (T332) -->
-    <string name="sessionlist_welcome_title">Dobro došli u Minis</string>
+    <string name="sessionlist_welcome_title">Dobro došli u Trio</string>
     <string name="sessionlist_welcome_subtitle">Vaš prvi Agent na uređaju gotovo je spreman.</string>
     <string name="sessionlist_welcome_step1_title">Dodajte pružatelja usluge</string>
     <string name="sessionlist_welcome_step1_subtitle">Postavite API ključ ili se prijavite putem OAutha</string>
@@ -1831,7 +1831,7 @@
     <string name="sessionlist_welcome_step_done">Gotovo</string>
 
     <!-- T-pwa-1: WebApp shortcut foundation (renamed from PWA) -->
-    <string name="webapp_activity_label">Minis WebApp</string>
+    <string name="webapp_activity_label">Trio WebApp</string>
     <string name="webapp_source_missing">Izvorna datoteka više ne postoji.</string>
     <string name="webapp_external_nav_blocked">Vanjska navigacija blokirana.</string>
     <string name="webapp_pin_unsupported">Ovaj pokretač ne podržava prečace na početnom zaslonu.</string>
@@ -1848,7 +1848,7 @@
     <string name="attachment_file_missing">Ova datoteka više ne postoji.</string>
     <string name="attachment_image_original_missing">Izvornik više ne postoji. Ovo je smanjena kopija poslana modelu.</string>
     <string name="webapp_source_missing_body">Datoteka na kojoj se temelji ovaj prečac premještena je ili izbrisana.</string>
-    <string name="webapp_open_in_minis">Otvori u Minisu</string>
+    <string name="webapp_open_in_trio">Otvori u Triju</string>
     <!-- T-pwa-preview-polish: floating toolbar -->
     <string name="webapp_action_close">Zatvori</string>
     <string name="webapp_action_fullscreen">Cijeli zaslon</string>
@@ -1881,12 +1881,12 @@
     <string name="update_error_open_releases">Otvori GitHub Releases</string>
     <!-- T-android-crash-freq-share -->
     <string name="crash_freq_dialog_title">Otkriveno više rušenja</string>
-    <string name="crash_freq_dialog_message">Minis se u posljednjih sat vremena srušio nekoliko puta. Želite li podijeliti zapise o rušenju kako bismo riješili problem?</string>
+    <string name="crash_freq_dialog_message">Trio se u posljednjih sat vremena srušio nekoliko puta. Želite li podijeliti zapise o rušenju kako bismo riješili problem?</string>
     <string name="crash_freq_dialog_share">Podijeli zapise</string>
     <string name="crash_freq_dialog_dismiss">Ne sada</string>
-    <string name="crash_safe_mode_restart_needed">Minis se mora ponovno pokrenuti da dovrši oporavak. Dodirnite ikonu aplikacije ponovno.</string>
-    <string name="crash_freq_email_subject">Minis izvještaj o rušenju %1$s</string>
-    <string name="crash_freq_email_body">Priložen je zip sa zapisima o rušenju. Model uređaja, verzija Minisa i vremenska oznaka nalaze se unutra.</string>
+    <string name="crash_safe_mode_restart_needed">Trio se mora ponovno pokrenuti da dovrši oporavak. Dodirnite ikonu aplikacije ponovno.</string>
+    <string name="crash_freq_email_subject">Trio izvještaj o rušenju %1$s</string>
+    <string name="crash_freq_email_body">Priložen je zip sa zapisima o rušenju. Model uređaja, verzija Trija i vremenska oznaka nalaze se unutra.</string>
     <string name="crash_freq_share_chooser">Pošalji zapise o rušenju</string>
     <string name="crash_freq_pick_files_title">Otkriveno je više nedavnih rušenja — želite li razvijatelju poslati zapise u nastavku?</string>
     <string name="crash_freq_pick_continue">Nastavi</string>
@@ -2005,7 +2005,7 @@
     <string name="voice_bare_link">poveznica</string>
     <!-- [T-android-voice-correction] Consent + correction UI -->
     <string name="voice_correction_consent_title">Poboljšati glasovne ispravke?</string>
-    <string name="voice_correction_consent_body">Minis može spremati vaše ispravke transkripta (parove izvorno → ispravljeno) i prihvaćene AI ispravke u lokalnu bazu na uređaju kako bi buduće glasovne ispravke bile pametnije. Ništa se ne šalje na internet. To možete promijeniti ili podatke obrisati u Postavkama u bilo kojem trenutku.</string>
+    <string name="voice_correction_consent_body">Trio može spremati vaše ispravke transkripta (parove izvorno → ispravljeno) i prihvaćene AI ispravke u lokalnu bazu na uređaju kako bi buduće glasovne ispravke bile pametnije. Ništa se ne šalje na internet. To možete promijeniti ili podatke obrisati u Postavkama u bilo kojem trenutku.</string>
     <string name="voice_correction_consent_enable">Omogući</string>
     <string name="voice_correction_consent_not_now">Ne sada</string>
     <string name="voice_correction_button_a11y">Ispravi transkript pomoću AI-ja</string>
@@ -2020,7 +2020,7 @@
     <string name="voice_provider_system">Sustav</string>
     <string name="add_provider_subtitle_kimi">Kimi Coding Plan — prijavite se svojim Kimi računom</string>
     <string name="kimi_login_title">Prijava putem Kimi Codea</string>
-    <string name="kimi_login_instructions">Otvorite stranicu za potvrdu i unesite ovaj kôd da autorizirate Minis:</string>
+    <string name="kimi_login_instructions">Otvorite stranicu za potvrdu i unesite ovaj kôd da autorizirate Trio:</string>
     <string name="kimi_login_copy_code">Kopiraj kôd</string>
     <string name="kimi_login_open_verification">Otvori stranicu za potvrdu</string>
     <string name="kimi_login_waiting">Čekam autorizaciju…</string>
@@ -2043,7 +2043,7 @@
     <string name="selection_copy_as_markdown">Kopiraj kao Markdown</string>
     <string name="selection_copy_as_rich_text">Kopiraj kao obogaćeni tekst</string>
     <string name="selection_copy_as_plain_text">Kopiraj kao obični tekst</string>
-    <string name="chat_input_placeholder_hint_5">U Minisu tipka Return može slati poruku ili umetati novi redak</string>
+    <string name="chat_input_placeholder_hint_5">U Triju tipka Return može slati poruku ili umetati novi redak</string>
     <!-- [T-android-compact-progress] Live status while a compaction runs. -->
     <string name="compact_progress">Sažimam… proteklo %1$d s</string>
     <string name="compact_progress_split">Sažimam… %1$d s · sažimanje u dijelovima (%2$d/%3$d)</string>
@@ -2203,7 +2203,7 @@
     <string name="user_ask_seconds_left">Još %1$d s</string>
     <string name="user_ask_selected">Odabrano: %1$s</string>
     <string name="user_ask_answered_with">Odgovor: %1$s</string>
-    <string name="user_ask_left_to_minis">Prepušteno Minisu</string>
+    <string name="user_ask_left_to_trio">Prepušteno Triju</string>
     <string name="user_ask_allowed_once">Dopušteno jednom</string>
     <string name="user_ask_cancelled">Otkazano</string>
     <string name="user_ask_timed_out">Isteklo vrijeme</string>
@@ -2231,7 +2231,7 @@
     <string name="user_ask_notif_open_app">Otvori aplikaciju</string>
     <string name="user_ask_notif_hidden_body">Jedno pitanje čeka tvoj odgovor</string>
     <string name="user_ask_notif_channel_name">Pitanja za tebe</string>
-    <string name="user_ask_notif_channel_description">Pitanja asistenta dok je Minis u pozadini, na koja možeš odgovoriti iz obavijesti</string>
+    <string name="user_ask_notif_channel_description">Pitanja asistenta dok je Trio u pozadini, na koja možeš odgovoriti iz obavijesti</string>
     <!-- [T-tool-preview-longpress-close] Long-press the tool status bar preview -->
     <string name="tool_preview_close_menu">Zatvori prozor pregleda</string>
     <string name="tool_preview_closed_toast">Prozor pregleda je zatvoren. Možete ga ponovno uključiti u Postavke &gt; Izgled.</string>
@@ -2252,14 +2252,14 @@
     <string name="restore_eta_seconds">preostalo oko %1$d s</string>
     <string name="restore_eta_minutes">preostalo oko %1$d min %2$d s</string>
     <string name="overlay_thinking">Razmišljam…</string>
-    <string name="a11y_repair_footer_direct">Android uklanja odobrenje za pristupačnost kad god se aplikacija prisilno zaustavi i ne vraća ga automatski. Minis ga može vratiti pomoću dopuštenja koje ste dali.</string>
+    <string name="a11y_repair_footer_direct">Android uklanja odobrenje za pristupačnost kad god se aplikacija prisilno zaustavi i ne vraća ga automatski. Trio ga može vratiti pomoću dopuštenja koje ste dali.</string>
     <string name="a11y_stuck_dialog_title">Pristupačnost nije pokrenuta</string>
-    <string name="a11y_stuck_dialog_message">Android navodi Minis kao uključen, ali ne pokreće uslugu. Shizuku je sada može ponovno pokrenuti. Ostale usluge pristupačnosti ne mijenjaju se.</string>
+    <string name="a11y_stuck_dialog_message">Android navodi Trio kao uključen, ali ne pokreće uslugu. Shizuku je sada može ponovno pokrenuti. Ostale usluge pristupačnosti ne mijenjaju se.</string>
     <string name="a11y_restart_row">Ponovno pokreni uslugu pristupačnosti</string>
-    <string name="a11y_restart_row_sub">Android navodi Minis kao uključen, ali ga ne pokreće</string>
-    <string name="a11y_restart_failed">Ponovno pokretanje nije uspjelo — isključite i uključite Minis u postavkama</string>
-    <string name="a11y_restart_footer">Shizuku uklanja unos Minisa i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu. Ostale usluge pristupačnosti ne mijenjaju se.</string>
-    <string name="a11y_restart_footer_direct">Minis uklanja svoj unos i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu, pomoću dopuštenja koje ste dali. Ostale usluge pristupačnosti ne mijenjaju se.</string>
+    <string name="a11y_restart_row_sub">Android navodi Trio kao uključen, ali ga ne pokreće</string>
+    <string name="a11y_restart_failed">Ponovno pokretanje nije uspjelo — isključite i uključite Trio u postavkama</string>
+    <string name="a11y_restart_footer">Shizuku uklanja unos Trija i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu. Ostale usluge pristupačnosti ne mijenjaju se.</string>
+    <string name="a11y_restart_footer_direct">Trio uklanja svoj unos i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu, pomoću dopuštenja koje ste dali. Ostale usluge pristupačnosti ne mijenjaju se.</string>
     <string name="a11y_keep_online_title">Održavaj pristupačnost aktivnom</string>
     <string name="a11y_keep_online_state_on">Uključeno</string>
     <string name="a11y_keep_online_state_off">Isključeno</string>
@@ -2269,12 +2269,12 @@
     <string name="a11y_keep_online_dialog_title">Održavati pristupačnost aktivnom?</string>
     <string name="a11y_keep_online_benefits">Prednosti</string>
     <string name="a11y_keep_online_benefit_shizuku">Ne treba Shizuku da ostane aktivan: nakon jednog odobrenja može vratiti pristupačnost čak i ako se Shizuku ponovno pokrene ili zaustavi.</string>
-    <string name="a11y_keep_online_benefit_no_tap">Nema dodirivanja „Popravi“ svaki put: ako sustav ukloni ili zaustavi pristupačnost, Minis pokušava ponovno u pozadini, do 2 puta.</string>
+    <string name="a11y_keep_online_benefit_no_tap">Nema dodirivanja „Popravi“ svaki put: ako sustav ukloni ili zaustavi pristupačnost, Trio pokušava ponovno u pozadini, do 2 puta.</string>
     <string name="a11y_keep_online_benefit_interruptions">Manje prekida: zakazani zadaci i pokretanja Agenta rjeđe ne uspijevaju zbog pada pristupačnosti.</string>
-    <string name="a11y_keep_online_benefit_only_minis">Mijenja samo Minis: TalkBack i ostale usluge pristupačnosti ostaju netaknute.</string>
+    <string name="a11y_keep_online_benefit_only_trio">Mijenja samo Trio: TalkBack i ostale usluge pristupačnosti ostaju netaknute.</string>
     <string name="a11y_keep_online_benefit_turn_off">Isključite kad god želite: isključivanjem prekidača dopuštenje se opoziva.</string>
     <string name="a11y_keep_online_notes">Dobro je znati</string>
-    <string name="a11y_keep_online_note_permission">Ovo daje dopuštenje „izmjena sigurnih postavki“, dopuštenje na razini sustava. Minis ga koristi samo za vraćanje vlastitog unosa pristupačnosti.</string>
+    <string name="a11y_keep_online_note_permission">Ovo daje dopuštenje „izmjena sigurnih postavki“, dopuštenje na razini sustava. Trio ga koristi samo za vraćanje vlastitog unosa pristupačnosti.</string>
     <string name="a11y_keep_online_note_your_choice">Kad ga sami isključite, neće se automatski ponovno uključiti. Ako se aplikacija prisilno zaustavi, nakon ponovnog pokretanja vraća se najviše jednom, a vi dobivate obavijest.</string>
     <string name="a11y_keep_online_note_notified">Obavijest dobivate svaki put kad se automatski vrati.</string>
     <string name="a11y_keep_online_allow">Dopusti i uključi</string>
@@ -2282,11 +2282,11 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Treba Shizuku, koji nije pokrenut ili autoriziran.</string>
     <string name="a11y_keep_online_unavailable_first_use">Dostupno nakon što se usluga pristupačnosti jednom uključi.</string>
     <string name="a11y_keep_online_refused">Android je odbio dopuštenje. Na Xiaomi telefonima uključite „USB debugging (Security settings)“ u opcijama za razvojne programere pa pokušajte ponovno. Ručno popravljanje i dalje radi.</string>
-    <string name="a11y_keep_online_revoke_pending">Opoziv na čekanju: dopuštenje ostaje dok se Shizuku sljedeći put ne poveže i opozove ga, ili dok se Minis ne deinstalira. Minis ga je prestao koristiti.</string>
+    <string name="a11y_keep_online_revoke_pending">Opoziv na čekanju: dopuštenje ostaje dok se Shizuku sljedeći put ne poveže i opozove ga, ili dok se Trio ne deinstalira. Trio ga je prestao koristiti.</string>
     <string name="a11y_keep_online_channel">Oporavak pristupačnosti</string>
-    <string name="a11y_keep_online_restored">Pristupačnost Minisa automatski je vraćena.</string>
+    <string name="a11y_keep_online_restored">Pristupačnost Trija automatski je vraćena.</string>
     <string name="a11y_keep_online_failed">Vraćanje pristupačnosti nije uspjelo</string>
-    <string name="a11y_keep_online_restored_body">Usluga pristupačnosti Minisa bila je uklonjena ili zaustavljena i ponovno je povezana. Dodirnite za prikaz.</string>
+    <string name="a11y_keep_online_restored_body">Usluga pristupačnosti Trija bila je uklonjena ili zaustavljena i ponovno je povezana. Dodirnite za prikaz.</string>
     <string name="a11y_keep_online_failed_body">Dodirnite za ručni popravak.</string>
     <string name="a11y_keep_online_stopped">Automatsko vraćanje zaustavljeno</string>
     <string name="a11y_keep_online_action_view">Prikaz</string>
@@ -2299,7 +2299,7 @@
     <string name="settings_proot_compat_state_on">Uključeno (automatski otkriveno)</string>
     <string name="settings_proot_compat_state_ineffective">Isključeno: na ovom uređaju nije pomoglo</string>
     <string name="settings_proot_compat_reset_title">Poništiti način kompatibilnosti?</string>
-    <string name="settings_proot_compat_reset_message">Sandbox se vraća na zadani brzi put PRoota. Ako naredbe ponovno zakažu s „Function not implemented“, Minis provjerava još jednom i automatski se vraća.</string>
+    <string name="settings_proot_compat_reset_message">Sandbox se vraća na zadani brzi put PRoota. Ako naredbe ponovno zakažu s „Function not implemented“, Trio provjerava još jednom i automatski se vraća.</string>
     <string name="settings_proot_compat_reset">Poništi</string>
     <string name="settings_proot_seccomp_status">PRoot seccomp: %1$s</string>
     <string name="token_usage_cache_hit_rate">Stopa pogodaka cachea</string>
@@ -2416,7 +2416,7 @@
     <string name="provider_refresh_auth_failed_body">Popis modela nije bilo moguće osvježiti jer je ovaj pružatelj odbio spremljenu prijavu. Prijavite se ponovno, zatim osvježite.</string>
     <string name="provider_refresh_result_ok">Pronađeno modela: %1$d (novih: %2$d)</string>
     <string name="provider_refresh_result_kept">Osvježavanje nije uspjelo: %1$s. Trenutni popis je zadržan.</string>
-    <string name="provider_refresh_result_builtin">Popis pružatelja nije moguće dohvatiti (%1$s). Dodano je %2$d modela ugrađenih u Minis.</string>
+    <string name="provider_refresh_result_builtin">Popis pružatelja nije moguće dohvatiti (%1$s). Dodano je %2$d modela ugrađenih u Trio.</string>
     <string name="provider_refresh_result_fallback">Popis pružatelja nije bio dostupan (%1$s); korišten je javni katalog: %2$d modela.</string>
     <plurals name="provider_refresh_result_removed">
         <item quantity="one">Uklonjen je %1$d model koji pružatelj više ne navodi.</item>
@@ -2428,7 +2428,7 @@
     <string name="provider_oauth_sign_in_expired_detail">Prijava je istekla. Prijavite se ponovno da biste i dalje koristili ovog pružatelja.</string>
     <string name="provider_oauth_sign_in_again">Prijavi se ponovno</string>
     <string name="oauth_status_signing_in">Prijava…</string>
-    <string name="oauth_waiting_for_authorization">Čekanje autorizacije… Dovršite u pregledniku, zatim se vratite u Minis.</string>
+    <string name="oauth_waiting_for_authorization">Čekanje autorizacije… Dovršite u pregledniku, zatim se vratite u Trio.</string>
     <string name="oauth_completing_sign_in">Dovršavanje prijave…</string>
     <string name="oauth_sign_in_failed">Prijava nije uspjela: %1$s</string>
     <string name="oauth_callback_access_denied">Autorizacija je odbijena na stranici za prijavu.</string>
@@ -2438,13 +2438,13 @@
     <string name="settings_scheduled_countdown">Odbrojavanje zakazanog zadatka</string>
     <string name="settings_scheduled_countdown_off">Isključeno</string>
     <string name="settings_scheduled_countdown_always">Cijelo čekanje</string>
-    <string name="settings_scheduled_countdown_footer">Kad razgovor čeka sljedeće zakazano pokretanje, Minis prikazuje odbrojavanje u obavijesti i statusnoj oznaci te ostaje aktivan samo toliko prije pokretanja. Isključeno ne prikazuje ništa dok pokretanje ne počne; pokretanje se u svakom slučaju budi na vrijeme.</string>
+    <string name="settings_scheduled_countdown_footer">Kad razgovor čeka sljedeće zakazano pokretanje, Trio prikazuje odbrojavanje u obavijesti i statusnoj oznaci te ostaje aktivan samo toliko prije pokretanja. Isključeno ne prikazuje ništa dok pokretanje ne počne; pokretanje se u svakom slučaju budi na vrijeme.</string>
     <plurals name="settings_scheduled_countdown_minutes">
         <item quantity="one">%d minutu prije</item>
         <item quantity="few">%d minute prije</item>
         <item quantity="other">%d minuta prije</item>
     </plurals>
-    <string name="settings_dynamic_island_not_allowed">Android 16 je instaliran, ali sustav ne dopušta Minisu prikaz Live Updates. Prekidač Live Updates za Minis možda je isključen ili ovaj sustav možda ne nudi Live Updates aplikacijama.</string>
+    <string name="settings_dynamic_island_not_allowed">Android 16 je instaliran, ali sustav ne dopušta Triju prikaz Live Updates. Prekidač Live Updates za Trio možda je isključen ili ovaj sustav možda ne nudi Live Updates aplikacijama.</string>
     <string name="settings_dynamic_island_open_settings">Otvori postavke Live Updates</string>
     <string name="chat_stop_confirm_title">Zaustaviti ovaj zadatak?</string>
     <string name="chat_stop_confirm_message">Trenutni odgovor i alati u tijeku bit će zaustavljeni.</string>
@@ -2494,7 +2494,7 @@
     <string name="backup_delete_files_failed_body">Zapis je zadržan kako biste mogli pokušati ponovno.\n\n%1$s</string>
     <string name="backup_delete_files_dest_missing">odredište više nije konfigurirano</string>
     <string name="file_preview_copy_too_large">Prevelika za kopiranje ovdje. Upotrijebite Dijeli za slanje cijele datoteke.</string>
-    <string name="backup_result_local_pending">Još nije spremljeno izvan ove aplikacije. Spremite je na uređaj ili podijelite — sigurnosna kopija koja ostane u aplikaciji gubi se ako se Minis ukloni.</string>
+    <string name="backup_result_local_pending">Još nije spremljeno izvan ove aplikacije. Spremite je na uređaj ili podijelite — sigurnosna kopija koja ostane u aplikaciji gubi se ako se Trio ukloni.</string>
     <string name="backup_no_destination_hint">Odredište nije postavljeno. Sigurnosna kopija ostat će u aplikaciji dok je ne spremite ili podijelite.</string>
     <string name="backup_save_to_device">Spremi na uređaj…</string>
     <string name="backup_share_package">Podijeli…</string>
@@ -2506,12 +2506,12 @@
     <string name="backup_notif_channel">Sigurnosne kopije</string>
     <string name="oauth_wait_notif_channel">Prijava</string>
     <string name="oauth_wait_notif_title">Čekanje prijave…</string>
-    <string name="oauth_wait_notif_text">Dovršite prijavu u pregledniku, zatim se vratite u Minis.</string>
+    <string name="oauth_wait_notif_text">Dovršite prijavu u pregledniku, zatim se vratite u Trio.</string>
     <string name="backup_notif_running_title">Izrada sigurnosne kopije…</string>
     <string name="backup_notif_running_text">Priprema…</string>
     <string name="backup_notif_done_title">Sigurnosna kopija dovršena</string>
     <string name="backup_notif_done_text">Vaša sigurnosna kopija je isporučena.</string>
-    <string name="backup_notif_local_pending">Zadržano samo u Minisu. Otvorite aplikaciju da je spremite na uređaj ili podijelite.</string>
+    <string name="backup_notif_local_pending">Zadržano samo u Triju. Otvorite aplikaciju da je spremite na uređaj ili podijelite.</string>
     <string name="backup_notif_issues_title">Sigurnosna kopija dovršena s problemima</string>
     <string name="backup_notif_failed_title">Sigurnosna kopija nije uspjela</string>
     <string name="backup_notif_stopped_title">Sigurnosna kopija zaustavljena</string>
@@ -2539,14 +2539,14 @@
     <string name="model_picker_search_capped">Prikazano je %1$d najboljih podudaranja od %2$d. Upišite više da suzite pretragu.</string>
     <string name="voice_panel_paste">Zalijepi</string>
     <string name="voice_panel_clear_all">Očisti sve</string>
-    <string name="system_permissions_a11y_restricted_manual_steps">Prvo pokušajte uključiti Minis u Pristupačnosti. Ako ga Android blokira, potražite „Allow restricted settings“ u tom upitu. Inače ga potražite na stranici s informacijama o aplikaciji: može biti u izborniku ⋮ ili niže na stranici.</string>
+    <string name="system_permissions_a11y_restricted_manual_steps">Prvo pokušajte uključiti Trio u Pristupačnosti. Ako ga Android blokira, potražite „Allow restricted settings“ u tom upitu. Inače ga potražite na stranici s informacijama o aplikaciji: može biti u izborniku ⋮ ili niže na stranici.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Otvara stranicu s informacijama o ovoj aplikaciji</string>
-    <string name="system_permissions_a11y_restricted_possible">Ako je prekidač Minis zasivljen, Android ga možda blokira jer je ova kopija instalirana iz preuzete APK datoteke. Ako se može uključiti, ovo možete zanemariti.</string>
-    <string name="system_permissions_a11y_restricted_already">Već dopušteno? Uključite Minis u Postavke → Pristupačnost. Ova obavijest nestaje kad se usluga uključi.</string>
+    <string name="system_permissions_a11y_restricted_possible">Ako je prekidač Trio zasivljen, Android ga možda blokira jer je ova kopija instalirana iz preuzete APK datoteke. Ako se može uključiti, ovo možete zanemariti.</string>
+    <string name="system_permissions_a11y_restricted_already">Već dopušteno? Uključite Trio u Postavke → Pristupačnost. Ova obavijest nestaje kad se usluga uključi.</string>
     <string name="sessionlist_welcome_restore_backup">Imate sigurnosnu kopiju? Vratite iz nje</string>
     <string name="image_input_rejected_hint">Zahtjev je sadržavao slika: %1$d, a ovaj model možda ne prihvaća unos slika — pokušajte s modelom koji podržava vid ili isključite „Unos slika“ u detaljima modela.</string>
     <string name="scheduled_task_field_trigger">Okidač</string>
-    <string name="scheduled_task_trigger_readonly_note">Postavio asistent pomoću minis-scheduled; vrijeme se ovdje ne može promijeniti. Zamolite asistenta da ga promijeni ili izbrišite zadatak i izradite novi.</string>
+    <string name="scheduled_task_trigger_readonly_note">Postavio asistent pomoću trio-scheduled; vrijeme se ovdje ne može promijeniti. Zamolite asistenta da ga promijeni ili izbrišite zadatak i izradite novi.</string>
     <string name="file_open_failed_toast">Datoteku nije moguće otvoriti: %1$s</string>
     <string name="chat_error_model_refused_category">Blokirano pravilima korištenja pružatelja modela (kategorija: %1$s). Nastavak ili preoblikovanje u ovom razgovoru vjerojatno će ponovno biti blokirano — prijeđite na drugi model ili započnite novi razgovor.</string>
     <string name="voice_asr_failed_title">Transkripcija nije uspjela</string>
@@ -2617,12 +2617,12 @@
     <string name="copilot_login_title">Prijava putem GitHuba</string>
     <string name="copilot_login_instructions">Otvorite stranicu za provjeru i unesite ovaj kôd da povežete svoj GitHub račun:</string>
     <string name="copilot_disclaimer_title">Napomena o neslužbenom pristupu</string>
-    <string name="copilot_disclaimer_p1">Ovaj način prijave nije službeno ovlašten. Minis nije povezan s GitHubom, GitHub ga ne podržava niti odobrava, a ova integracija nije pregledana ni odobrena od strane GitHuba.</string>
-    <string name="copilot_disclaimer_p2">Autorizacija se provodi pomoću identiteta klijenta izdanog alatu treće strane, a ne Minisu, i oslanja se na sučelja usluge koja nisu objavljena za tu svrhu.</string>
+    <string name="copilot_disclaimer_p1">Ovaj način prijave nije službeno ovlašten. Trio nije povezan s GitHubom, GitHub ga ne podržava niti odobrava, a ova integracija nije pregledana ni odobrena od strane GitHuba.</string>
+    <string name="copilot_disclaimer_p2">Autorizacija se provodi pomoću identiteta klijenta izdanog alatu treće strane, a ne Triju, i oslanja se na sučelja usluge koja nisu objavljena za tu svrhu.</string>
     <string name="copilot_disclaimer_p3">Pristup se može povući bez prethodne obavijesti. Pružatelj može u bilo kojem trenutku promijeniti ili ukinuti ova sučelja, zbog čega zahtjevi mogu zakazati ili ova značajka može potpuno prestati raditi.</string>
-    <string name="copilot_disclaimer_p4">Korištenje može kršiti uvjete usluge pružatelja i može dovesti do ograničenja brzine, suspenzije ili trajnog ukidanja vašeg Copilot prava ili vašeg GitHub računa. Svaka takva posljedica odnosi se na vaš račun i Minis je ne može poništiti.</string>
+    <string name="copilot_disclaimer_p4">Korištenje može kršiti uvjete usluge pružatelja i može dovesti do ograničenja brzine, suspenzije ili trajnog ukidanja vašeg Copilot prava ili vašeg GitHub računa. Svaka takva posljedica odnosi se na vaš račun i Trio je ne može poništiti.</string>
     <string name="copilot_disclaimer_p5">Korištenje organizacijskog, poslovnog ili produkcijskog računa izrazito se ne preporučuje. Prijavite se osobnim računom čiji ste gubitak spremni prihvatiti.</string>
-    <string name="copilot_disclaimer_p6">Vaš pristupni token pohranjen je u šifriranoj pohrani ovog uređaja i šalje se samo pružatelju. Minis ga ne prikuplja i ne usmjerava ga kroz nijedan naš poslužitelj. Sigurnosna kopija koju sami izvezete može ga sadržavati.</string>
+    <string name="copilot_disclaimer_p6">Vaš pristupni token pohranjen je u šifriranoj pohrani ovog uređaja i šalje se samo pružatelju. Trio ga ne prikuplja i ne usmjerava ga kroz nijedan naš poslužitelj. Sigurnosna kopija koju sami izvezete može ga sadržavati.</string>
     <string name="copilot_disclaimer_p7">Ova značajka pruža se „kakva jest“, bez ikakvog jamstva. Nastavkom potvrđujete da ste pročitali ovu napomenu i potpuno prihvaćate ove rizike prema vlastitoj prosudbi.</string>
     <string name="copilot_disclaimer_accept">Pročitao/la sam i prihvaćam ove uvjete</string>
     <string name="copilot_disclaimer_cancel">Odustani</string>
@@ -2725,12 +2725,12 @@
     <string name="quota_unsupported_unknown_endpoint">Provjera stanja nije dostupna za ovaj endpoint.</string>
     <string name="quota_unsupported_type">Provjera stanja za ovog pružatelja još nije podržana.</string>
     <string name="quota_unsupported_passive">Ovaj pružatelj prijavljuje kvotu samo uz odgovore; prikaz još nije podržan.</string>
-    <string name="quota_unsupported_probe_failed">Ovaj endpoint nije odgovorio na provjeru stanja. Minis će ponovno provjeriti sutra ili dodirnite osvježi za provjeru sada.</string>
+    <string name="quota_unsupported_probe_failed">Ovaj endpoint nije odgovorio na provjeru stanja. Trio će ponovno provjeriti sutra ili dodirnite osvježi za provjeru sada.</string>
     <string name="quota_error_unauthorized">API ključ je odbijen. Ažurirajte ključ da biste vidjeli stanje.</string>
     <string name="quota_error_forbidden">Ovaj ključ nema dopuštenje za čitanje stanja.</string>
     <string name="quota_error_not_found">Ovaj endpoint ne nudi provjeru stanja.</string>
-    <string name="quota_error_rate_limited">Pružatelj ograničava brzinu provjera stanja. Minis će pokušati ponovno kasnije.</string>
-    <string name="quota_error_server">Poslužitelj pružatelja vratio je pogrešku. Minis će pokušati ponovno kasnije.</string>
+    <string name="quota_error_rate_limited">Pružatelj ograničava brzinu provjera stanja. Trio će pokušati ponovno kasnije.</string>
+    <string name="quota_error_server">Poslužitelj pružatelja vratio je pogrešku. Trio će pokušati ponovno kasnije.</string>
     <string name="quota_error_network">Pružatelja nije moguće dosegnuti.</string>
     <string name="quota_error_bad_response">Pružatelj je vratio neočekivan odgovor.</string>
     <string name="quota_error_missing_credential">Dodajte API ključ da biste vidjeli stanje.</string>
@@ -2768,7 +2768,7 @@
     <string name="quota_source_derived">Procijenjeno</string>
     <string name="quota_balance_short">Stanje %1$s</string>
     <string name="quota_account_short">Račun %1$s</string>
-    <string name="quota_sheet_footer">Brojke dolaze od pružatelja. Minisovi vlastiti brojevi tokena nisu uključeni.</string>
+    <string name="quota_sheet_footer">Brojke dolaze od pružatelja. Triovi vlastiti brojevi tokena nisu uključeni.</string>
     <string name="quota_account_header">Račun</string>
     <string name="quota_last_checked">Zadnja provjera</string>
     <string name="quota_scope_assumed">Pružatelj nije naveo opseg; tretira se kao zajednički za račun.</string>
@@ -2821,7 +2821,7 @@
     <string name="user_ask_notify_no_permission">Dopuštenje za obavijesti je isključeno, pa se ništa ne može objaviti.</string>
     <string name="user_ask_notify_open_settings">Otvori sistemske postavke</string>
     <string name="notif_permission_title">Obavijesti su isključene</string>
-    <string name="notif_permission_message">Minisu je potrebno dopuštenje za obavijesti da bi ih slao. Otvorite Postavke da ga dopustite.</string>
+    <string name="notif_permission_message">Triju je potrebno dopuštenje za obavijesti da bi ih slao. Otvorite Postavke da ga dopustite.</string>
     <string name="provider_live_check_removed">Pružatelj uklonjen</string>
     <string name="provider_live_check_disabled">Pružatelj onemogućen</string>
     <string name="provider_live_check_removed_message">Pružatelj %1$s je uklonjen, pa se %2$s više ne može koristiti. Odaberite drugi model za nastavak.</string>
@@ -2858,13 +2858,13 @@
     <string name="restore_progress_listing">Popisivanje…</string>
     <string name="mcp_form_auth_browser">Prijava preglednikom</string>
     <string name="mcp_form_auth_manual">OAuth (Client ID + Secret)</string>
-    <string name="mcp_signin_intro">Minis će automatski pronaći stranicu za prijavu ove usluge. Client ID nije potreban.</string>
+    <string name="mcp_signin_intro">Trio će automatski pronaći stranicu za prijavu ove usluge. Client ID nije potreban.</string>
     <string name="mcp_signin_signed_in">Prijavljeni ste</string>
     <string name="mcp_signin_expired">Prijava je istekla</string>
     <string name="mcp_signin_sign_in_again">Prijavi se ponovno</string>
     <string name="mcp_signin_reset">Poništi prijavu…</string>
     <string name="mcp_signin_reset_title">Poništiti prijavu za ovu uslugu?</string>
-    <string name="mcp_signin_reset_message">Odjavljeni ste i Minis zaboravlja svoju registraciju kod usluge. Sljedeća prijava registrira se ponovno.</string>
+    <string name="mcp_signin_reset_message">Odjavljeni ste i Trio zaboravlja svoju registraciju kod usluge. Sljedeća prijava registrira se ponovno.</string>
     <string name="mcp_signin_phase_discovering">Traženje stranice za prijavu…</string>
     <string name="mcp_signin_phase_registering_again">Usluga više ne poznaje ovu aplikaciju. Ponovna registracija…</string>
     <string name="mcp_signin_phase_waiting">Čekanje da se prijavite u pregledniku…</string>

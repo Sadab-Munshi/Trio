@@ -47,7 +47,7 @@
     <string name="file_trash_restore">กู้คืน</string>
     <string name="file_trash_restore_all">กู้คืนทั้งหมด</string>
     <string name="file_trash_restore_to_shared">กู้คืนไปยังโฟลเดอร์ที่แชร์</string>
-    <string name="file_trash_batch_footer">การกู้คืนจะวางไฟล์กลับที่เดิม หากชื่อไฟล์ถูกใช้แล้ว ไฟล์จะกลับมาด้วยชื่อใหม่ และจะไม่มีไฟล์ใดถูกแทนที่ การกู้คืนไปยังโฟลเดอร์ที่แชร์จะวางไฟล์ไว้ที่ /var/minis/shared/Restored from Trash</string>
+    <string name="file_trash_batch_footer">การกู้คืนจะวางไฟล์กลับที่เดิม หากชื่อไฟล์ถูกใช้แล้ว ไฟล์จะกลับมาด้วยชื่อใหม่ และจะไม่มีไฟล์ใดถูกแทนที่ การกู้คืนไปยังโฟลเดอร์ที่แชร์จะวางไฟล์ไว้ที่ /var/trio/shared/Restored from Trash</string>
     <string name="file_trash_delete_title">ลบถาวรหรือไม่?</string>
     <string name="file_trash_cannot_undo">ไม่สามารถเลิกทำได้</string>
     <plurals name="file_trash_restored">

@@ -3,7 +3,7 @@
     <!-- T354 & Issue #258: allow cleartext HTTP globally and trust user-installed
          certificates (user CAs) in addition to system CAs so private/self-hosted
          endpoints (LAN LLM servers, Ollama, custom gateways with self-signed CA) work.
-         Minis is a developer tool where users supply their own endpoints. -->
+         Trio is a developer tool where users supply their own endpoints. -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />

@@ -23,7 +23,7 @@ import (
 // Config for one mount. Durations of zero take the design's initial values
 // (design §6), via withDefaults.
 type Config struct {
-	Name   string            // mount name, /var/minis/mounts/<Name>
+	Name   string            // mount name, /var/trio/mounts/<Name>
 	Type   string            // rclone backend: webdav, sftp, smb, ftp, s3
 	Params map[string]string // backend options; passwords in CLEAR text
 	Root   string            // path inside the remote
@@ -559,7 +559,7 @@ func sortedEntries(in map[string]Entry) []Entry {
 
 // Stat looks a path up through its parent's listing, so `ls -l` on a
 // directory costs one listing, not one request per entry. The mount root is
-// answered locally: listing /var/minis/mounts never touches the network.
+// answered locally: listing /var/trio/mounts never touches the network.
 func (m *Mount) Stat(p string, key uint64, cancel <-chan struct{}) (Entry, *Error) {
 	p = clean(p)
 	if p == "" {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[FEAT-261031-01] Offline statistics for the app's stream traces.
 
-Reads one or more Minis logs (minis-*.log, or the always-on diagnostic log)
+Reads one or more Trio logs (trio-*.log, or the always-on diagnostic log)
 and summarises the "[StreamTrace]" lines (one per LLM stream) and the
 "[StreamTrace.wire]" lines (one per Anthropic request / late pool task end):
 
@@ -16,7 +16,7 @@ and summarises the "[StreamTrace]" lines (one per LLM stream) and the
 
 Standard library only.
 
-  scripts/stream_trace_stats.py minis-2026-10-31.log minis-2026-11-01.log
+  scripts/stream_trace_stats.py trio-2026-10-31.log trio-2026-11-01.log
   scripts/stream_trace_stats.py --json logs/*.log      # machine-readable
 """
 import argparse
@@ -145,7 +145,7 @@ def print_text(out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("logs", nargs="+", help="minis-*.log files")
+    ap.add_argument("logs", nargs="+", help="trio-*.log files")
     ap.add_argument("--json", action="store_true", help="print JSON instead of text")
     args = ap.parse_args(argv)
     traces, wires = read_lines(args.logs)

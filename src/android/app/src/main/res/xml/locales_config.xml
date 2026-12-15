@@ -80,10 +80,10 @@
     <!-- Uyghur (Uyghur Arabic script, ug). one/other; a noun after a numeral
          stays singular. Right-to-left like fa/ar, mirrored on the same settings
          screens only (SettingsRtl). Machine translation, awaiting native review
-         (FEAT-261111-10, OpenMinis/OpenMinis#479). -->
+         (FEAT-261111-10, Sadab-Munshi/Trio#479). -->
     <locale android:name="ug"/>
     <!-- Vietnamese. One CLDR plural category (other): a noun does not change
          with its count. Machine translation, awaiting native review
-         (FEAT-261121-01, OpenMinis/OpenMinis#594). -->
+         (FEAT-261121-01, Sadab-Munshi/Trio#594). -->
     <locale android:name="vi"/>
 </locale-config>

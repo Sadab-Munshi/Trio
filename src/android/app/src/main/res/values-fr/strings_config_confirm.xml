@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [T-config-confirm-i18n] minis-config approval dialog (ConfigConfirmDialog).
+<!-- [T-config-confirm-i18n] trio-config approval dialog (ConfigConfirmDialog).
      Wording and translations copied from iOS Localizable.xcstrings
      (ConfigConfirmSheet keys); a locale iOS lacks falls back to English. -->
 <resources>

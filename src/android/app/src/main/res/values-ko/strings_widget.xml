@@ -15,7 +15,7 @@
     <string name="widget_usage_desc">토큰 사용량 또는 제공업체 잔액</string>
     <string name="widget_usage_all_providers">모든 제공업체</string>
     <string name="widget_usage_no_balance">아직 잔액 데이터가 없습니다</string>
-    <string name="widget_usage_no_balance_hint">Minis가 이미 잔액을 불러온 제공업체만 선택할 수 있습니다. Minis에서 제공업체를 열면 잔액을 불러옵니다. 위젯은 스스로 인터넷에 연결하지 않습니다.</string>
+    <string name="widget_usage_no_balance_hint">Trio가 이미 잔액을 불러온 제공업체만 선택할 수 있습니다. Trio에서 제공업체를 열면 잔액을 불러옵니다. 위젯은 스스로 인터넷에 연결하지 않습니다.</string>
     <string name="widget_usage_items">표시할 항목</string>
     <!-- [FEAT-WIDGET-V2-ANDROID] Chats widget: content types and scope. -->
     <string name="widget_unfinished">미완료</string>

@@ -9,7 +9,7 @@ Usage:
     # From a saved JSON dump (the full RPC response or just the events array).
     scripts/symbolicate_hang.py path/to/dump.json
 
-Resolves Minis frames to source-line via `atos` against the most recent
+Resolves Trio frames to source-line via `atos` against the most recent
 matching dSYM under ~/Library/Developer/Xcode/Archives. Other-image frames
 (UIKitCore, SwiftUI, CoreFoundation, …) are passed through as-is — Apple
 private framework symbols aren't usually present locally.
@@ -44,16 +44,16 @@ def _eprint(*args: Any, **kwargs: Any) -> None:
     print(*args, file=sys.stderr, **kwargs)
 
 
-def _find_minis_dsym(prefer_archive_after: datetime | None = None) -> Path | None:
-    """Return the most recent Minis.app.dSYM."""
+def _find_trio_dsym(prefer_archive_after: datetime | None = None) -> Path | None:
+    """Return the most recent Trio.app.dSYM."""
     candidates: list[tuple[datetime, Path]] = []
     if not ARCHIVES_ROOT.exists():
         return None
     for date_dir in ARCHIVES_ROOT.iterdir():
         if not date_dir.is_dir():
             continue
-        for archive in date_dir.glob("Minis*.xcarchive"):
-            dsym = archive / "dSYMs" / "Minis.app.dSYM"
+        for archive in date_dir.glob("Trio*.xcarchive"):
+            dsym = archive / "dSYMs" / "Trio.app.dSYM"
             if dsym.exists():
                 mtime = datetime.fromtimestamp(archive.stat().st_mtime)
                 candidates.append((mtime, dsym))
@@ -69,7 +69,7 @@ def _atos_batch(
     """Resolve a batch of addresses (PC values) to symbol strings."""
     if not addresses:
         return []
-    binary = dsym / "Contents/Resources/DWARF/Minis"
+    binary = dsym / "Contents/Resources/DWARF/Trio"
     if not binary.exists():
         return [f"<dSYM binary missing: {binary}>"] * len(addresses)
     cmd = [
@@ -99,24 +99,24 @@ def _symbolicate_event(event: dict[str, Any], dsym: Path | None) -> str:
 
     out = [f"=== Hang @ {when}  duration={duration:.0f}ms  activity=0x{activity:x}  depth={len(frames)} ==="]
 
-    # Group Minis frames for batch atos call.
-    minis_idx: list[int] = []
-    minis_offsets: list[int] = []
+    # Group Trio frames for batch atos call.
+    trio_idx: list[int] = []
+    trio_offsets: list[int] = []
     for i, frame in enumerate(frames):
-        if frame.get("image") == "Minis":
+        if frame.get("image") == "Trio":
             off_str = frame.get("offset", "0x0")
             try:
                 off = int(off_str, 16)
             except (TypeError, ValueError):
                 continue
-            minis_idx.append(i)
-            minis_offsets.append(ATOS_LOAD_ADDR + off)
+            trio_idx.append(i)
+            trio_offsets.append(ATOS_LOAD_ADDR + off)
 
-    minis_resolved: dict[int, str] = {}
-    if dsym is not None and minis_offsets:
-        resolved = _atos_batch(dsym, minis_offsets)
-        for idx, sym in zip(minis_idx, resolved):
-            minis_resolved[idx] = sym
+    trio_resolved: dict[int, str] = {}
+    if dsym is not None and trio_offsets:
+        resolved = _atos_batch(dsym, trio_offsets)
+        for idx, sym in zip(trio_idx, resolved):
+            trio_resolved[idx] = sym
 
     for i, frame in enumerate(frames):
         image = frame.get("image", "?")
@@ -124,8 +124,8 @@ def _symbolicate_event(event: dict[str, Any], dsym: Path | None) -> str:
         addr = frame.get("address", "0x0")
         symbol = frame.get("symbol")
         line = f"  #{i:<2} {image} + {offset}"
-        if image == "Minis" and i in minis_resolved:
-            line += f"\n      {minis_resolved[i]}"
+        if image == "Trio" and i in trio_resolved:
+            line += f"\n      {trio_resolved[i]}"
         elif symbol:
             line += f"\n      {symbol}  (raw addr {addr})"
         out.append(line)
@@ -205,10 +205,10 @@ def main() -> int:
             _eprint(f"explicit --dsym does not exist: {dsym}")
             dsym = None
     else:
-        dsym = _find_minis_dsym()
+        dsym = _find_trio_dsym()
         if dsym is None:
-            _eprint("WARN: no Minis.app.dSYM found under ~/Library/Developer/Xcode/Archives;")
-            _eprint("      Minis frames will not be symbolicated.")
+            _eprint("WARN: no Trio.app.dSYM found under ~/Library/Developer/Xcode/Archives;")
+            _eprint("      Trio frames will not be symbolicated.")
 
     if dsym:
         _eprint(f"using dSYM: {dsym}")

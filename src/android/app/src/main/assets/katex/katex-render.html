@@ -83,7 +83,7 @@ function renderMath(latex, displayMode, fontSize, isDark, requestId) {
     var el = document.getElementById('math');
     el.style.fontSize = fontSize + 'px';
     // [PAR-261111-03] Options and the failure test come from katex-options.js,
-    // the same file as iOS (FIX-261111-14, OpenMinis/OpenMinis#558) and the
+    // the same file as iOS (FIX-261111-14, Sadab-Munshi/Trio#558) and the
     // one the unit test runs under node: \href / \url trusted only for
     // http(s) (was trust: true - javascript: links and \includegraphics
     // fetching a remote image from model output); \framebox, \bbox and an
@@ -91,8 +91,8 @@ function renderMath(latex, displayMode, fontSize, isDark, requestId) {
     // cannot draw as written (a parse error, or a red command name) is
     // reported to the bridge as a failure, so the Kotlin side falls back to
     // the small-monospace text instead of a bitmap with red source in it.
-    var html = katex.renderToString(latex, minisKatex.options(displayMode));
-    if (minisKatex.failed(html)) {
+    var html = katex.renderToString(latex, trioKatex.options(displayMode));
+    if (trioKatex.failed(html)) {
       reportRendered(requestId, 0, 0, 'katex could not draw it');
       return;
     }

@@ -56,7 +56,7 @@
     <string name="file_trash_restore">Przywróć</string>
     <string name="file_trash_restore_all">Przywróć wszystko</string>
     <string name="file_trash_restore_to_shared">Przywróć do folderu udostępnionego</string>
-    <string name="file_trash_batch_footer">Przywracanie umieszcza pliki z powrotem tam, gdzie były. Plik, którego nazwa jest znowu zajęta, wraca pod nową nazwą; nic nie jest zastępowane. Przywrócenie do folderu udostępnionego umieszcza je w /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Przywracanie umieszcza pliki z powrotem tam, gdzie były. Plik, którego nazwa jest znowu zajęta, wraca pod nową nazwą; nic nie jest zastępowane. Przywrócenie do folderu udostępnionego umieszcza je w /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Usunąć na stałe?</string>
     <string name="file_trash_cannot_undo">Tej operacji nie można cofnąć.</string>
     <plurals name="file_trash_restored">

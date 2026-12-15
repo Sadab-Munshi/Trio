@@ -47,7 +47,7 @@
     <string name="file_trash_restore">復元</string>
     <string name="file_trash_restore_all">すべて復元</string>
     <string name="file_trash_restore_to_shared">共有フォルダに復元</string>
-    <string name="file_trash_batch_footer">「復元」はファイルを元の場所に戻します。同じ名前がすでに使われている場合は新しい名前で戻り、何も置き換えられません。「共有フォルダに復元」は /var/minis/shared/Restored from Trash に置きます。</string>
+    <string name="file_trash_batch_footer">「復元」はファイルを元の場所に戻します。同じ名前がすでに使われている場合は新しい名前で戻り、何も置き換えられません。「共有フォルダに復元」は /var/trio/shared/Restored from Trash に置きます。</string>
     <string name="file_trash_delete_title">完全に削除しますか？</string>
     <string name="file_trash_cannot_undo">この操作は取り消せません。</string>
     <plurals name="file_trash_restored">

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [T-config-readable] Readable minis-config change descriptions (confirmation
+<!-- [T-config-readable] Readable trio-config change descriptions (confirmation
      dialog, Logs > Config Changes). Keys mirror iOS Localizable.xcstrings; cfgr_*
      entries are looked up by their English text via ConfigReadableStrings.
      Translations copied from iOS; locales iOS lacks fall back to English. -->
 <resources>
     <string name="cfgr_api_key">API Key</string>
     <string name="cfgr_all_models">모든 모델</string>
-    <string name="cfgr_allow_minis_config">minis-config 허용</string>
+    <string name="cfgr_allow_trio_config">trio-config 허용</string>
     <string name="cfgr_applies_to">적용 대상</string>
     <string name="cfgr_audio_input">오디오 입력</string>
     <string name="cfgr_audio_output">오디오 출력</string>

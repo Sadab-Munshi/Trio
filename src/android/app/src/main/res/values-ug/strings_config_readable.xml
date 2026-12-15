@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ئۇيغۇرچە (ug). Machine translation from the English base, awaiting native-speaker review (FEAT-261111-10, OpenMinis/OpenMinis#479). Keep keys in base order. -->
+<!-- ئۇيغۇرچە (ug). Machine translation from the English base, awaiting native-speaker review (FEAT-261111-10, Sadab-Munshi/Trio#479). Keep keys in base order. -->
 <resources>
     <string name="cfgr_x_and_x_more">%1$s ۋە يەنە %2$s</string>
     <string name="cfgr_x_x">%1$s ×%2$s</string>
@@ -31,7 +31,7 @@
     <string name="cfgr_agent_loop_groups">ئاگېنت ئايلانمىسى گۇرۇپپىلىرى</string>
     <string name="cfgr_agent_loop_model_entries">ئاگېنت ئايلانمىسى مودېل تۈرلىرى</string>
     <string name="cfgr_all_models">بارلىق مودېللار</string>
-    <string name="cfgr_allow_minis_config">minis-config غا رۇخسەت قىلىش</string>
+    <string name="cfgr_allow_trio_config">trio-config غا رۇخسەت قىلىش</string>
     <string name="cfgr_also_on_transient_errors">ۋاقىتلىق خاتالىقلاردىمۇ</string>
     <string name="cfgr_app_language">ئەپ تىلى</string>
     <string name="cfgr_append_v1_suffix">\u200E/v1 قوشۇمچىسىنى قوشۇش</string>

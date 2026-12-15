@@ -31,7 +31,7 @@
     <string name="cfgr_agent_loop_groups">مجموعات حلقة الوكيل</string>
     <string name="cfgr_agent_loop_model_entries">إدخالات نماذج حلقة الوكيل</string>
     <string name="cfgr_all_models">جميع النماذج</string>
-    <string name="cfgr_allow_minis_config">السماح بـ minis-config</string>
+    <string name="cfgr_allow_trio_config">السماح بـ trio-config</string>
     <string name="cfgr_also_on_transient_errors">أيضًا عند الأخطاء العابرة</string>
     <string name="cfgr_app_language">لغة التطبيق</string>
     <string name="cfgr_append_v1_suffix">إلحاق اللاحقة \u200E/v1</string>

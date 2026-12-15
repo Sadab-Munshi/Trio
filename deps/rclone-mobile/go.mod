@@ -1,4 +1,4 @@
-module github.com/OpenMinis/minis-rclone
+module github.com/Sadab-Munshi/Trio/deps/rclone-mobile
 
 go 1.25.5
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [T-config-readable] Readable minis-config change descriptions (confirmation
+<!-- [T-config-readable] Readable trio-config change descriptions (confirmation
      dialog, Logs > Config Changes). Keys mirror iOS Localizable.xcstrings; cfgr_*
      entries are looked up by their English text via ConfigReadableStrings.
      Translations copied from iOS; locales iOS lacks fall back to English. -->
@@ -34,7 +34,7 @@
     <string name="cfgr_agent_loop_groups">Gruppi del ciclo dell\'agente</string>
     <string name="cfgr_agent_loop_model_entries">Voci dei modelli del ciclo dell\'agente</string>
     <string name="cfgr_all_models">Tutti i modelli</string>
-    <string name="cfgr_allow_minis_config">Consenti minis-config</string>
+    <string name="cfgr_allow_trio_config">Consenti trio-config</string>
     <string name="cfgr_also_on_transient_errors">Anche in caso di errori temporanei</string>
     <string name="cfgr_app_language">Lingua dell\'app</string>
     <string name="cfgr_append_v1_suffix">Aggiungi il suffisso /v1</string>

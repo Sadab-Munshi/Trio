@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""minis-mcp-cli — MCP client CLI for the Minis agent (iSH / PRoot).
+"""trio-mcp-cli — MCP client CLI for the Trio agent (iSH / PRoot).
 
 Subcommands:
   list [--all] [--pretty]                       list configured servers
@@ -18,13 +18,13 @@ Subcommands:
 
 All structured output is JSON on stdout (use --pretty for indentation).
 Errors print the unified envelope {"error","code","server"} and exit non-zero.
-Diagnostics go to /var/minis/mcp-servers/mcp-cli.log, never to stdout.
+Diagnostics go to /var/trio/mcp-servers/mcp-cli.log, never to stdout.
 
 list / tools / ping / call run through a self-forked daemon that keeps MCP
 server connections warm (per-server 10-minute idle TTL); the first such call
 spawns the daemon, later calls reuse it. IPC is 127.0.0.1 loopback TCP (iSH's
 fakefs cannot host an AF_UNIX socket), with the daemon's ephemeral port
-published in /tmp/minis-mcp-daemon.port. info / add / remove / enable / disable
+published in /tmp/trio-mcp-daemon.port. info / add / remove / enable / disable
 stay pure-local (servers.json only) and never touch the daemon.
 """
 
@@ -39,11 +39,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from transport.http import MCPError  # noqa: E402
 from utils import config  # noqa: E402
 
-LOG_PATH = "/var/minis/mcp-servers/mcp-cli.log"
+LOG_PATH = "/var/trio/mcp-servers/mcp-cli.log"
 
-PID_FILE = "/tmp/minis-mcp-daemon.pid"
-PORT_FILE = "/tmp/minis-mcp-daemon.port"  # daemon publishes its 127.0.0.1 port here
-LOCK_FILE = "/tmp/minis-mcp-daemon.lock"  # cold-start fork guard (one winner forks)
+PID_FILE = "/tmp/trio-mcp-daemon.pid"
+PORT_FILE = "/tmp/trio-mcp-daemon.port"  # daemon publishes its 127.0.0.1 port here
+LOCK_FILE = "/tmp/trio-mcp-daemon.lock"  # cold-start fork guard (one winner forks)
 CONN_TIMEOUT = 310.0  # socket recv timeout, slightly above the 300s RPC timeout
 LOCK_STALE_SECONDS = 12.0  # reclaim a cold-start lock older than this (crashed start)
 
@@ -203,7 +203,7 @@ def maybe_start_daemon():
         with open(PID_FILE, "w", encoding="utf-8") as f:
             f.write(str(os.getpid()))
         import logging
-        daemon_log = "/var/minis/mcp-servers/mcp-daemon.log"
+        daemon_log = "/var/trio/mcp-servers/mcp-daemon.log"
         try:
             os.makedirs(os.path.dirname(daemon_log), exist_ok=True)
         except OSError:
@@ -366,7 +366,7 @@ def cmd_call(args, pretty):
     payload containing '=' (a URL query) is never split as a pair."""
     if len(args) < 2:
         _fail("usage: call <server> <tool> ['{\"k\":\"v\"}'] [--input '{}'] [key=value ...]. "
-              "Run 'minis-mcp-cli --help' for examples.", "PARSE_ERROR", None, pretty)
+              "Run 'trio-mcp-cli --help' for examples.", "PARSE_ERROR", None, pretty)
     name, tool = args[0], args[1]
     rest = args[2:]
     raw_input = _pop_opt(rest, "--input")
@@ -387,7 +387,7 @@ def cmd_call(args, pretty):
             arguments[k] = v
         else:
             _fail("unexpected argument: %s. Expected a JSON object '{\"...\"}' or a key=value pair. "
-                  "Example: minis-mcp-cli call %s %s '{\"query\":\"test\"}'" % (token, name, tool),
+                  "Example: trio-mcp-cli call %s %s '{\"query\":\"test\"}'" % (token, name, tool),
                   "PARSE_ERROR", name, pretty)
     result = call_daemon({"cmd": "call", "server": name, "tool": tool, "args": arguments}, pretty)
     _emit(result, pretty)
@@ -517,7 +517,7 @@ def cmd_add(args, pretty):
     if wants_oauth:
         out["oauth_note"] = (
             "OAuth config saved%s. The interactive PKCE login cannot run from "
-            "the CLI — open Minis Settings > MCP Integrations > %s and tap "
+            "the CLI — open Trio Settings > MCP Integrations > %s and tap "
             "Authorize to complete sign-in."
             % (" (client secret seeded for the app to import)" if seeded_secret else "",
                name))
@@ -542,9 +542,9 @@ def cmd_set_enabled(args, pretty, enabled):
     _emit({"server": name, "enabled": enabled}, pretty)
 
 
-USAGE = """minis-mcp-cli — MCP (Model Context Protocol) client for the Minis agent.
+USAGE = """trio-mcp-cli — MCP (Model Context Protocol) client for the Trio agent.
 
-Usage: minis-mcp-cli <command> [args] [--pretty]
+Usage: trio-mcp-cli <command> [args] [--pretty]
 
 Commands:
   list [--all]                          List configured servers (--all includes disabled).
@@ -572,7 +572,7 @@ Commands:
                                         to import into the Keychain. NOTE: the
                                         CLI only prepares the config; the
                                         interactive login must be completed in
-                                        Minis Settings > MCP Integrations >
+                                        Trio Settings > MCP Integrations >
                                         <server> > Authorize.
                                         Add (or overwrite) an HTTP or STDIO server.
                                         --startup-timeout: how long to wait for a
@@ -588,26 +588,26 @@ Global flags:
   --help, -h                            Show this usage.
 
 Files:
-  Servers:  /var/minis/mcp-servers/servers.json   (mcpServers object, Claude-Desktop compatible)
-  Log:      /var/minis/mcp-servers/mcp-cli.log
+  Servers:  /var/trio/mcp-servers/servers.json   (mcpServers object, Claude-Desktop compatible)
+  Log:      /var/trio/mcp-servers/mcp-cli.log
 
 Examples:
-  minis-mcp-cli list --pretty
-  minis-mcp-cli tools notion
-  minis-mcp-cli call notion search '{"query":"meeting"}'
-  minis-mcp-cli call notion search --input '{"query":"meeting"}'
-  minis-mcp-cli call notion search query="meeting" page_size=10
-  minis-mcp-cli call notion search '{"query":"meeting"}' page_size=20
-  minis-mcp-cli add --name notion --url https://mcp.notion.so/mcp --header "Authorization: Bearer $NOTION_TOKEN"
-  minis-mcp-cli add --name github --command npx --args "-y @modelcontextprotocol/server-github" --env "GITHUB_TOKEN=$GITHUB_TOKEN"
-  minis-mcp-cli add --name atlassian --command uvx --args "mcp-atlassian" --startup-timeout 120
-  minis-mcp-cli add --name gworkspace --url https://my-gws-mcp.example.com/mcp \
+  trio-mcp-cli list --pretty
+  trio-mcp-cli tools notion
+  trio-mcp-cli call notion search '{"query":"meeting"}'
+  trio-mcp-cli call notion search --input '{"query":"meeting"}'
+  trio-mcp-cli call notion search query="meeting" page_size=10
+  trio-mcp-cli call notion search '{"query":"meeting"}' page_size=20
+  trio-mcp-cli add --name notion --url https://mcp.notion.so/mcp --header "Authorization: Bearer $NOTION_TOKEN"
+  trio-mcp-cli add --name github --command npx --args "-y @modelcontextprotocol/server-github" --env "GITHUB_TOKEN=$GITHUB_TOKEN"
+  trio-mcp-cli add --name atlassian --command uvx --args "mcp-atlassian" --startup-timeout 120
+  trio-mcp-cli add --name gworkspace --url https://my-gws-mcp.example.com/mcp \
       --oauth-client-id "1234.apps.googleusercontent.com" --oauth-client-secret "GOCSPX-..." \
       --oauth-auth-endpoint "https://accounts.google.com/o/oauth2/auth" \
       --oauth-token-endpoint "https://oauth2.googleapis.com/token" \
       --oauth-scopes "openid email https://www.googleapis.com/auth/calendar"
 
-Server startup timeout (Minis config, not part of the MCP protocol):
+Server startup timeout (Trio config, not part of the MCP protocol):
   A STDIO server's first `initialize` handshake must complete within its
   startup timeout or the server is declared failed. Default 60s; set a larger
   per-server value for servers that install/compile on first launch.
@@ -666,7 +666,7 @@ def main():
         else:
             # Keep the JSON error on stdout for programmatic callers; add a
             # human hint on stderr pointing at --help.
-            sys.stderr.write("Run 'minis-mcp-cli --help' for usage.\n")
+            sys.stderr.write("Run 'trio-mcp-cli --help' for usage.\n")
             _fail("unknown subcommand: %s" % cmd, "PARSE_ERROR", None, pretty)
     except MCPError as exc:
         _fail(exc.message, exc.code, None, pretty)

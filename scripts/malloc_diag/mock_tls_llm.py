@@ -55,7 +55,7 @@ def make_certs(ca_dir):
         subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     run("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "30", "-keyout", ca_key, "-out", ca_pem,
-        "-subj", "/CN=Minis malloc-diag test CA", "-addext", "basicConstraints=critical,CA:TRUE",
+        "-subj", "/CN=Trio malloc-diag test CA", "-addext", "basicConstraints=critical,CA:TRUE",
         "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     run("openssl", "req", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", csr, "-subj", "/CN=localhost")
     with open(ext, "w") as f:

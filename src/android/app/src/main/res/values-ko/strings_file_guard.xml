@@ -2,8 +2,8 @@
 <!-- [FEAT-261121-06] Delete confirmation for protected folders: the dialog,
      its notification, and the switches in Settings. -->
 <resources>
-    <string name="file_guard_title_delete">Minis가 파일을 삭제하려고 합니다</string>
-    <string name="file_guard_title_replace">Minis가 파일을 교체하려고 합니다</string>
+    <string name="file_guard_title_delete">Trio가 파일을 삭제하려고 합니다</string>
+    <string name="file_guard_title_replace">Trio가 파일을 교체하려고 합니다</string>
     <string name="file_guard_row_folder">폴더</string>
     <string name="file_guard_row_files">파일</string>
     <string name="file_guard_row_asked_by">요청자</string>
@@ -19,11 +19,11 @@
     <string name="file_guard_deny">허용 안 함</string>
     <string name="file_guard_stop_command">이 명령 중지</string>
     <string name="file_guard_notif_channel">파일 삭제 요청</string>
-    <string name="file_guard_notif_title">Minis가 답변을 기다리고 있습니다</string>
-    <string name="file_guard_notif_body_delete">명령이 %1$s의 파일을 삭제하려고 합니다. Minis를 열어 허용하거나 거부하세요.</string>
-    <string name="file_guard_notif_body_replace">명령이 %1$s의 파일을 교체하려고 합니다. Minis를 열어 허용하거나 거부하세요.</string>
+    <string name="file_guard_notif_title">Trio가 답변을 기다리고 있습니다</string>
+    <string name="file_guard_notif_body_delete">명령이 %1$s의 파일을 삭제하려고 합니다. Trio를 열어 허용하거나 거부하세요.</string>
+    <string name="file_guard_notif_body_replace">명령이 %1$s의 파일을 교체하려고 합니다. Trio를 열어 허용하거나 거부하세요.</string>
     <string name="file_guard_settings_header">삭제 보호</string>
-    <string name="file_guard_settings_footer">어시스턴트의 셸 명령이 이 폴더의 파일을 삭제하거나 교체하기 전에 Minis가 먼저 묻습니다. 적용되지 않는 항목: 제자리에서 덮어쓰는 파일, 어시스턴트의 파일 쓰기 도구, 앱에서 직접 삭제하는 파일. 외부 폴더는 각 폴더 페이지에 별도의 스위치가 있습니다.</string>
+    <string name="file_guard_settings_footer">어시스턴트의 셸 명령이 이 폴더의 파일을 삭제하거나 교체하기 전에 Trio가 먼저 묻습니다. 적용되지 않는 항목: 제자리에서 덮어쓰는 파일, 어시스턴트의 파일 쓰기 도구, 앱에서 직접 삭제하는 파일. 외부 폴더는 각 폴더 페이지에 별도의 스위치가 있습니다.</string>
     <string name="file_guard_settings_shared">공유 폴더</string>
     <string name="file_guard_settings_memory">메모리</string>
     <string name="file_guard_settings_skills">스킬</string>

@@ -47,7 +47,7 @@
     <string name="file_trash_restore">恢复</string>
     <string name="file_trash_restore_all">全部恢复</string>
     <string name="file_trash_restore_to_shared">恢复到共享文件夹</string>
-    <string name="file_trash_batch_footer">“恢复”会将文件放回原来的位置。如果原名称已被占用，文件会以新名称放回，不会替换任何文件。“恢复到共享文件夹”会将它们放到 /var/minis/shared/Restored from Trash。</string>
+    <string name="file_trash_batch_footer">“恢复”会将文件放回原来的位置。如果原名称已被占用，文件会以新名称放回，不会替换任何文件。“恢复到共享文件夹”会将它们放到 /var/trio/shared/Restored from Trash。</string>
     <string name="file_trash_delete_title">永久删除？</string>
     <string name="file_trash_cannot_undo">此操作无法撤销。</string>
     <plurals name="file_trash_restored">

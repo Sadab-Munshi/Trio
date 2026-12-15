@@ -53,7 +53,7 @@
     <string name="file_trash_restore">Ripristina</string>
     <string name="file_trash_restore_all">Ripristina tutto</string>
     <string name="file_trash_restore_to_shared">Ripristina nella cartella condivisa</string>
-    <string name="file_trash_batch_footer">Ripristina rimette i file dove si trovavano. Un file il cui nome è di nuovo occupato torna con un nuovo nome; nulla viene sostituito. Ripristina nella cartella condivisa li mette in /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Ripristina rimette i file dove si trovavano. Un file il cui nome è di nuovo occupato torna con un nuovo nome; nulla viene sostituito. Ripristina nella cartella condivisa li mette in /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Eliminare definitivamente?</string>
     <string name="file_trash_cannot_undo">L\'operazione non può essere annullata.</string>
     <plurals name="file_trash_restored">

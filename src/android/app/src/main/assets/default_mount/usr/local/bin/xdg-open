@@ -1,4 +1,4 @@
 #!/bin/sh
-# MinisApp URL interceptor — routes xdg-open(1) into the host-side
-# OpenOffloadHandler via minis-open. See minis-open for details.
-exec /usr/local/bin/minis-open "$@"
+# TrioApp URL interceptor — routes xdg-open(1) into the host-side
+# OpenOffloadHandler via trio-open. See trio-open for details.
+exec /usr/local/bin/trio-open "$@"

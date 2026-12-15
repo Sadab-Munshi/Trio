@@ -162,7 +162,7 @@ func (h *Hub) handleHTTP(c net.Conn) {
 		if req.Header.Get("Proxy-Authorization") != "" && h.entryLog.allow("http-auth") {
 			h.logf("[Net][Entry] %s http rejected: wrong entry password (another app?)", id)
 		}
-		writeHTTPStatus(c, http.StatusProxyAuthRequired, "Proxy-Authenticate: Basic realm=\"Minis\"\r\n", "")
+		writeHTTPStatus(c, http.StatusProxyAuthRequired, "Proxy-Authenticate: Basic realm=\"Trio\"\r\n", "")
 		return
 	}
 	connect := req.Method == http.MethodConnect
@@ -196,7 +196,7 @@ func (h *Hub) handleHTTP(c net.Conn) {
 	if err != nil {
 		h.failures.Add(1)
 		h.logFailure(id, tag, addr, d, ms, err)
-		writeHTTPStatus(c, http.StatusBadGateway, "", "minis entry: "+err.Error())
+		writeHTTPStatus(c, http.StatusBadGateway, "", "trio entry: "+err.Error())
 		return
 	}
 	defer out.Close()

@@ -31,7 +31,7 @@
     <string name="cfgr_agent_loop_groups">گروه‌های حلقهٔ عامل</string>
     <string name="cfgr_agent_loop_model_entries">مدل‌های حلقهٔ عامل</string>
     <string name="cfgr_all_models">همهٔ مدل‌ها</string>
-    <string name="cfgr_allow_minis_config">اجازه به minis-config</string>
+    <string name="cfgr_allow_trio_config">اجازه به trio-config</string>
     <string name="cfgr_also_on_transient_errors">در خطاهای گذرا نیز</string>
     <string name="cfgr_app_language">زبان برنامه</string>
     <string name="cfgr_append_v1_suffix">افزودن پسوند \u200E/v1</string>

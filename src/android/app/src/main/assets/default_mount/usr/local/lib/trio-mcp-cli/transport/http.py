@@ -31,14 +31,14 @@ _ENV_RE = re.compile(r"\$\$?\{?([A-Za-z_][A-Za-z0-9_]*)\}?")
 
 
 # [FEAT-261021-14 G3] Settings > Network "MCP" scope. While its local entry
-# runs, the app exports MINIS_MCP_PROXY = the entry's HTTP front with the
+# runs, the app exports TRIO_MCP_PROXY = the entry's HTTP front with the
 # `mcp` tag (http://mcp:<password>@127.0.0.1:<port>); the entry then sends
 # each request direct, through the tailnet or through a proxy, as the MCP
 # route says. The shell's own proxy variables are ignored for MCP traffic
 # then: the MCP scope decides, not the shell's. Unset (the entry is off, or
 # an older app) = exactly as before. A server on this device's loopback is
 # never proxied.
-MCP_PROXY_ENV = "MINIS_MCP_PROXY"
+MCP_PROXY_ENV = "TRIO_MCP_PROXY"
 
 
 def proxy_kwargs(url, env=None):
@@ -87,7 +87,7 @@ def expand_env(value):
             if name not in _warned_unset:
                 _warned_unset.add(name)
                 sys.stderr.write(
-                    "minis-mcp: warning: $%s is not set (missing, or disabled in "
+                    "trio-mcp: warning: $%s is not set (missing, or disabled in "
                     "Settings -> Environment Variables); using an empty string\n" % name
                 )
             return ""
@@ -134,7 +134,7 @@ def _parse_response(resp):
 # the Keychain-backed credentials). The native side materializes a token
 # bridge file the guest can read:
 #
-#     /var/minis/mcp-servers/oauth/<server>.json
+#     /var/trio/mcp-servers/oauth/<server>.json
 #     { "access_token": "...", "expires_at": 1789999999,
 #       "refresh_token": "...", "token_endpoint": "https://...",
 #       "client_id": "...", "client_secret": "..." }        # secret optional
@@ -147,7 +147,7 @@ def _parse_response(resp):
 # Settings → MCP Integrations. The bridge file lives OUTSIDE servers.json on
 # purpose: servers.json syncs across devices via iCloud, tokens must not.
 
-OAUTH_DIR = "/var/minis/mcp-servers/oauth"
+OAUTH_DIR = "/var/trio/mcp-servers/oauth"
 
 
 def _oauth_token_path(server_name):
@@ -161,7 +161,7 @@ def _authorize_deeplink(server_name):
     Server names may contain URL-unsafe chars — percent-encode the path
     segment; the iOS/Android deep-link routers decode it back."""
     from urllib.parse import quote
-    return "[Authorize](minis://settings/mcp-servers/%s)" % quote(server_name, safe="")
+    return "[Authorize](trio://settings/mcp-servers/%s)" % quote(server_name, safe="")
 
 
 def _load_oauth_tokens(server_name):
@@ -171,7 +171,7 @@ def _load_oauth_tokens(server_name):
     collapsing them is what made the bug invisible:
 
       * FileNotFoundError - genuinely not authorized yet, or the host wrote into
-        an App Group this sandbox cannot see because /var/minis/mcp-servers is a
+        an App Group this sandbox cannot see because /var/trio/mcp-servers is a
         local placeholder directory shadowing the symlink. Identical from here,
         so the absolute path is logged: an empty real directory at that path is
         the tell.
@@ -188,20 +188,20 @@ def _load_oauth_tokens(server_name):
             return json.load(f)
     except FileNotFoundError:
         sys.stderr.write(
-            "[minis-mcp-cli] no OAuth token for %r at %s "
+            "[trio-mcp-cli] no OAuth token for %r at %s "
             "(not authorized yet, or the host directory is not reachable from the sandbox)\n"
             % (server_name, path)
         )
         return None
     except OSError as exc:
         sys.stderr.write(
-            "[minis-mcp-cli] OAuth token for %r at %s is unreadable: %s\n"
+            "[trio-mcp-cli] OAuth token for %r at %s is unreadable: %s\n"
             % (server_name, path, exc)
         )
         return None
     except ValueError as exc:
         sys.stderr.write(
-            "[minis-mcp-cli] OAuth token for %r at %s is corrupt: %s\n"
+            "[trio-mcp-cli] OAuth token for %r at %s is corrupt: %s\n"
             % (server_name, path, exc)
         )
         return None
@@ -384,7 +384,7 @@ class HTTPTransport:
             {
                 "protocolVersion": "2025-06-18",
                 "capabilities": {},
-                "clientInfo": {"name": "minis-mcp-cli", "version": "1.0.0"},
+                "clientInfo": {"name": "trio-mcp-cli", "version": "1.0.0"},
             },
         )
         # MCP requires a notifications/initialized after a successful init.

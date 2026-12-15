@@ -47,7 +47,7 @@
     <string name="file_trash_restore">복원</string>
     <string name="file_trash_restore_all">모두 복원</string>
     <string name="file_trash_restore_to_shared">공유 폴더로 복원</string>
-    <string name="file_trash_batch_footer">복원하면 파일이 원래 위치로 돌아갑니다. 같은 이름이 이미 있으면 새 이름으로 복원되며 아무것도 덮어쓰지 않습니다. 공유 폴더로 복원하면 /var/minis/shared/Restored from Trash에 저장됩니다.</string>
+    <string name="file_trash_batch_footer">복원하면 파일이 원래 위치로 돌아갑니다. 같은 이름이 이미 있으면 새 이름으로 복원되며 아무것도 덮어쓰지 않습니다. 공유 폴더로 복원하면 /var/trio/shared/Restored from Trash에 저장됩니다.</string>
     <string name="file_trash_delete_title">영구 삭제할까요?</string>
     <string name="file_trash_cannot_undo">이 작업은 되돌릴 수 없습니다.</string>
     <plurals name="file_trash_restored">

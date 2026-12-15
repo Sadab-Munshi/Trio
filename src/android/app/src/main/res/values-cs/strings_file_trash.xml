@@ -56,7 +56,7 @@
     <string name="file_trash_restore">Obnovit</string>
     <string name="file_trash_restore_all">Obnovit vše</string>
     <string name="file_trash_restore_to_shared">Obnovit do sdílené složky</string>
-    <string name="file_trash_batch_footer">Obnovení vrátí soubory na původní místo. Soubor, jehož název je opět obsazen, se vrátí pod novým názvem; nic se nepřepíše. Obnovení do sdílené složky je uloží do /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Obnovení vrátí soubory na původní místo. Soubor, jehož název je opět obsazen, se vrátí pod novým názvem; nic se nepřepíše. Obnovení do sdílené složky je uloží do /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Smazat trvale?</string>
     <string name="file_trash_cannot_undo">Tuto akci nelze vrátit zpět.</string>
     <plurals name="file_trash_restored">

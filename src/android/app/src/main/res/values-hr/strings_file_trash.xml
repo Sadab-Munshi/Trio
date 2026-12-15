@@ -53,7 +53,7 @@
     <string name="file_trash_restore">Vrati</string>
     <string name="file_trash_restore_all">Vrati sve</string>
     <string name="file_trash_restore_to_shared">Vrati u dijeljenu mapu</string>
-    <string name="file_trash_batch_footer">Vraćanje stavlja datoteke natrag na izvorno mjesto. Datoteka čiji je naziv ponovno zauzet vraća se pod novim nazivom; ništa se ne zamjenjuje. Vraćanje u dijeljenu mapu stavlja ih u /var/minis/shared/Restored from Trash.</string>
+    <string name="file_trash_batch_footer">Vraćanje stavlja datoteke natrag na izvorno mjesto. Datoteka čiji je naziv ponovno zauzet vraća se pod novim nazivom; ništa se ne zamjenjuje. Vraćanje u dijeljenu mapu stavlja ih u /var/trio/shared/Restored from Trash.</string>
     <string name="file_trash_delete_title">Izbrisati trajno?</string>
     <string name="file_trash_cannot_undo">Ovo se ne može poništiti.</string>
     <plurals name="file_trash_restored">

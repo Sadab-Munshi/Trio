@@ -2,8 +2,8 @@ package gomobile
 
 // Android entry points for the embedded Tailscale node (../tsnet) and the
 // local network entry (../nethub). They mirror the iOS cgo exports in
-// ../librclone/{tsnet,nethub}_export.go one for one (MinisTsStart ->
-// TsStart, MinisNetConfigure -> NetConfigure, ...), with the same JSON
+// ../librclone/{tsnet,nethub}_export.go one for one (TrioTsStart ->
+// TsStart, TrioNetConfigure -> NetConfigure, ...), with the same JSON
 // envelope: {"ok":true[,"result":...]} or {"ok":false,"error":"..."}, so
 // both apps parse one format. gobind cannot pass function pointers, so the
 // log callback is an interface the app implements (LogSink).
@@ -23,8 +23,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/OpenMinis/minis-rclone/nethub"
-	"github.com/OpenMinis/minis-rclone/tsnet"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/nethub"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/tsnet"
 )
 
 // LogSink receives the node's and the entry's log lines.
@@ -195,7 +195,7 @@ func NetStatus() string {
 // NetHookRoutes reports which destinations of tag the transparent
 // forwarding (proot's xnet extension) must hand to the app: nethub.HookSnapshot
 // as JSON, {"route","tailnet","everything","hook","exempt","self"}, exactly as
-// iOS's MinisNetHookRoutes. localJSON is the device's current networks as a
+// iOS's TrioNetHookRoutes. localJSON is the device's current networks as a
 // JSON array of CIDRs; entries that do not parse are skipped.
 func NetHookRoutes(tag, localJSON string) string {
 	var raw []string
@@ -214,7 +214,7 @@ func NetHookRoutes(tag, localJSON string) string {
 }
 
 // NetHookRoutes2 is NetHookRoutes plus the stage 2 fields ("udpHook",
-// "resolvers", "dnsIntercept"), as iOS's MinisNetHookRoutes2
+// "resolvers", "dnsIntercept"), as iOS's TrioNetHookRoutes2
 // [FEAT-261021-23]. resolversJSON is the shell's nameservers (its
 // /etc/resolv.conf) as a JSON array; entries that do not parse are skipped.
 func NetHookRoutes2(tag, localJSON, resolversJSON string) string {
@@ -245,7 +245,7 @@ func NetHookRoutes2(tag, localJSON, resolversJSON string) string {
 }
 
 // NetShellProbe checks the shell's UDP and DNS paths from inside the app, as
-// iOS's MinisNetShellProbe: a UDP round trip through the entry's relay, and
+// iOS's TrioNetShellProbe: a UDP round trip through the entry's relay, and
 // each name of namesJSON looked up as the shell's intercepted DNS is
 // answered, with resolver ("ip" or "ip:port"). Result:
 // {"udp":{"ms","error"},"dns":[{name,via,rule,rcode,answers,ms,error}]}.
@@ -361,7 +361,7 @@ func NetTestUpstream(upstreamJSON, target string, timeoutMs int) string {
 }
 
 // NetHealth: liveness of the local entry plus Go runtime numbers (iOS
-// MinisNetHealth): {"alive","addr","httpAddr","active","connections",
+// TrioNetHealth): {"alive","addr","httpAddr","active","connections",
 // "failures","goroutines","heapMB"}.
 func NetHealth() string {
 	h := theHub()
@@ -384,7 +384,7 @@ func NetSelfTest(timeoutMs int) string {
 }
 
 // NetDiagnose runs the same checks, in the same order and JSON, as iOS
-// MinisNetDiagnose: entry self-test, each upstream, DNS, direct, then the
+// TrioNetDiagnose: entry self-test, each upstream, DNS, direct, then the
 // Tailscale node. {"checks":[{name,status,detail,ms}],"runtime":{...}}.
 // Secrets never appear in it.
 func NetDiagnose(timeoutMs int) string {

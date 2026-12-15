@@ -20,8 +20,8 @@
 #             node-jitless  the same with ISH_NODE_MODE=jitless
 #
 # Usage: run_malloc_diag.sh <variant> <scenario> [prompts] [out-dir]
-# Env:   MINIS_APP   the Simulator build (default build/DerivedData-sim-fix08/...)
-#        SIM_NAME    the dedicated Simulator's name (default "Minis MallocDiag";
+# Env:   TRIO_APP   the Simulator build (default build/DerivedData-sim-fix08/...)
+#        SIM_NAME    the dedicated Simulator's name (default "Trio MallocDiag";
 #                    created on first use, never another Simulator)
 #
 # Install only (in place), never uninstall or erase. The Simulator's own app
@@ -32,16 +32,16 @@ SCENARIO=${2:?scenario: llm|node-hybrid|node-jitless}
 PROMPTS=${3:-24}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=${4:-$ROOT/build/malloc-diag/$(date +%Y%m%d-%H%M%S)-$VARIANT-$SCENARIO}
-APP=${MINIS_APP:-$ROOT/build/DerivedData-sim-fix08/Build/Products/Debug-iphonesimulator/Minis.app}
-SIM_NAME=${SIM_NAME:-Minis MallocDiag}
-BUNDLE=com.openminis.app
+APP=${TRIO_APP:-$ROOT/build/DerivedData-sim-fix08/Build/Products/Debug-iphonesimulator/Trio.app}
+SIM_NAME=${SIM_NAME:-Trio MallocDiag}
+BUNDLE=com.sadabmunshi.trio
 # Free ports, picked now: a Simulator shares the Mac's loopback, where the
 # usual ones are often taken by an iproxy / tunnel to a real device - an RPC
 # sent there would reach that device instead.
 free_port() { python3 -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])"; }
 port_free() { ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 DEBUG_PORT=${DEBUG_PORT:-$(free_port)}
-RPC_PY="$ROOT/.claude/skills/debug-server/examples/minis_rpc.py"
+RPC_PY="$ROOT/.claude/skills/debug-server/examples/trio_rpc.py"
 mkdir -p "$OUT"
 LOG="$OUT/run.log"
 say() { echo "$(date +%H:%M:%S) $*" | tee -a "$LOG"; }
@@ -88,7 +88,7 @@ xcrun simctl keychain "$UDID" add-root-cert "$CA_DIR/ca.pem" 2>>"$LOG"
 
 # --- install and launch under the variant ----------------------------------
 xcrun simctl install "$UDID" "$APP" || { say "install failed"; exit 1; }
-ENVS=(SIMCTL_CHILD_MINIS_DEBUG_PORT=$DEBUG_PORT)
+ENVS=(SIMCTL_CHILD_TRIO_DEBUG_PORT=$DEBUG_PORT)
 case "$VARIANT" in
     base) ;;
     scribble) ENVS+=(SIMCTL_CHILD_MallocScribble=1 SIMCTL_CHILD_MallocPreScribble=1 SIMCTL_CHILD_MallocGuardEdges=1
@@ -218,12 +218,12 @@ fi
 DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null)
 cp "$DATA/Library/Logs/diag-probes.log" "$OUT/" 2>/dev/null
 cp "$DATA/Library/Application Support/last_crash_context.txt" "$OUT/" 2>/dev/null
-find ~/Library/Logs/DiagnosticReports -name 'Minis*' -newermt "@$START_EPOCH" -exec cp {} "$OUT/" \; 2>/dev/null
+find ~/Library/Logs/DiagnosticReports -name 'Trio*' -newermt "@$START_EPOCH" -exec cp {} "$OUT/" \; 2>/dev/null
 kill $MOCK_PID 2>/dev/null; sleep 1
 {
     echo "variant=$VARIANT scenario=$SCENARIO prompts=$PROMPTS udid=$UDID"
     echo "app_alive_at_end=$(alive && echo yes || echo no)"
-    echo "crash_reports=$(ls "$OUT"/Minis*.ips 2>/dev/null | wc -l | tr -d ' ')"
+    echo "crash_reports=$(ls "$OUT"/Trio*.ips 2>/dev/null | wc -l | tr -d ' ')"
     N=$(grep -c ' mode=' "$OUT/mock.log")
     echo "mock: $N requests $( [ "$N" -eq 0 ] && echo '(INVALID RUN: nothing reached the mock)')"
     echo "mock modes: $(grep -o 'mode=[a-z_]*' "$OUT/mock.log" | sort | uniq -c | tr -s ' ' | tr '\n' ' ')$(grep -c tls_abort "$OUT/mock.log") tls_abort"

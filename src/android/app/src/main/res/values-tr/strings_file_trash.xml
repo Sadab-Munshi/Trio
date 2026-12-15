@@ -50,7 +50,7 @@
     <string name="file_trash_restore">Geri Yükle</string>
     <string name="file_trash_restore_all">Tümünü Geri Yükle</string>
     <string name="file_trash_restore_to_shared">Paylaşılan Klasöre Geri Yükle</string>
-    <string name="file_trash_batch_footer">Geri Yükle, dosyaları eski yerlerine koyar. Adı yeniden kullanılan bir dosya yeni bir adla geri döner; hiçbir şey değiştirilmez. Paylaşılan Klasöre Geri Yükle, onları /var/minis/shared/Restored from Trash içine koyar.</string>
+    <string name="file_trash_batch_footer">Geri Yükle, dosyaları eski yerlerine koyar. Adı yeniden kullanılan bir dosya yeni bir adla geri döner; hiçbir şey değiştirilmez. Paylaşılan Klasöre Geri Yükle, onları /var/trio/shared/Restored from Trash içine koyar.</string>
     <string name="file_trash_delete_title">Kalıcı olarak silinsin mi?</string>
     <string name="file_trash_cannot_undo">Bu işlem geri alınamaz.</string>
     <plurals name="file_trash_restored">

@@ -15,12 +15,12 @@ import (
 
 	"golang.org/x/net/proxy"
 
-	"github.com/OpenMinis/minis-rclone/tsnet"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/tsnet"
 )
 
 func main() {
 	dir := os.Args[1]
-	if err := tsnet.Start("", "minis-poc-smoke", dir); err != nil {
+	if err := tsnet.Start("", "trio-poc-smoke", dir); err != nil {
 		fmt.Println("START FAIL:", err)
 		os.Exit(1)
 	}

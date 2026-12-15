@@ -2,13 +2,13 @@ package main
 
 // C entry points for the embedded Tailscale node (deps/rclone-mobile/tsnet).
 // Functions returning char* return a malloc'd JSON string the caller frees
-// with MinisTsFreeString: {"ok":true[,"result":...]} or {"ok":false,"error":"..."}.
+// with TrioTsFreeString: {"ok":true[,"result":...]} or {"ok":false,"error":"..."}.
 
 /*
 #include <stdlib.h>
 
-typedef void (*minis_ts_log_fn)(const char *line);
-static void minis_ts_call_log(minis_ts_log_fn fn, const char *line) { if (fn) fn(line); }
+typedef void (*trio_ts_log_fn)(const char *line);
+static void trio_ts_call_log(trio_ts_log_fn fn, const char *line) { if (fn) fn(line); }
 */
 import "C"
 
@@ -18,12 +18,12 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/OpenMinis/minis-rclone/tsnet"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/tsnet"
 )
 
 var (
 	tsLogMu sync.Mutex
-	tsLogFn C.minis_ts_log_fn
+	tsLogFn C.trio_ts_log_fn
 )
 
 func tsResult(extra string, err error) *C.char {
@@ -37,11 +37,11 @@ func tsResult(extra string, err error) *C.char {
 	return C.CString(`{"ok":true}`)
 }
 
-// MinisTsSetLogger registers where the node's log lines go (the app forwards
+// TrioTsSetLogger registers where the node's log lines go (the app forwards
 // them to AppLogger). NULL turns logging off.
 //
-//export MinisTsSetLogger
-func MinisTsSetLogger(fn C.minis_ts_log_fn) {
+//export TrioTsSetLogger
+func TrioTsSetLogger(fn C.trio_ts_log_fn) {
 	tsLogMu.Lock()
 	tsLogFn = fn
 	tsLogMu.Unlock()
@@ -54,78 +54,78 @@ func MinisTsSetLogger(fn C.minis_ts_log_fn) {
 		f := tsLogFn
 		tsLogMu.Unlock()
 		cs := C.CString(line)
-		C.minis_ts_call_log(f, cs)
+		C.trio_ts_call_log(f, cs)
 		C.free(unsafe.Pointer(cs))
 	})
 }
 
-// MinisTsSetDefaultRouteInterface passes the OS default interface name (from
+// TrioTsSetDefaultRouteInterface passes the OS default interface name (from
 // NWPathMonitor, e.g. "en0" / "pdp_ip0") to the node's network monitor.
 //
-//export MinisTsSetDefaultRouteInterface
-func MinisTsSetDefaultRouteInterface(ifName *C.char) {
+//export TrioTsSetDefaultRouteInterface
+func TrioTsSetDefaultRouteInterface(ifName *C.char) {
 	tsnet.SetDefaultRouteInterface(C.GoString(ifName))
 }
 
-// MinisTsSetControlURL sets the coordination server for the next
-// MinisTsStart ("" = Tailscale's own; FEAT-261108-01). Only https URLs are
+// TrioTsSetControlURL sets the coordination server for the next
+// TrioTsStart ("" = Tailscale's own; FEAT-261108-01). Only https URLs are
 // accepted; the error says why a value was refused.
 //
-//export MinisTsSetControlURL
-func MinisTsSetControlURL(controlURL *C.char) *C.char {
+//export TrioTsSetControlURL
+func TrioTsSetControlURL(controlURL *C.char) *C.char {
 	return tsResult("", tsnet.SetControlURL(C.GoString(controlURL)))
 }
 
-// MinisTsStart starts the node. authKey may be empty (interactive login; the
-// AuthURL then shows up in MinisTsStatus).
+// TrioTsStart starts the node. authKey may be empty (interactive login; the
+// AuthURL then shows up in TrioTsStatus).
 //
-//export MinisTsStart
-func MinisTsStart(authKey, hostname, stateDir *C.char) *C.char {
+//export TrioTsStart
+func TrioTsStart(authKey, hostname, stateDir *C.char) *C.char {
 	return tsResult("", tsnet.Start(C.GoString(authKey), C.GoString(hostname), C.GoString(stateDir)))
 }
 
-// MinisTsSetAcceptRoutes accepts (1) or ignores (0) subnet routes that
+// TrioTsSetAcceptRoutes accepts (1) or ignores (0) subnet routes that
 // peers advertise. Tailscale defaults to accepting; the app sets its own
-// setting (default off) after MinisTsStart.
+// setting (default off) after TrioTsStart.
 //
-//export MinisTsSetAcceptRoutes
-func MinisTsSetAcceptRoutes(on C.int) *C.char {
+//export TrioTsSetAcceptRoutes
+func TrioTsSetAcceptRoutes(on C.int) *C.char {
 	return tsResult("", tsnet.SetAcceptRoutes(on != 0))
 }
 
-// MinisTsStop stops the SOCKS listener and the node (the login is kept).
+// TrioTsStop stops the SOCKS listener and the node (the login is kept).
 //
-//export MinisTsStop
-func MinisTsStop() *C.char {
+//export TrioTsStop
+func TrioTsStop() *C.char {
 	return tsResult("", tsnet.Stop())
 }
 
-// MinisTsLogout signs the node out and stops it.
+// TrioTsLogout signs the node out and stops it.
 //
-//export MinisTsLogout
-func MinisTsLogout() *C.char {
+//export TrioTsLogout
+func TrioTsLogout() *C.char {
 	return tsResult("", tsnet.Logout())
 }
 
-// MinisTsStatus returns the node status as JSON.
+// TrioTsStatus returns the node status as JSON.
 //
-//export MinisTsStatus
-func MinisTsStatus() *C.char {
+//export TrioTsStatus
+func TrioTsStatus() *C.char {
 	return tsResult(tsnet.StatusJSON(), nil)
 }
 
-// MinisTsRoutes returns the prefixes currently reachable through the tailnet
+// TrioTsRoutes returns the prefixes currently reachable through the tailnet
 // and the MagicDNS suffix.
 //
-//export MinisTsRoutes
-func MinisTsRoutes() *C.char {
+//export TrioTsRoutes
+func TrioTsRoutes() *C.char {
 	return tsResult(tsnet.RoutesJSON(), nil)
 }
 
-// MinisTsDialTest dials addr ("host:port") through the tailnet.
+// TrioTsDialTest dials addr ("host:port") through the tailnet.
 //
-//export MinisTsDialTest
-func MinisTsDialTest(addr *C.char, timeoutMs C.int) *C.char {
+//export TrioTsDialTest
+func TrioTsDialTest(addr *C.char, timeoutMs C.int) *C.char {
 	d, err := tsnet.DialTest(C.GoString(addr), time.Duration(timeoutMs)*time.Millisecond)
 	if err != nil {
 		return tsResult("", err)
@@ -134,17 +134,17 @@ func MinisTsDialTest(addr *C.char, timeoutMs C.int) *C.char {
 	return tsResult(string(b), nil)
 }
 
-// MinisTsListenSocks starts a local SOCKS5 proxy on addr ("127.0.0.1:0" picks
+// TrioTsListenSocks starts a local SOCKS5 proxy on addr ("127.0.0.1:0" picks
 // a port). The result carries the bound address and generated credentials.
 //
-//export MinisTsListenSocks
-func MinisTsListenSocks(addr *C.char) *C.char {
+//export TrioTsListenSocks
+func TrioTsListenSocks(addr *C.char) *C.char {
 	return tsResult(tsnet.ListenSocks(C.GoString(addr)))
 }
 
-// MinisTsFreeString frees a string returned by the functions above.
+// TrioTsFreeString frees a string returned by the functions above.
 //
-//export MinisTsFreeString
-func MinisTsFreeString(s *C.char) {
+//export TrioTsFreeString
+func TrioTsFreeString(s *C.char) {
 	C.free(unsafe.Pointer(s))
 }

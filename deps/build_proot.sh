@@ -2,7 +2,7 @@
 set -e
 
 # ============================================================================
-# PRoot Android Build Script (OpenMinis fork)
+# PRoot Android Build Script (Trio fork)
 # ============================================================================
 # Cross-compiles a statically-linked libtalloc and the OpenMinis/proot fork
 # for Android aarch64 using the Android NDK, then installs the proot binary

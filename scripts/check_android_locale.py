@@ -35,7 +35,7 @@ by name), so a key the translator put in another file of the same locale
 still counts as covered.
 
 Usage: scripts/check_android_locale.py <locale-dir-suffix>      # e.g. hr
-Env:   MINIS_ANDROID_RES  res/ root to check (default: the app's res/)
+Env:   TRIO_ANDROID_RES  res/ root to check (default: the app's res/)
 Exit:  0 PASS, 1 FAIL, 2 usage error
 """
 import glob
@@ -44,7 +44,7 @@ import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-RES = os.environ.get("MINIS_ANDROID_RES") or os.path.join(ROOT, "src/android/app/src/main/res")
+RES = os.environ.get("TRIO_ANDROID_RES") or os.path.join(ROOT, "src/android/app/src/main/res")
 
 # Positional (%1$s) and plain (%d) Java format specifiers.
 SPEC = re.compile(r"%(?:\d+\$)?[-+#0 ]*[\d.]*[sdfx]")

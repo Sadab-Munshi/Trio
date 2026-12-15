@@ -1,8 +1,8 @@
 package gomobile
 
 import (
-	"github.com/OpenMinis/minis-rclone/rcloneroute"
-	"github.com/OpenMinis/minis-rclone/tsnet"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/rcloneroute"
+	"github.com/Sadab-Munshi/Trio/deps/rclone-mobile/tsnet"
 )
 
 // RcloneSetSocks sets socks_proxy ("user:pass@host:port") for every SFTP and

@@ -50,7 +50,7 @@
     <string name="file_trash_restore">Wiederherstellen</string>
     <string name="file_trash_restore_all">Alle wiederherstellen</string>
     <string name="file_trash_restore_to_shared">In geteilten Ordner wiederherstellen</string>
-    <string name="file_trash_batch_footer">Wiederherstellen legt die Dateien an ihren ursprünglichen Ort zurück. Ist ein Dateiname inzwischen vergeben, kommt die Datei unter einem neuen Namen zurück; nichts wird ersetzt. „In geteilten Ordner wiederherstellen“ legt sie in /var/minis/shared/Restored from Trash ab.</string>
+    <string name="file_trash_batch_footer">Wiederherstellen legt die Dateien an ihren ursprünglichen Ort zurück. Ist ein Dateiname inzwischen vergeben, kommt die Datei unter einem neuen Namen zurück; nichts wird ersetzt. „In geteilten Ordner wiederherstellen“ legt sie in /var/trio/shared/Restored from Trash ab.</string>
     <string name="file_trash_delete_title">Endgültig löschen?</string>
     <string name="file_trash_cannot_undo">Das kann nicht rückgängig gemacht werden.</string>
     <plurals name="file_trash_restored">

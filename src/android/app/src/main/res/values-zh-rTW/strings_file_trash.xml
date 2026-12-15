@@ -47,7 +47,7 @@
     <string name="file_trash_restore">還原</string>
     <string name="file_trash_restore_all">全部還原</string>
     <string name="file_trash_restore_to_shared">還原到共享資料夾</string>
-    <string name="file_trash_batch_footer">「還原」會將檔案放回原來的位置。如果原名稱已被占用，檔案會以新名稱放回，不會取代任何檔案。「還原到共享資料夾」會將它們放到 /var/minis/shared/Restored from Trash。</string>
+    <string name="file_trash_batch_footer">「還原」會將檔案放回原來的位置。如果原名稱已被占用，檔案會以新名稱放回，不會取代任何檔案。「還原到共享資料夾」會將它們放到 /var/trio/shared/Restored from Trash。</string>
     <string name="file_trash_delete_title">要永久刪除嗎？</string>
     <string name="file_trash_cannot_undo">此操作無法復原。</string>
     <plurals name="file_trash_restored">

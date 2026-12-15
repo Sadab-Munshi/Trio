@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-// [FEAT-261108-01] OpenMinis/OpenMinis#508: an optional coordination server
+// [FEAT-261108-01] Sadab-Munshi/Trio#508: an optional coordination server
 // (a self-hosted Headscale / private login server) instead of Tailscale's.
 // Empty, the default, keeps the official server: tsnet then leaves
 // prefs.ControlURL empty exactly as before this setting existed.
