@@ -8,11 +8,8 @@
 # documentation must not be baked into a release artifact. AGP merges
 # src/debug/assets only for debug variants — no extra Gradle config needed.
 #
-# Why a separate script from gen_debug_skill.sh (iOS): iOS embeds base64 into a
-# generated Swift source file; Android just needs plain files on disk. And the
-# CLIENT differs — Android's debug server uses plaintext JSON-RPC + an optional
-# X-Minis-Token header, NOT the iOS protocol-v1 encrypted envelope, so shipping
-# the iOS envelope clients here would actively mislead.
+# Android's debug server uses plaintext JSON-RPC plus an optional
+# X-Minis-Token header, so the generated examples are plain files on disk.
 #
 # DO NOT COMMIT the output (src/debug/ is gitignored).
 set -eu
