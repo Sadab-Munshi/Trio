@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="trio_icon_foreground">#345F93</color>
     <!-- Keep platform-owned accents and first-frame surfaces aligned with TrioTheme. -->
     <color name="seed">#528AD2</color>
     <color name="trio_primary">#528AD2</color>
