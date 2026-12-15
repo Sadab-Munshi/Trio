@@ -2,12 +2,9 @@
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('trio-workspace-files', 'trio-workspace-files', false)
-ON CONFLICT (id) DO UPDATE
-SET name = EXCLUDED.name,
-    public = false;
+ON CONFLICT (id) DO NOTHING;
 
--- Supabase Storage normally enables RLS on storage.objects already; keep it on.
-ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- Supabase enables RLS on storage.objects by default; do not ALTER this Storage-owned table here.
 
 DROP POLICY IF EXISTS trio_workspace_files_select_own ON storage.objects;
 DROP POLICY IF EXISTS trio_workspace_files_insert_own ON storage.objects;

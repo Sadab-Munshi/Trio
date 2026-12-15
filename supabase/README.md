@@ -8,15 +8,16 @@ This folder contains **SQL schema only**. It does not add Android code, an admin
 - `migrations/0002_security_functions.sql` — `is_admin()`, `get_my_quota()`, `record_usage()`, and their grants.
 - `migrations/0003_rls_policies_and_grants.sql` — RLS policies and explicit API-role privileges.
 - `migrations/0004_storage_and_retention.sql` — private Storage bucket and optional `pg_cron` retention jobs.
+- `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
 - `apply_all.sql` — the four migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
 
-The DDL is designed to be re-runnable: tables and indexes use `IF NOT EXISTS`, policies and triggers are dropped before recreation, functions are replaced, and seed rows use `ON CONFLICT DO NOTHING`. Existing admin-edited settings and catalog rows are therefore not overwritten by a repeat run.
+To regenerate the paste-once file after editing a migration, run `python3 supabase/build_apply_all.py`; to check it without changing files, run `python3 supabase/build_apply_all.py --check`. The DDL is designed to be re-runnable: tables and indexes use `IF NOT EXISTS`, policies and triggers are dropped before recreation, functions are replaced, and seed rows use `ON CONFLICT DO NOTHING`. Existing admin-edited settings and catalog rows are therefore not overwritten by a repeat run.
 
 ## Beginner setup from a phone browser
 
 1. Open [Supabase Dashboard](https://supabase.com/dashboard) in your phone browser, sign in, and create or open the Trio project. Wait until the project is ready.
 2. Open [`supabase/apply_all.sql` on this branch](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/apply_all.sql). In GitHub's file view, choose **Raw**, then use the browser's select/copy controls to copy the entire SQL file.
-3. Return to the Supabase project. Open **SQL Editor** → **New query**, paste the whole file, and tap **Run**. Wait for the query to finish. A `pg_cron` notice is not a schema failure; see step 6. If another statement errors, stop and capture the first error and the nearby SQL before retrying.
+3. Return to the Supabase project. Open **SQL Editor** → **New query**, paste the whole file, and tap **Run once**. A `pg_cron` notice is not a schema failure; see step 6. The SQL Editor runs the file in one transaction and rolls everything back if a statement errors, so after correcting the issue it is safe to rerun the complete file. If it errors, note the full error and the SQL Editor line/statement, then send both before retrying.
 4. In **Table Editor**, confirm the tables exist: `user_profiles`, `oauth_connections`, `sync_mappings`, `app_config`, `chats`, `messages`, `app_logs`, `admins`, `user_admin_state`, `model_catalog`, `connector_catalog`, `user_connectors`, `model_usage_daily`, and `admin_audit_log`. `app_config` should have its one seeded row (`id = 1`).
 5. Ensure your owner account has signed in once through an auth client configured for this Supabase project, so it has a row in `auth.users`. This schema does not create a sign-in screen or configure an auth provider. If you do not yet have an auth client, create a user in **Authentication** → **Users** (or wait until the future client is available). Find that user's UUID in the Users list, then run this in **SQL Editor** after replacing the UUID:
 
@@ -57,6 +58,10 @@ The DDL is designed to be re-runnable: tables and indexes use `IF NOT EXISTS`, p
 
    If the `cron` schema or `cron.job` is missing, pg_cron is not enabled; the schema still applies, but retention will not run until the extension is enabled and the migration is re-run.
 8. Set hard monthly spend limits and budget alerts in **each AI provider's own dashboard** before enabling paid model traffic. Database quotas and the proxy kill switch are not a substitute for provider-side billing limits.
+
+### If you see error 42501
+
+If the error says `must be owner of table objects`, make sure you copied the latest `apply_all.sql` from this branch. The Storage migration does not alter, grant/revoke, comment on, index, or create triggers on Supabase-owned Storage tables; Supabase already enables RLS on `storage.objects`. It only inserts the private bucket with `ON CONFLICT DO NOTHING` and creates the bucket-scoped user-folder policies. The SQL Editor transaction rolls back on failure, so after fixing the reported issue rerun the full `apply_all.sql` once. If the error remains, send the complete error text and the SQL Editor line/statement that failed; do not send project secrets.
 
 ## Admin panel architecture
 
