@@ -76,6 +76,20 @@ approval cards. Details in docs/agent/PROGRESS.md.
   tables; creating storage policies is fine. Never alter auth.* objects.
 - RLS on every table. oauth_connections has no client policies (service
   role only). Admins are rows in public.admins, inserted manually.
+- Android Auth pins `io.github.jan-tennert.supabase:auth-kt:3.0.3` and
+  `io.ktor:ktor-client-okhttp:3.0.2`. Keep Kotlin 2.1.0, AGP 8.7.3,
+  KSP 2.1.0-1.0.29, Room 2.6.1, and kotlinx-serialization 1.7.3 unchanged
+  when updating Auth dependencies.
+- The exact OAuth redirect is `trio://oauth/callback`. Email OTP uses a
+  six-digit code and a 30-second resend UI cooldown; surface server throttling
+  (including 429 responses) because it can require a longer wait.
+- `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are optional public client
+  config. If both are blank, Auth is disabled and the existing app launch flow
+  remains available. If either is present, partial/invalid config or unavailable
+  encrypted storage must fail closed at the Auth gate, not bypass sign-in. Never
+  put a service-role key in the app.
+- Persist sessions and PKCE verifiers only with fail-closed encrypted storage;
+  never use the plaintext fallback for Auth credentials.
 - Service-role actions go through Edge Functions that check is_admin()
   first. Planned: llm-proxy, admin-suspend-user, admin-delete-user-data,
   admin-list-users, oauth-google, oauth-microsoft, mcp-broker.

@@ -10,18 +10,20 @@
   usage quotas, storage bucket, retention. The first SQL Editor run rolled
   back with 42501 on storage.objects; after that fix, the corrected
   apply_all.sql was run in the SQL Editor and completed successfully.
+- Phase 2 Auth, Part 1: optional Android Supabase Auth with Google OAuth,
+  six-digit email OTP, PKCE, encrypted session/verifier storage, consent and
+  name onboarding, and Settings sign-out. Exact redirect, SDK pins, blank-config
+  fallback, and resend/throttling behavior are recorded in the agent guide.
 
 ## Next (in order)
-1. Supabase Auth setup and Android sign-in: Google OAuth + Email OTP (6 digits,
-   custom SMTP such as Resend/Brevo), consent screen, name screen, session cache.
-2. app_config fetch and local cache in the app; minimum-version and
+1. app_config fetch and local cache in the app; minimum-version and
    suspended-user checks at launch.
-3. Edge Functions: llm-proxy (quota, kill switch, usage recording),
+2. Edge Functions: llm-proxy (quota, kill switch, usage recording),
    oauth-google, oauth-microsoft (encrypt tokens), mcp-broker.
-4. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
-5. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
+3. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
+4. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
    approval cards for write actions, opt-in chat sync, remote error logs.
-6. Separate static admin website (users, models, connector marketplace).
+5. Separate static admin website (users, models, connector marketplace).
 
 ## Known open items
 - Palette: accent colors are still close to the original app; the intended
@@ -32,3 +34,9 @@
 
 ## Log
 (append entries below: date, task, commit, notes)
+- 2026-12-15 — Part 1 Auth complete (SDK 646dedc, storage 9074749, PKCE
+  73ad4bd, onboarding 3d02e29; literal cleanup 1553560): pinned auth-kt 3.0.3 /
+  Ktor OkHttp 3.0.2, retained the `trio://oauth/callback` redirect and 30-second
+  resend cooldown with server-throttling feedback, and kept Auth optional only
+  when both public config values are blank. Next: app_config fetch/cache and
+  launch checks.
