@@ -1,5 +1,5 @@
 {
-  "about": "Stored Settings > Network JSON from older or other builds and what it must decode to (spec: README.md section 1). Missing keys take the defaults. Checked on iOS by MinisTests/Standalone/NetworkSpecVectorsTests.swift.",
+  "about": "Stored Settings > Network JSON from older or other builds and what it must decode to (spec: README.md section 1). Missing keys take the defaults. Checked on iOS by TrioTests/Standalone/NetworkSpecVectorsTests.swift.",
   "defaults": {"routingEnabled": true, "defaultRoute": "direct", "scopes": {}, "providerRoutes": {}, "proxies": 0, "tailscaleEnabled": false, "hostname": "", "acceptRoutes": false, "exitNodeIP": null},
   "cases": [
     {"name": "empty object", "json": "{}", "want": {}},

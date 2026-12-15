@@ -1,11 +1,11 @@
-# 在 Minis 里编译、签名、安装 iOS App / build, sign and install iOS apps in Minis
-keywords: ios-dev, iOS 开发, 编译 iOS, 打包 IPA, IPA, 签名, 自签, 重签, re-sign, sign, 证书, certificate, p12, 描述文件, provisioning profile, 免费 Apple ID, free Apple ID, 付费开发者, paid account, 7 天, 7-day, 续签, 安装到手机, install IPA, sideload, 侧载, clang, ObjC, Swift, SDK, iOS 27, Surge, LocalDevVPN, loopback, 回环, 配对文件, pairing file, RemotePairing, pair_host, minis-bonjour, -80045, -21669, -22421, 409, 风控, 3 个 App, ish-pkgs, apk 源, apk repository, ipatool, App Store 下载, 下载 IPA, idevice-tools
+# 在 Trio 里编译、签名、安装 iOS App / build, sign and install iOS apps in Trio
+keywords: ios-dev, iOS 开发, 编译 iOS, 打包 IPA, IPA, 签名, 自签, 重签, re-sign, sign, 证书, certificate, p12, 描述文件, provisioning profile, 免费 Apple ID, free Apple ID, 付费开发者, paid account, 7 天, 7-day, 续签, 安装到手机, install IPA, sideload, 侧载, clang, ObjC, Swift, SDK, iOS 27, Surge, LocalDevVPN, loopback, 回环, 配对文件, pairing file, RemotePairing, pair_host, trio-bonjour, -80045, -21669, -22421, 409, 风控, 3 个 App, ish-pkgs, apk 源, apk repository, ipatool, App Store 下载, 下载 IPA, idevice-tools
 kind: recipe
 platform: ios,macos
 source: src/ios/Agent/Session/SkillStore.swift, src/ios/Views/Skills/SkillsManagementView.swift, deps/ish/asbestos/guest-arm64/gen.c
-see_also: concepts/skills.md, recipes/ictrl-phone-control.md, cli/minis-bonjour.md, faq/ish-limits.md
+see_also: concepts/skills.md, recipes/ictrl-phone-control.md, cli/trio-bonjour.md, faq/ish-limits.md
 
-Building, signing and installing iOS apps from Minis is done with the official skill `ios-dev` (github.com/OpenMinis/MinisSkills, folder `ios-dev`; import it in Settings → Skills (`minis://settings/skills`) → "+" → "Minis Skills / Minis 技能", see concepts/skills.md). Once installed, read `/var/minis/skills/ios-dev/SKILL.md` and follow it; it ships `scripts/doctor.py` as the first self-check. Points from that SKILL.md the user usually asks about:
+Building, signing and installing iOS apps from Trio is done with the official skill `ios-dev` (github.com/OpenMinis/MinisSkills, folder `ios-dev`; import it in Settings → Skills (`trio://settings/skills`) → "+" → "Trio Skills / Trio 技能", see concepts/skills.md). Once installed, read `/var/trio/skills/ios-dev/SKILL.md` and follow it; it ships `scripts/doctor.py` as the first self-check. Points from that SKILL.md the user usually asks about:
 
 ## ios-dev 能做什么 / scope (from the skill)
 - On the phone, no Mac or Xcode: compile ObjC / C with clang + lld from a `project.yaml`, package an IPA, get a development certificate + profile, sign, install onto the user's own iPhone, read the app list back.
@@ -18,7 +18,7 @@ Building, signing and installing iOS apps from Minis is done with the official s
 - Error codes such as 409, `-21669`, `-80045`: see the skill's Key facts and `references/account.md`; run `python3 scripts/doctor.py` first.
 
 ## ish-pkgs 源与 ipatool / the ish-pkgs apk repository
-OpenMinis publishes prebuilt aarch64 packages for the Minis shell at github.com/OpenMinis/ish-pkgs (signed apk repository). Add it once:
+Trio publishes prebuilt aarch64 packages for the Trio shell at github.com/OpenMinis/ish-pkgs (signed apk repository). Add it once:
 ```sh
 wget -O /etc/apk/keys/ish-pkgs.rsa.pub https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main/ish-pkgs.rsa.pub
 echo "https://raw.githubusercontent.com/OpenMinis/ish-pkgs/main" >> /etc/apk/repositories
@@ -26,11 +26,11 @@ apk update && apk add ipatool
 ```
 - Key fingerprint: sha256 `2db5bb598e9b98596be896a43117d4614e8c07f243ba476eeee9d89679022fdd`.
 - Packages: `ipatool` (search, purchase and download App Store IPAs, upstream majd/ipatool, patched), `pair-host`, `idevice-tools`.
-- ipatool in Minis: the repo says its App Store handshake needs a Minis build with the iSH ADR/ADRP fix (late October 2026) - on an older build, update Minis first. Non-interactive login uses a file keyring, passphrase from `IPATOOL_KEYCHAIN_PASSPHRASE` (default `minis`); `IPATOOL_MAC_ADDRESS` overrides the MAC (iOS hides the real one).
-- `idevice_id` / `iproxy` need usbmuxd, which the Minis shell does not have: they abort at start. `pair_host`'s own mDNS announcement does not leave the phone; the ios-dev skill publishes it with `minis-bonjour`.
+- ipatool in Trio: the repo says its App Store handshake needs a Trio build with the iSH ADR/ADRP fix (late October 2026) - on an older build, update Trio first. Non-interactive login uses a file keyring, passphrase from `IPATOOL_KEYCHAIN_PASSPHRASE` (default `trio`); `IPATOOL_MAC_ADDRESS` overrides the MAC (iOS hides the real one).
+- `idevice_id` / `iproxy` need usbmuxd, which the Trio shell does not have: they abort at start. `pair_host`'s own mDNS announcement does not leave the phone; the ios-dev skill publishes it with `trio-bonjour`.
 
 ## 常见问法
-- 能不能完全在 Minis 里编译签名装一个 iOS App
+- 能不能完全在 Trio 里编译签名装一个 iOS App
 - ios-dev 技能在哪 / 怎么装
 - 3 个自签 App 限制是跟设备走的吗
 - 本地编译成功但登录老有问题

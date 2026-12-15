@@ -16,7 +16,7 @@
      "value": "ghp_xxx"
     }
    ],
-   "expect": "# minis-env-export v1 values=none\n# OpenAI\nOPENAI_API_KEY=\nGITHUB_TOKEN=\n"
+   "expect": "# trio-env-export v1 values=none\n# OpenAI\nOPENAI_API_KEY=\nGITHUB_TOKEN=\n"
   },
   {
    "name": "base64 is the default and encodes everything",
@@ -31,7 +31,7 @@
      "value": "8080"
     }
    ],
-   "expect": "# minis-env-export v1 values=base64\nOPENAI_API_KEY=base64:c2stYWJjZGVm\nPORT=base64:ODA4MA==\n"
+   "expect": "# trio-env-export v1 values=base64\nOPENAI_API_KEY=base64:c2stYWJjZGVm\nPORT=base64:ODA4MA==\n"
   },
   {
    "name": "plain writes bare safe values",
@@ -46,7 +46,7 @@
      "value": "https://api.example.com/v1"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nPORT=8080\nBASE_URL=https://api.example.com/v1\n"
+   "expect": "# trio-env-export v1 values=plain\nPORT=8080\nBASE_URL=https://api.example.com/v1\n"
   },
   {
    "name": "plain falls back to base64 for spaces",
@@ -61,7 +61,7 @@
      "value": "8080"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nGREETING=base64:aGVsbG8gd29ybGQ=\nPORT=8080\n"
+   "expect": "# trio-env-export v1 values=plain\nGREETING=base64:aGVsbG8gd29ybGQ=\nPORT=8080\n"
   },
   {
    "name": "plain falls back for leading whitespace",
@@ -72,7 +72,7 @@
      "value": " x"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nPADDED=base64:IHg=\n"
+   "expect": "# trio-env-export v1 values=plain\nPADDED=base64:IHg=\n"
   },
   {
    "name": "plain falls back for newlines (PEM)",
@@ -83,7 +83,7 @@
      "value": "-----BEGIN KEY-----\nabc\n-----END KEY-----"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nPRIVATE_KEY=base64:LS0tLS1CRUdJTiBLRVktLS0tLQphYmMKLS0tLS1FTkQgS0VZLS0tLS0=\n"
+   "expect": "# trio-env-export v1 values=plain\nPRIVATE_KEY=base64:LS0tLS1CRUdJTiBLRVktLS0tLQphYmMKLS0tLS1FTkQgS0VZLS0tLS0=\n"
   },
   {
    "name": "plain falls back when the value starts with base64:",
@@ -94,7 +94,7 @@
      "value": "base64:not-really"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nLITERAL=base64:YmFzZTY0Om5vdC1yZWFsbHk=\n"
+   "expect": "# trio-env-export v1 values=plain\nLITERAL=base64:YmFzZTY0Om5vdC1yZWFsbHk=\n"
   },
   {
    "name": "plain falls back for hash and quotes",
@@ -109,7 +109,7 @@
      "value": "a b"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nTRICKY=base64:YSNiImM=\nSPACED=base64:YSBi\n"
+   "expect": "# trio-env-export v1 values=plain\nTRICKY=base64:YSNiImM=\nSPACED=base64:YSBi\n"
   },
   {
    "name": "plain keeps non-ascii out of bare form",
@@ -120,7 +120,7 @@
      "value": "café"
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nNAME=base64:Y2Fmw6k=\n"
+   "expect": "# trio-env-export v1 values=plain\nNAME=base64:Y2Fmw6k=\n"
   },
   {
    "name": "empty value stays empty in plain",
@@ -131,7 +131,7 @@
      "value": ""
     }
    ],
-   "expect": "# minis-env-export v1 values=plain\nEMPTY=\n"
+   "expect": "# trio-env-export v1 values=plain\nEMPTY=\n"
   },
   {
    "name": "notes are emitted above the key and escaped to one line",
@@ -143,7 +143,7 @@
      "note": "line1\nline2"
     }
    ],
-   "expect": "# minis-env-export v1 values=base64\n# line1 line2\nA=base64:MQ==\n"
+   "expect": "# trio-env-export v1 values=base64\n# line1 line2\nA=base64:MQ==\n"
   },
   {
    "name": "keys are written as stored (already uppercase)",
@@ -154,7 +154,7 @@
      "value": "v"
     }
    ],
-   "expect": "# minis-env-export v1 values=base64\nALREADY_UPPER=base64:dg==\n"
+   "expect": "# trio-env-export v1 values=base64\nALREADY_UPPER=base64:dg==\n"
   }
  ]
 }

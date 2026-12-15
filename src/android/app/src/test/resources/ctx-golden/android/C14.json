@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
           }
         ],
         "role": "user"
@@ -24,7 +24,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
           }
         ],
         "role": "user"
@@ -35,7 +35,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Files<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
+            "text": "Files<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
           }
         ],
         "role": "user"
@@ -46,7 +46,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Files<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
+            "text": "Files<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
           }
         ],
         "role": "user"
@@ -63,7 +63,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachments\u2026[626 chars sha256:72e1f6a9cc48]"
           }
         ],
         "role": "user"
@@ -89,7 +89,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Files<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
+            "text": "Files<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
           }
         ],
         "role": "user"
@@ -100,7 +100,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Files<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/doc.pdf\" url=\"minis://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
+            "text": "Files<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/doc.pdf\" url=\"trio://attachments/uploads/doc.pdf\" size=\"583\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attach\u2026[631 chars sha256:fa7ca71bd8bc]"
           }
         ],
         "role": "user"

@@ -9,7 +9,7 @@ Levels: Off, Low, Med, High, XHigh, Max, Ultra (关闭/低/中/高/极高/最大
 
 ## Where a chat's level comes from
 1. A level picked in the chat (title badge or `/thinking`) — stored per session (`session.thinkingLevel`). A pick made before the first send, including Off, is kept.
-2. Otherwise, when the chat is bound to a model group: the group's default. Settings → Model Groups (模型分组) → group → Session Defaults (会话默认值) → Enable Reasoning (启用推理) + Intensity (强度). Applied when a new session is bound to the group; changing it later does not change existing chats. minis-config: `groups.<id>.defaultThinkingLevel`.
+2. Otherwise, when the chat is bound to a model group: the group's default. Settings → Model Groups (模型分组) → group → Session Defaults (会话默认值) → Enable Reasoning (启用推理) + Intensity (强度). Applied when a new session is bound to the group; changing it later does not change existing chats. trio-config: `groups.<id>.defaultThinkingLevel`.
 3. No group default → Off.
 
 ## Capping
@@ -31,13 +31,13 @@ The title badge is hidden and `/thinking` shows "Not supported by current model"
 The thinking block shows what the provider streams. OpenAI Responses requests ask for `summary: "auto"` and Claude adaptive thinking asks for `display: "summarized"`, so those are summaries, not the full reasoning. Chat Completions providers that stream `reasoning_content` (e.g. DeepSeek) show that text as sent.
 
 ## Thinking rules (config/topics/thinkingrules.md)
-Settings → AI Providers → provider → Thinking Rules (思考规则). Decides which request fields carry the level for each model id pattern, top to bottom, first match wins; your rules sit above the built-in ones. Only for OpenAI-compatible providers on Chat Completions; official protocols (Anthropic, Gemini, Antigravity, Responses, Codex OAuth) show "This provider uses an official protocol, so its thinking parameters are maintained by Minis." Use a rule when a relay ignores or rejects the thinking parameter; it does not add levels the model lacks.
+Settings → AI Providers → provider → Thinking Rules (思考规则). Decides which request fields carry the level for each model id pattern, top to bottom, first match wins; your rules sit above the built-in ones. Only for OpenAI-compatible providers on Chat Completions; official protocols (Anthropic, Gemini, Antigravity, Responses, Codex OAuth) show "This provider uses an official protocol, so its thinking parameters are maintained by Trio." Use a rule when a relay ignores or rejects the thinking parameter; it does not add levels the model lacks.
 
 ## Sub agents
 A sub agent uses its own Thinking setting if set; else, when pinned to a group, the group default; else the parent chat's level; capped by its model.
 
 ## 常见问法
-- minis 好像不支持调 DeepSeek 的思考强度?在模型组里开了,会话里显示不支持思考强度
+- trio 好像不支持调 DeepSeek 的思考强度?在模型组里开了,会话里显示不支持思考强度
 - 思考内容很少 / 看到的是思考摘要还是全部
 - 为什么没有 XHigh / Max 档
 - 分组设置了 Max,会话里选不到

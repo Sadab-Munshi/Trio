@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cam.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cam.jpg]"
           },
           {
             "image": {
@@ -26,11 +26,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -54,7 +54,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -83,7 +83,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cam.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cam.jpg]"
           },
           {
             "image": {
@@ -100,11 +100,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -133,7 +133,7 @@
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -162,7 +162,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cam.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cam.jpg]"
           },
           {
             "image": {
@@ -179,11 +179,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -212,7 +212,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -249,7 +249,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cam.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cam.jpg]"
           },
           {
             "image": {
@@ -266,11 +266,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -299,7 +299,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -351,11 +351,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -379,7 +379,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "user"
@@ -407,11 +407,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -440,7 +440,7 @@
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "user"
@@ -468,11 +468,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -501,7 +501,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -529,11 +529,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/cam.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/cam.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/cam.jpg\" url=\"minis://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/cam.jpg\" url=\"trio://attachments/uploads/cam.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -562,7 +562,7 @@
           {
             "id": "call_s",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"

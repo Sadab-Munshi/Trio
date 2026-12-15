@@ -5,7 +5,7 @@ Every platform implements its own ~150-line parser against this file and runs
 `dotenv-cases.json` against it. Do not fork the rules per platform; if a rule is
 wrong, change this file first.
 
-Issue: OpenMinis/OpenMinis#548.
+Issue: Sadab-Munshi/Trio#548.
 
 ## 1. File formats
 
@@ -14,7 +14,7 @@ Issue: OpenMinis/OpenMinis#548.
 
 ## 2. Value encoding: base64 prefix
 
-**Every value written by Minis is base64-encoded and prefixed with `base64:`.**
+**Every value written by Trio is base64-encoded and prefixed with `base64:`.**
 
 ```
 OPENAI_API_KEY=base64:c2stYWJjZGVmZ2hpamtsbW5vcA==
@@ -33,7 +33,7 @@ Rules:
 - Hand-written plain values (no prefix) are accepted as-is — the prefix is
   optional on import, mandatory on export.
 - JSON values use the same convention (`{"K": "base64:..."}`).
-- Export writes a header comment `# minis-env-export v1 values=base64`; the
+- Export writes a header comment `# trio-env-export v1 values=base64`; the
   importer ignores unknown comments.
 
 ## 3. `.env` grammar
@@ -76,7 +76,7 @@ Every parsed entry gets exactly one status:
 | `identical` | key exists, same value | no |
 | `invalid_key` | key fails the regex / too long / no `=` | no (cannot be checked) |
 | `invalid_value` | base64 decode failed, or JSON type unusable | no |
-| `sanitized` | decoded value contains characters the store strips (newline, non-ASCII, control) | **no**, badge "Minis 不支持多行值" |
+| `sanitized` | decoded value contains characters the store strips (newline, non-ASCII, control) | **no**, badge "Trio 不支持多行值" |
 | `empty` | value is empty after parsing | no |
 | `duplicate_in_file` | key repeated in the same file; the **last** occurrence wins, earlier ones carry this status | no |
 
@@ -100,7 +100,7 @@ Three modes, picked in the export sheet. **`base64` is the default.**
 | mode | values | what it is for |
 |---|---|---|
 | `template` | no values at all, only `KEY=` and the note | moving the *list* between devices without moving secrets |
-| `base64` (default) | every value `base64:`-prefixed | a Minis-to-Minis round trip that survives newlines, non-ASCII and edge whitespace |
+| `base64` (default) | every value `base64:`-prefixed | a Trio-to-Trio round trip that survives newlines, non-ASCII and edge whitespace |
 | `plain` (opt-in) | bare `KEY=value` when the value is **bare-safe**, otherwise still `base64:`-prefixed | a file that `docker compose --env-file`, `dotenv` libraries and `source .env` can actually consume |
 
 **Bare-safe** (only these may be written bare in `plain` mode): non-empty, single line,
@@ -115,7 +115,7 @@ Two rules that are easy to get wrong, and that all three implementations must sh
   preference, not part of the file; an import creates them enabled (or keeps the state of
   an existing id it overwrites, per §7).
 
-Header line: `# minis-env-export v1 values=base64` or `values=plain` or `values=none`
+Header line: `# trio-env-export v1 values=base64` or `values=plain` or `values=none`
 (template). Importers ignore it.
 
 **Base64 is encoding, not protection.** Anyone can decode it in one command, so it is
@@ -125,7 +125,7 @@ Template mode is the only mode that carries no secrets and needs no confirmation
 
 Destination: the system share / save panel, or the clipboard with local-only + expiry.
 **Never** write the export into the app container — the agent's shell can read it there.
-**No CLI export, ever**: `minis-config` stdout goes into the model context, so any command
+**No CLI export, ever**: `trio-config` stdout goes into the model context, so any command
 that can emit a value is a hole in `EnvVarsCollection`'s HiddenField design.
 
 ## 9. Batch write API

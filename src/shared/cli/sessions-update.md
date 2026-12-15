@@ -1,4 +1,4 @@
-# minis-sessions-cli: `update`, `groups`, and group/icon in `list` / `status`
+# trio-sessions-cli: `update`, `groups`, and group/icon in `list` / `status`
 
 Task FEAT-261018-08. **iOS is the reference implementation**; Android follows this
 file. If an implementation and this file disagree, fix the implementation or raise
@@ -9,10 +9,10 @@ The cross-platform test list is in [`sessions-update-cases.md`](sessions-update-
 ## 1. Commands
 
 ```
-minis-sessions-cli update --id <session_id> [--title <text> | --title-auto] [--group <name>] [--icon <icon> | --icon-auto]
-minis-sessions-cli groups
-minis-sessions-cli list   [existing options] [--group <name>]
-minis-sessions-cli status --id <session_id>
+trio-sessions-cli update --id <session_id> [--title <text> | --title-auto] [--group <name>] [--icon <icon> | --icon-auto]
+trio-sessions-cli groups
+trio-sessions-cli list   [existing options] [--group <name>]
+trio-sessions-cli status --id <session_id>
 ```
 
 `--compact` (single-line JSON) and `-q` / `--quiet` work as for every other
@@ -106,7 +106,7 @@ but the code and the exit status must match.
 ### 2.3 Success output
 
 ```json
-{ "ok": true, "tool": "minis-sessions-cli", "action": "update", "timestamp": "…",
+{ "ok": true, "tool": "trio-sessions-cli", "action": "update", "timestamp": "…",
   "data": { "id": "…", "title": "…", "group": "…", "icon": "…", "changed": ["title", "group"],
             "id_source": "explicit" } }
 ```
@@ -178,7 +178,7 @@ The title is never touched, and no group is suggested. All four are successes
 category is passed over for the next one.
 
 ```json
-{ "ok": true, "tool": "minis-sessions-cli", "action": "update", "timestamp": "…",
+{ "ok": true, "tool": "trio-sessions-cli", "action": "update", "timestamp": "…",
   "data": { "id": "…", "title": "…", "group": "…", "icon": "bug", "changed": ["icon"],
             "id_source": "explicit", "icon_auto": "changed" } }
 ```
@@ -226,7 +226,7 @@ platform:
   `SessionCategoryCatalog` (keys, labels, and the one-sentence definitions the
   title model is given).
 - Android: `SessionListScreen` categories.
-- Windows: `minis_core::session::SESSION_CATEGORIES` / `session_category`.
+- Windows: `trio_core::session::SESSION_CATEGORIES` / `session_category`.
 
 There are 21 keys, in the catalog's order (the order of the table, of the edit
 sheet and of the `invalid_icon` message). FEAT-261113-06 added `bug`, `review`,
@@ -273,7 +273,7 @@ CLI's keys differ.
 ## 5. Default session (FEAT-261018-11)
 
 Inside a chat, the session id may be left out. The command then acts on **the
-chat that ran it**. Example: `minis-sessions-cli update --title "x"` run by an
+chat that ran it**. Example: `trio-sessions-cli update --title "x"` run by an
 agent in chat A renames chat A.
 
 ### 5.1 Which subcommands default
@@ -350,11 +350,11 @@ No existing key changes.
 
 | | iOS | Android | Windows |
 |---|---|---|---|
-| CLI parsing and help | `src/ios/NativeOffloads/SessionsOffload.m` (`cmd_update`, `cmd_groups`) | `sandbox/offload/SessionsOffloadHandler.kt` (`cmdUpdate`, `cmdGroups`) | `minis-agent/src/offload/minis_cmds/sessions.rs` (`parse_update`), `help/minis-sessions-cli.txt` |
-| Rules | `SessionsOffloadBridge.swift`, `SessionsUpdateRules` (between `BEGIN/END sessions-update-rules`) | `SessionsUpdateRules.kt` and the handler | `sessions.rs`; `minis-core/src/session.rs` (`session_category`, `category_source`) |
-| Writes | `ChatStore.updateSessionTitleAndCategory`, `setFolder`, `createFolder`, `AIChatViewModel.regenerateSessionTitle` | repository equivalents | `ChatStore::set_title_and_category_exact`, `set_folder`, `regenerate_title_now` (host: `minis-agent/src/chat/service.rs`, `update_session`) |
+| CLI parsing and help | `src/ios/NativeOffloads/SessionsOffload.m` (`cmd_update`, `cmd_groups`) | `sandbox/offload/SessionsOffloadHandler.kt` (`cmdUpdate`, `cmdGroups`) | `trio-agent/src/offload/trio_cmds/sessions.rs` (`parse_update`), `help/trio-sessions-cli.txt` |
+| Rules | `SessionsOffloadBridge.swift`, `SessionsUpdateRules` (between `BEGIN/END sessions-update-rules`) | `SessionsUpdateRules.kt` and the handler | `sessions.rs`; `trio-core/src/session.rs` (`session_category`, `category_source`) |
+| Writes | `ChatStore.updateSessionTitleAndCategory`, `setFolder`, `createFolder`, `AIChatViewModel.regenerateSessionTitle` | repository equivalents | `ChatStore::set_title_and_category_exact`, `set_folder`, `regenerate_title_now` (host: `trio-agent/src/chat/service.rs`, `update_session`) |
 | `--icon-auto` | `AIChatViewModel.reclassifySessionIcon`, `ChatStore.updateSessionCategoryAuto` | `SessionTitleRegenerator.reclassifyIcon` | `regenerate_icon_now`, `ChatStore::set_category_auto` |
-| Unit test | `src/ios/MinisTests/Standalone/SessionsCliUpdateTests.swift` | `SessionsCliUpdateTest` (Android) | `minis_cmds/tests.rs` (`sessions_update_and_groups`), `minis-agent/tests/service.rs` |
+| Unit test | `src/ios/TrioTests/Standalone/SessionsCliUpdateTests.swift` | `SessionsCliUpdateTest` (Android) | `trio_cmds/tests.rs` (`sessions_update_and_groups`), `trio-agent/tests/service.rs` |
 
 ## 7. Open points
 

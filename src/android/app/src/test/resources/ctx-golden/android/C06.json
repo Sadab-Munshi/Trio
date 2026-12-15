@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0002.HEIC]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0002.HEIC]"
           },
           {
             "kind": "text",
@@ -17,7 +17,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -32,7 +32,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0002.HEIC]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0002.HEIC]"
           },
           {
             "kind": "text",
@@ -40,7 +40,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -55,7 +55,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0002.HEIC]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0002.HEIC]"
           },
           {
             "kind": "text",
@@ -63,7 +63,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0002.HEIC]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0002.HEIC]"
           },
           {
             "kind": "text",
@@ -86,7 +86,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -107,7 +107,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -126,7 +126,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -145,7 +145,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -164,7 +164,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0002.HEIC\" url=\"minis://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0002.HEIC\" url=\"trio://attachments/uploads/IMG_0002.HEIC\" size=\"4120\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

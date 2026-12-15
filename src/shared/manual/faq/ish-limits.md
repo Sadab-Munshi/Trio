@@ -2,7 +2,7 @@
 keywords: <!--@platform ios,macos,windows-->iSH, <!--@end--><!--@platform android-->PRoot, <!--@end-->Alpine, shell, BusyBox, ash, bash, bashism, apk, pip, 编译失败, musl, wheel, numpy, matplotlib, Agg, Java, JDK, rg, ripgrep, grep 慢, 后台服务, background server, 1000 字符, globstar, 沙箱, rootfs, 重置 rootfs, 存储占用<!--@platform ios,macos-->, JAVA_TOOL_OPTIONS, SIGPIPE, UDP, ping, 并发, concurrency, 并行, 同时运行, 上限, 排队, 子代理, ssh, tmux, screen, 远程服务器, VPS, 重活, esbuild, wrangler, workerd, glibc, ENOENT, No such file or directory, ip addr, ifconfig, ip route, 卡住, hang, 代理, 系统代理, ALL_PROXY, TUN, Fake-IP<!--@end--><!--@platform windows-->, SIGPIPE, WSL<!--@end-->
 kind: faq
 platform: ios,macos,android,windows
-source: src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift, src/ios/Agent/Chat/ChatLifecycleSupport.swift, deps/ish/fs/netlink.c, src/ios/iSH/ISHShellExecutor.m, src/ios/iSH/RootfsManager.swift, src/shared/network/README.md, src/android/app/src/main/java/com/openminis/app/sandbox/RootfsManager.kt, src/android/app/src/main/java/com/openminis/app/sandbox/PersistentShell.kt, src/windows/crates/minis-shell/src/ish, src/windows/crates/minis-shell/src/shell/on_demand_bash.rs
+source: src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift, src/ios/Agent/Chat/ChatLifecycleSupport.swift, deps/ish/fs/netlink.c, src/ios/iSH/ISHShellExecutor.m, src/ios/iSH/RootfsManager.swift, src/shared/network/README.md, src/android/app/src/main/java/com/sadabmunshi/trio/sandbox/RootfsManager.kt, src/android/app/src/main/java/com/sadabmunshi/trio/sandbox/PersistentShell.kt, src/windows/crates/trio-shell/src/ish, src/windows/crates/trio-shell/src/shell/on_demand_bash.rs
 see_also: platforms.md, concepts/directories.md<!--@platform ios,macos-->, config/network-tailscale.md<!--@end-->
 
 <!--@platform ios,macos-->
@@ -25,16 +25,16 @@ The shell is PRoot: Alpine Linux, `/bin/sh` is BusyBox.
 - Background servers: each shell_execute is its own process; redirect output or the server dies with SIGPIPE: `python3 -m http.server 8765 > /dev/null 2>&1 &`.
 <!--@end-->
 - Search: `rg` (install once: `apk add ripgrep`); it is much faster than busybox `grep -r`<!--@platform ios,macos--> (85-174 s vs 1.5-2.9 s on one iPhone 11 test)<!--@end-->.
-- Search user files under /var/minis first, not the whole filesystem.
+- Search user files under /var/trio first, not the whole filesystem.
 <!--@platform ios,macos-->
 - Network: inbound connections and ping are not supported (config/network-tailscale.md).
 <!--@end-->
-- Reset Rootfs (Settings → `minis://settings/rootfs`): reinstalls Alpine — apk/pip installs and files outside /var/minis are gone; /var/minis data stays.
+- Reset Rootfs (Settings → `trio://settings/rootfs`): reinstalls Alpine — apk/pip installs and files outside /var/trio are gone; /var/trio data stays.
 <!--@platform ios,macos-->
-- crontab / at / nohup loops stop when the app is suspended; use minis-scheduled (runs while the app runs) instead.
+- crontab / at / nohup loops stop when the app is suspended; use trio-scheduled (runs while the app runs) instead.
 <!--@end-->
 <!--@platform android,windows-->
-- For work at a later time use minis-scheduled (cli/minis-scheduled.md), not crontab / at.
+- For work at a later time use trio-scheduled (cli/trio-scheduled.md), not crontab / at.
 <!--@end-->
 <!--@platform ios,macos-->
 
@@ -45,7 +45,7 @@ The shell is PRoot: Alpine Linux, `/bin/sh` is BusyBox.
   - esbuild works (CLI, JS API, `--serve`; tested 0.24.0). `esbuild --serve` started in the background exits with "stopped automatically because stdin was closed": keep stdin open, e.g. `sleep 3600 | esbuild ... --serve=... &`.
   - wrangler: `wrangler deploy` (bundling, `--dry-run`) works; `wrangler dev` fails with `spawn .../workerd ENOENT` - workerd is a glibc binary. Use `wrangler deploy`, or run `wrangler dev` on another machine / CI.
   - Python packages with native code: same cause - prefer `apk add py3-<name>` (pip line above).
-- Network commands: `ip addr` / `ip link` / `ifconfig` list the phone's interfaces; `ip route` answers at once with "RTNETLINK answers: Not supported" (the shell has no routing table). Older Minis builds could hang on `ip addr` for minutes - update Minis.
+- Network commands: `ip addr` / `ip link` / `ifconfig` list the phone's interfaces; `ip route` answers at once with "RTNETLINK answers: Not supported" (the shell has no routing table). Older Trio builds could hang on `ip addr` for minutes - update Trio.
 - Proxies: the shell gets proxy settings only from the app's network route. With a non-direct shell route the app sets `ALL_PROXY` / `HTTP(S)_PROXY` and forwards TCP for programs that ignore them; a direct shell gets none. UDP, inbound connections and ping are not routed. Proxy apps in Fake-IP / TUN mode: keep `network.dnsMode` auto (config/network-tailscale.md).
 <!--@end-->
 

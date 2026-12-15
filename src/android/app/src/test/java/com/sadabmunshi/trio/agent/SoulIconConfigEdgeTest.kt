@@ -154,7 +154,7 @@ class SoulIconConfigEdgeTest {
             "/etc/passwd",
             "/data/data/com.sadabmunshi.trio/databases/chat.db",
             "/var/trio/../../etc/passwd",
-            "/var/miniswhatever/x.png",   // prefix impostor
+            "/var/triowhatever/x.png",   // prefix impostor
         )
         for (p in outside) {
             val allowed = SoulIcon.ALLOWED_LINUX_ROOTS.any { p == it || p.startsWith("$it/") }

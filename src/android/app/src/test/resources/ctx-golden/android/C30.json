@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/lost.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/lost.jpg]"
           },
           {
             "image": {
@@ -26,7 +26,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -41,7 +41,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/lost.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/lost.jpg]"
           },
           {
             "image": {
@@ -58,7 +58,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -73,7 +73,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/lost.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/lost.jpg]"
           },
           {
             "image": {
@@ -90,7 +90,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -105,7 +105,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/lost.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/lost.jpg]"
           },
           {
             "image": {
@@ -122,7 +122,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -139,11 +139,11 @@
           },
           {
             "kind": "text",
-            "text": "[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/minis/attachments/uploads/lost.jpg.]"
+            "text": "[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/trio/attachments/uploads/lost.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -158,11 +158,11 @@
           },
           {
             "kind": "text",
-            "text": "[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/minis/attachments/uploads/lost.jpg.]"
+            "text": "[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/trio/attachments/uploads/lost.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/lost.jpg\" url=\"minis://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/lost.jpg\" url=\"trio://attachments/uploads/lost.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -173,7 +173,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Photo[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/minis/attachments/uploads/lost.jpg.]<user-attached-files>\n\u2026[368 chars sha256:e092b5320fa7]"
+            "text": "Photo[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/trio/attachments/uploads/lost.jpg.]<user-attached-files>\n\u2026[368 chars sha256:e092b5320fa7]"
           }
         ],
         "role": "user"
@@ -184,7 +184,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Photo[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/minis/attachments/uploads/lost.jpg.]<user-attached-files>\n\u2026[368 chars sha256:e092b5320fa7]"
+            "text": "Photo[Attached image omitted: it is missing from this device - neither the copy sent before nor the original is left. It was attached as /var/trio/attachments/uploads/lost.jpg.]<user-attached-files>\n\u2026[368 chars sha256:e092b5320fa7]"
           }
         ],
         "role": "user"

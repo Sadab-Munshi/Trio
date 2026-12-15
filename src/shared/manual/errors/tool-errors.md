@@ -2,10 +2,10 @@
 keywords: file_write, file_edit, file_read, 报错, error, Error:, offload placeholder, CONTEXT OFFLOADED, File does not exist, old_string must not be empty, <!--@platform ios,macos,windows-->Invalid path, No such file, <!--@end--><!--@platform ios,macos-->did not finish within 45s, iCloud, <!--@end--><!--@platform android-->Cannot resolve path, File not found, <!--@end-->写入失败
 kind: error
 platform: ios,macos,android,windows
-source: src/ios/Agent/Chat/AIChatViewModel+FileTools.swift, src/ios/Agent/Chat/FileToolIO.swift, src/android/app/src/main/java/com/openminis/app/tools/FileWriteTool.kt, src/android/app/src/main/java/com/openminis/app/tools/FileEditTool.kt, src/android/app/src/main/java/com/openminis/app/tools/FileReadTool.kt, src/windows/crates/minis-agent/src/chat/file_tools.rs, src/windows/crates/minis-agent/src/chat/tools.rs
-see_also: errors/mounts.md, concepts/minis-url-scheme.md
+source: src/ios/Agent/Chat/AIChatViewModel+FileTools.swift, src/ios/Agent/Chat/FileToolIO.swift, src/android/app/src/main/java/com/sadabmunshi/trio/tools/FileWriteTool.kt, src/android/app/src/main/java/com/sadabmunshi/trio/tools/FileEditTool.kt, src/android/app/src/main/java/com/sadabmunshi/trio/tools/FileReadTool.kt, src/windows/crates/trio-agent/src/chat/file_tools.rs, src/windows/crates/trio-agent/src/chat/tools.rs
+see_also: errors/mounts.md, concepts/trio-url-scheme.md
 
-Texts below are verbatim (`<x>` = filled in). Search with `rg -F '<part of the message>' /var/minis/docs/errors`.
+Texts below are verbatim (`<x>` = filled in). Search with `rg -F '<part of the message>' /var/trio/docs/errors`.
 
 | message | meaning / what to do |
 |---|---|
@@ -18,7 +18,7 @@ Texts below are verbatim (`<x>` = filled in). Search with `rg -F '<part of the m
 <!--@platform ios,macos,windows-->
 | `Error: File does not exist: <path>. Use file_write to create new files.` | file_edit only edits existing files. |
 | `Error: old_string must not be empty. Use file_write to create or overwrite files.` | file_edit needs text to replace. |
-| `Error: Invalid path: <path>` | Path could not be resolved; use an absolute guest path (/var/minis/...). A `minis://` URL is not accepted here: `minis://<dir>/<f>` → `/var/minis/<dir>/<f>`. |
+| `Error: Invalid path: <path>` | Path could not be resolved; use an absolute guest path (/var/trio/...). A `trio://` URL is not accepted here: `trio://<dir>/<f>` → `/var/trio/<dir>/<f>`. |
 | `Error: No such file: <path>` | file_read target missing; check with `ls`. |
 <!--@end-->
 <!--@platform ios,macos-->
@@ -31,13 +31,13 @@ Texts below are verbatim (`<x>` = filled in). Search with `rg -F '<part of the m
 <!--@platform android-->
 | `Error: File not found: <path>` | file_read / file_edit target missing; file_edit only edits existing files (file_write creates them). Check with `ls`. |
 | `Error: 'old_string' is required and cannot be empty` | file_edit needs text to replace. |
-| `Error: Cannot resolve path: <path>` | Path could not be resolved; use an absolute guest path (/var/minis/...). A `minis://` URL is not accepted here: `minis://<dir>/<f>` → `/var/minis/<dir>/<f>`. |
+| `Error: Cannot resolve path: <path>` | Path could not be resolved; use an absolute guest path (/var/trio/...). A `trio://` URL is not accepted here: `trio://<dir>/<f>` → `/var/trio/<dir>/<f>`. |
 | `Error: Path is a directory: <path>` | file_read reads files; list a directory with `ls`. |
 | `Error: old_string not found in <path>` / `Error: old_string found <n> times in <path>. Use replace_all=true ...` | Re-read the file and copy the exact text, or set replace_all. |
 | `Error: <path> is inside a read-only mounted folder and cannot be modified. ...` | see errors/mounts.md |
 | `Error reading file: …` / `Error writing file: …` / `Error editing file: …` | Underlying I/O error, text follows. |
 <!--@end-->
-| `Error: <path> is inside the read-only Minis manual (/var/minis/docs) and cannot be modified. Write your own files to /var/minis/workspace/ or /var/minis/shared/ instead.` | This manual is read-only. |
+| `Error: <path> is inside the read-only Trio manual (/var/trio/docs) and cannot be modified. Write your own files to /var/trio/workspace/ or /var/trio/shared/ instead.` | This manual is read-only. |
 <!--@platform ios,macos,windows-->
 | `Error reading <path>: …` / `Error writing <path>: …` / `Error editing <path>: …` | Underlying I/O error, text follows. |
 <!--@end-->

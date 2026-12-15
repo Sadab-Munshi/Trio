@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/fake.webp]"
+            "text": "[attached image: /var/trio/attachments/uploads/fake.webp]"
           },
           {
             "image": {
@@ -26,7 +26,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -41,7 +41,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/fake.webp]"
+            "text": "[attached image: /var/trio/attachments/uploads/fake.webp]"
           },
           {
             "image": {
@@ -58,7 +58,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -73,7 +73,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/fake.webp]"
+            "text": "[attached image: /var/trio/attachments/uploads/fake.webp]"
           },
           {
             "image": {
@@ -90,7 +90,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -105,7 +105,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/fake.webp]"
+            "text": "[attached image: /var/trio/attachments/uploads/fake.webp]"
           },
           {
             "image": {
@@ -122,7 +122,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -152,7 +152,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -180,7 +180,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -208,7 +208,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -236,7 +236,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/fake.webp\" url=\"minis://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/fake.webp\" url=\"trio://attachments/uploads/fake.webp\" size=\"18769\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

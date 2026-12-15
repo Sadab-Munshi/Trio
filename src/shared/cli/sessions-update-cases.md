@@ -1,4 +1,4 @@
-# minis-sessions-cli update / groups: cross-platform test cases
+# trio-sessions-cli update / groups: cross-platform test cases
 
 Contract: [`sessions-update.md`](sessions-update.md). Every platform runs these cases
 through the **real CLI** in its shell (iOS: iSH, Android: proot), against a
@@ -16,7 +16,7 @@ ungrouped with the default icon.
 
 ## Field changes
 
-| # | Command (after `minis-sessions-cli`) | rc | Expected |
+| # | Command (after `trio-sessions-cli`) | rc | Expected |
 |---|---|---|---|
 | 1 | `update --id $S --title "CLI 改名 1"` | 0 | `title`="CLI 改名 1", `changed`=["title"] |
 | 2 | `update --id $S --icon code` | 0 | `icon`="code", `changed`=["icon"] |
@@ -112,5 +112,5 @@ path forwards the fs_context.
 - U4: not tested separately. The rows are written by the same `ChatStore` SQL as
   the app's edit sheet and group picker.
 - U5: not tested (the test iPhone has no second device).
-- Unit test: `src/ios/MinisTests/Standalone/SessionsCliUpdateTests.swift`,
+- Unit test: `src/ios/TrioTests/Standalone/SessionsCliUpdateTests.swift`,
   all checks pass.

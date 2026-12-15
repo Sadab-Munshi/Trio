@@ -40,9 +40,9 @@ Display Devices: size=2
     , mDefaultLowBlockingZoneRefreshRate= 0, mDefaultHighBlockingZoneRefreshRate= 0, mDefaultPeakRefreshRate= 0, mDefaultRefreshRate= 60, mDefaultRefreshRateInHbmHdr= 0, mDefaultRefreshRateInHbmSunlight= 0, mLowDisplayBrightnessThresholds= [], mLowAmbientBrightnessThresholds= [], mHighDisplayBrightnessThresholds= [], mHighAmbientBrightnessThresholds= []
     , mScreenOffBrightnessSensorValueToLux=null}
 
-  DisplayDeviceInfo{"Minis Test VD": uniqueId="virtual:com.example.mirror,10234,MinisTestVD,0", 720 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=720, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 320, 320.0 x 320.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.example.mirror (uid 10234), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRESENTATION, installOrientation 0}
+  DisplayDeviceInfo{"Trio Test VD": uniqueId="virtual:com.example.mirror,10234,TrioTestVD,0", 720 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=720, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 320, 320.0 x 320.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.example.mirror (uid 10234), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRESENTATION, installOrientation 0}
     mAdapter=VirtualDisplayAdapter
-    mUniqueId=virtual:com.example.mirror,10234,MinisTestVD,0
+    mUniqueId=virtual:com.example.mirror,10234,TrioTestVD,0
     mCurrentLayerStack=2
     mFlags=4
     mDisplayState=ON
@@ -75,8 +75,8 @@ LogicalDisplayMapper:
     mIsInTransition=false
     mLayerStack=2
     mHasContent=true
-    mPrimaryDisplayDevice=Minis Test VD
-    mBaseDisplayInfo=DisplayInfo{"Minis Test VD", displayId 2", displayGroupId 0, FLAG_PRESENTATION, real 720 x 1280, largest app 720 x 1280, smallest app 720 x 1280, appVsyncOff 0, presDeadline 16666666, mode 2, defaultMode 2, modes [{id=2, width=720, height=1280, fps=60.0, alternativeRefreshRates=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.example.mirror,10234,MinisTestVD,0", app 720 x 1280, density 320 (320.0 x 320.0) dpi, layerStack 2, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.example.mirror (uid 10234), removeMode 0, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0}
+    mPrimaryDisplayDevice=Trio Test VD
+    mBaseDisplayInfo=DisplayInfo{"Trio Test VD", displayId 2", displayGroupId 0, FLAG_PRESENTATION, real 720 x 1280, largest app 720 x 1280, smallest app 720 x 1280, appVsyncOff 0, presDeadline 16666666, mode 2, defaultMode 2, modes [{id=2, width=720, height=1280, fps=60.0, alternativeRefreshRates=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.example.mirror,10234,TrioTestVD,0", app 720 x 1280, density 320 (320.0 x 320.0) dpi, layerStack 2, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.example.mirror (uid 10234), removeMode 0, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0}
     mOverrideDisplayInfo=null
     mRequestedMinimalPostProcessing=false
     mFrameRateOverrides=[]

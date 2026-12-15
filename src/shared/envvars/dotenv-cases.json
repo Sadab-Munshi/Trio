@@ -1,6 +1,6 @@
 {
  "specVersion": 1,
- "_about": "Shared vectors for src/shared/envvars/import-spec.md (OpenMinis/OpenMinis#548). Each case: input text, format (env|json), expected entries in file order (key already uppercased, value decoded), each with status and warnings, plus optional fileError. Values marked 'base64:' in the input must be decoded before comparison.",
+ "_about": "Shared vectors for src/shared/envvars/import-spec.md (Sadab-Munshi/Trio#548). Each case: input text, format (env|json), expected entries in file order (key already uppercased, value decoded), each with status and warnings, plus optional fileError. Values marked 'base64:' in the input must be decoded before comparison.",
  "cases": [
   {
    "name": "plain single line",

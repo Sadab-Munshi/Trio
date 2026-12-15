@@ -1,11 +1,11 @@
-# OpenMinis
+# Trio
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android-lightgrey.svg)](#building-from-source)
 
 **Your private, on-device AI agent.**
 
-OpenMinis brings leading models — Claude, GPT, Gemini and more — into a native
+Trio brings leading models — Claude, GPT, Gemini and more — into a native
 mobile experience, and gives them a real computer to work with: a full Linux
 shell running on your device, browser automation, extensible skills, persistent
 memory, and deep system integration.
@@ -17,13 +17,13 @@ where a product's advantage lies. The best agent emerges from a tight feedback
 loop with the people who use it — their expectations and their reports are
 what converge on the product.**
 
-Official website: **[openminis.app](https://openminis.app)**
+Official website: **[trio.app](https://trio.app)**
 
-<a href="https://github.com/OpenMinis/OpenMinis/releases">
+<a href="https://github.com/Sadab-Munshi/Trio/releases">
   <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
 </a>
 
-![Minis for Android](assets/screenshots.png)
+![Trio for Android](assets/screenshots.png)
 
 ---
 
@@ -36,18 +36,18 @@ Official website: **[openminis.app](https://openminis.app)**
 | **Device integration** | Calendar, contacts, photos, notifications, alarms, media, accessibility and more, exposed to the agent as tools. |
 | **Browser automation** | The agent can browse and interact with the web on your behalf. |
 | **Skills & memory** | Extensible skills plus persistent memory across sessions. |
-| **Workspaces** | Organise work into separate contexts, addressable via `minis://workspace/`. |
+| **Workspaces** | Organise work into separate contexts, addressable via `trio://workspace/`. |
 | **Native offloads** | Heavy or platform-specific work is handed to native code instead of the sandbox. |
 
 ---
 
-## What you can do with Minis
+## What you can do with Trio
 
 A few things people use it for:
 
 - **Work with local files** — mount a folder, research its contents, and write
   Markdown notes back into it as a normal workspace.
-- **Turn shared messages into tasks** — share a page or message into Minis and
+- **Turn shared messages into tasks** — share a page or message into Trio and
   ask the agent to extract, organize, and follow up on the useful details.
 - **Automate device workflows** — combine the Linux shell, Android integrations,
   and skills to handle repeatable tasks.
@@ -65,20 +65,20 @@ references and assets — that the agent loads on demand when a request matches 
 Metadata stays in context for triggering; the body and bundled resources load only
 when the skill is actually used.
 
-Minis has its own tool system, but it does not require skills written specifically
+Trio has its own tool system, but it does not require skills written specifically
 for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run in
-Minis as-is.** Skills that have been adapted to Minis' tools simply run better —
+Trio as-is.** Skills that have been adapted to Trio's tools simply run better —
 they can reach the Linux shell, device integrations and native offloads directly.
 
 **→ [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — skills
-adapted for Minis alongside ones built for it from scratch, covering TTS, search,
+adapted for Trio alongside ones built for it from scratch, covering TTS, search,
 media downloads, health analysis, cloud APIs and more.
 
 ---
 
 ## Building from source
 
-Minis ships an on-device Linux sandbox. PRoot, Alpine, and the rclone Android
+Trio ships an on-device Linux sandbox. PRoot, Alpine, and the rclone Android
 binding are built from source rather than committed as generated binaries.
 This quick start covers Android. Some vendored sources are retained for
 reference, but these commands initialize and build only Android dependencies.
@@ -89,8 +89,8 @@ first-build guide.**
 The short version:
 
 ```sh
-git clone https://github.com/OpenMinis/OpenMinis.git
-cd OpenMinis
+git clone https://github.com/Sadab-Munshi/Trio.git
+cd Trio
 git submodule update --init deps/proot
 ./deps/build_proot.sh
 ./scripts/prepare_android_sandbox.sh
@@ -117,7 +117,7 @@ scripts/          Android build and developer tooling
 
 ## Acknowledgements
 
-OpenMinis stands on a great deal of open-source work. Our thanks to the
+Trio stands on a great deal of open-source work. Our thanks to the
 maintainers of these projects — the full inventory, with versions and license
 terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
@@ -139,7 +139,7 @@ terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## License
 
-OpenMinis is licensed under the **[GNU General Public License v3.0](LICENSE)**.
+Trio is licensed under the **[GNU General Public License v3.0](LICENSE)**.
 The Android sandbox uses PRoot (GPLv2), not iSH. Other platform sources and
 dependencies remain in this repository and are outside the Android build
 instructions above. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for
@@ -152,7 +152,7 @@ been changed as part of the Android-focused documentation cleanup.
 
 - **Telegram**: [Join the group](https://t.me/+2NzhOJuzRyI1YmM1)
 - **Issues**: Bug reports, feature requests and discussion via
-  [GitHub Issues](https://github.com/OpenMinis/OpenMinis/issues)
+  [GitHub Issues](https://github.com/Sadab-Munshi/Trio/issues)
 
 This repository is a mirror of a private development tree, so it **does not
 accept pull requests** — there is nowhere for them to land. Issues are the way

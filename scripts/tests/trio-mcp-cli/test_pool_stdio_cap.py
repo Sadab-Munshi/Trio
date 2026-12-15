@@ -2,7 +2,7 @@
 """Tests for the daemon's cap on live STDIO MCP servers [T-mcp-pool-stdio-cap].
 
 Run: python3 test_pool_stdio_cap.py  (stdlib unittest, no deps)
-     MINIS_MCP_CLI_DIR=<.../src/android/app/src/main/assets/default_mount/usr/local/lib/minis-mcp-cli> \
+     TRIO_MCP_CLI_DIR=<.../src/android/app/src/main/assets/default_mount/usr/local/lib/trio-mcp-cli> \
          python3 test_pool_stdio_cap.py        # another Android checkout
 
 Real processes, real MCPPool: each fake server is a Python script that answers
@@ -21,7 +21,7 @@ leader. Covers:
   * an evicted server's whole process tree exits, including a descendant that
     ignores SIGTERM;
   * HTTP servers do not count toward the cap;
-  * MINIS_MCP_MAX_STDIO_SERVERS overrides the cap; invalid values fall back.
+  * TRIO_MCP_MAX_STDIO_SERVERS overrides the cap; invalid values fall back.
 """
 
 import json
@@ -35,10 +35,10 @@ import threading
 import time
 import unittest
 
-_PKG = os.environ.get("MINIS_MCP_CLI_DIR") or os.path.join(
+_PKG = os.environ.get("TRIO_MCP_CLI_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
     "src", "android", "app", "src", "main", "assets", "default_mount",
-    "usr", "local", "lib", "minis-mcp-cli")
+    "usr", "local", "lib", "trio-mcp-cli")
 sys.path.insert(0, os.path.abspath(_PKG))
 
 from utils import config  # noqa: E402

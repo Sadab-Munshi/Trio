@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/empty.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/empty.jpg]"
           },
           {
             "kind": "text",
@@ -17,7 +17,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cut.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cut.jpg]"
           },
           {
             "image": {
@@ -34,7 +34,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/notes.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/notes.png]"
           },
           {
             "image": {
@@ -49,7 +49,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -64,7 +64,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/empty.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/empty.jpg]"
           },
           {
             "kind": "text",
@@ -72,7 +72,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cut.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cut.jpg]"
           },
           {
             "image": {
@@ -89,7 +89,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/notes.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/notes.png]"
           },
           {
             "image": {
@@ -104,7 +104,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -119,7 +119,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/empty.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/empty.jpg]"
           },
           {
             "kind": "text",
@@ -127,7 +127,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cut.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cut.jpg]"
           },
           {
             "image": {
@@ -144,7 +144,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/notes.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/notes.png]"
           },
           {
             "image": {
@@ -159,7 +159,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -174,7 +174,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/empty.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/empty.jpg]"
           },
           {
             "kind": "text",
@@ -182,7 +182,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/cut.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/cut.jpg]"
           },
           {
             "image": {
@@ -199,7 +199,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/notes.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/notes.png]"
           },
           {
             "image": {
@@ -214,7 +214,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -259,7 +259,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -302,7 +302,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -345,7 +345,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"
@@ -388,7 +388,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/empty.jpg\" url=\"minis://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/empty.jpg\" url=\"trio://attachments/uploads/empty.jpg\" size=\"0\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attachmen\u2026[478 chars sha256:a0ba4ba58c0e]"
           }
         ],
         "role": "user"

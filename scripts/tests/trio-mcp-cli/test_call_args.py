@@ -3,7 +3,7 @@
 
 Run: python3 test_call_args.py  (stdlib unittest, no deps)
 
-`minis-mcp-cli call <server> <tool> '{"k":"v"}'` passes the tool arguments as a
+`trio-mcp-cli call <server> <tool> '{"k":"v"}'` passes the tool arguments as a
 positional JSON object. --input and key=value keep working; key=value pairs
 extend / override the JSON object; positional JSON together with --input,
 a non-object JSON value, malformed JSON and a bare word are rejected with a
@@ -21,11 +21,11 @@ import unittest
 from contextlib import redirect_stdout
 
 # The package ships inside the Android app's default mount. Set
-# MINIS_MCP_CLI_DIR only when testing a different Android checkout.
-_PKG = os.environ.get("MINIS_MCP_CLI_DIR") or os.path.join(
+# TRIO_MCP_CLI_DIR only when testing a different Android checkout.
+_PKG = os.environ.get("TRIO_MCP_CLI_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
     "src", "android", "app", "src", "main", "assets", "default_mount",
-    "usr", "local", "lib", "minis-mcp-cli")
+    "usr", "local", "lib", "trio-mcp-cli")
 sys.path.insert(0, os.path.abspath(_PKG))
 
 import main  # noqa: E402
@@ -37,7 +37,7 @@ class CallArgsTest(unittest.TestCase):
         self._orig_call_daemon = main.call_daemon
         self._orig_log = main._log
         main.call_daemon = lambda request, pretty: self.requests.append(request) or {"ok": True}
-        main._log = lambda msg: None  # keep the tests off /var/minis
+        main._log = lambda msg: None  # keep the tests off /var/trio
 
     def tearDown(self):
         main.call_daemon = self._orig_call_daemon
@@ -144,7 +144,7 @@ class CallArgsTest(unittest.TestCase):
         _, err = self.call("tavily", "search", "invalid_arg")
         self.assertParseError(err, "unexpected argument: invalid_arg",
                               "Expected a JSON object", "key=value",
-                              "Example: minis-mcp-cli call tavily search '{\"query\":\"test\"}'")
+                              "Example: trio-mcp-cli call tavily search '{\"query\":\"test\"}'")
         self.assertEqual(err["server"], "tavily")
 
     def test_second_positional_json_rejected(self):
@@ -159,8 +159,8 @@ class CallArgsTest(unittest.TestCase):
 
     def test_usage_documents_positional_json(self):
         self.assertIn("""call <server> <tool> ['{"k":"v"}'] [--input '{}'] [key=value ...]""", main.USAGE)
-        self.assertIn("""minis-mcp-cli call notion search '{"query":"meeting"}'""", main.USAGE)
-        self.assertIn("""minis-mcp-cli call notion search '{"query":"meeting"}' page_size=20""", main.USAGE)
+        self.assertIn("""trio-mcp-cli call notion search '{"query":"meeting"}'""", main.USAGE)
+        self.assertIn("""trio-mcp-cli call notion search '{"query":"meeting"}' page_size=20""", main.USAGE)
 
 
 if __name__ == "__main__":

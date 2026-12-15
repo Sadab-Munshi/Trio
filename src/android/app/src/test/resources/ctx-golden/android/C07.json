@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/small.heic]"
+            "text": "[attached image: /var/trio/attachments/uploads/small.heic]"
           },
           {
             "kind": "text",
@@ -17,7 +17,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -32,7 +32,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/small.heic]"
+            "text": "[attached image: /var/trio/attachments/uploads/small.heic]"
           },
           {
             "kind": "text",
@@ -40,7 +40,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -55,7 +55,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/small.heic]"
+            "text": "[attached image: /var/trio/attachments/uploads/small.heic]"
           },
           {
             "kind": "text",
@@ -63,7 +63,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/small.heic]"
+            "text": "[attached image: /var/trio/attachments/uploads/small.heic]"
           },
           {
             "kind": "text",
@@ -86,7 +86,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -107,7 +107,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -126,7 +126,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -145,7 +145,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -164,7 +164,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/small.heic\" url=\"minis://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/small.heic\" url=\"trio://attachments/uploads/small.heic\" size=\"2072\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

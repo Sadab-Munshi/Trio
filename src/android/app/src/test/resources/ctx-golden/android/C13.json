@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -24,7 +24,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -35,7 +35,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -46,7 +46,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -63,7 +63,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -89,7 +89,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -100,7 +100,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/clip.mp4\" url=\"minis://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "What happens in this clip?<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/clip.mp4\" url=\"trio://attachments/uploads/clip.mp4\" size=\"65536\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

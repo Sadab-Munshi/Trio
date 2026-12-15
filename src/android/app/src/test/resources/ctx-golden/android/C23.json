@@ -30,12 +30,12 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           },
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           },
           {
             "image": {
@@ -85,12 +85,12 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           },
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           },
           {
             "image": {
@@ -140,7 +140,7 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           }
         ],
         "role": "tool"
@@ -150,7 +150,7 @@
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "tool"
@@ -213,7 +213,7 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           }
         ],
         "role": "tool"
@@ -223,7 +223,7 @@
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "tool"
@@ -283,12 +283,12 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           },
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "user"
@@ -324,12 +324,12 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           },
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "user"
@@ -365,7 +365,7 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           }
         ],
         "role": "tool"
@@ -375,7 +375,7 @@
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "tool"
@@ -416,7 +416,7 @@
           {
             "id": "call_h",
             "kind": "toolResult",
-            "text": "Error: '/var/minis/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
+            "text": "Error: '/var/trio/workspace/shot.heic' exists (4120 bytes) but is not a decodable image. Supported: PNG, JPEG, GIF, WebP, BMP."
           }
         ],
         "role": "tool"
@@ -426,7 +426,7 @@
           {
             "id": "call_e",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
+            "text": "[/var/trio/workspace/rotated.jpg | 4032x3024 | 191177 bytes]"
           }
         ],
         "role": "tool"

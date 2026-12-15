@@ -5,7 +5,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -25,7 +25,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           },
           {
             "image": {
@@ -50,7 +50,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -70,7 +70,7 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           },
           {
             "image": {
@@ -95,7 +95,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -115,7 +115,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "tool"
@@ -148,7 +148,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -168,7 +168,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "tool"
@@ -203,7 +203,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -223,7 +223,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "user"
@@ -234,7 +234,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -254,7 +254,7 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "user"
@@ -265,7 +265,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -285,7 +285,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "tool"
@@ -296,7 +296,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/page.png"
+            "text": "Look at /var/trio/workspace/page.png"
           }
         ],
         "role": "user"
@@ -316,7 +316,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/page.png | 2760x21891 | 849211 bytes]"
+            "text": "[/var/trio/workspace/page.png | 2760x21891 | 849211 bytes]"
           }
         ],
         "role": "tool"

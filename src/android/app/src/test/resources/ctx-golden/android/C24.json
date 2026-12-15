@@ -9,15 +9,15 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise1.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise1.png]"
           },
           {
             "kind": "text",
-            "text": "[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]"
+            "text": "[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise1.png\" url=\"minis://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise1.png\" url=\"trio://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -39,7 +39,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise2.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise2.png]"
           },
           {
             "image": {
@@ -56,7 +56,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise3.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise3.png]"
           },
           {
             "image": {
@@ -95,7 +95,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -117,7 +117,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise4.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise4.png]"
           },
           {
             "image": {
@@ -134,7 +134,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -156,7 +156,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise5.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise5.png]"
           },
           {
             "image": {
@@ -173,7 +173,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -195,7 +195,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise6.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise6.png]"
           },
           {
             "image": {
@@ -212,7 +212,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -245,15 +245,15 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise1.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise1.png]"
           },
           {
             "kind": "text",
-            "text": "[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]"
+            "text": "[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise1.png\" url=\"minis://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise1.png\" url=\"trio://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -275,7 +275,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise2.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise2.png]"
           },
           {
             "image": {
@@ -292,7 +292,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -314,7 +314,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise3.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise3.png]"
           },
           {
             "image": {
@@ -331,7 +331,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -353,7 +353,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise4.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise4.png]"
           },
           {
             "image": {
@@ -370,7 +370,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -392,7 +392,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise5.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise5.png]"
           },
           {
             "image": {
@@ -409,7 +409,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -431,7 +431,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise6.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise6.png]"
           },
           {
             "image": {
@@ -448,7 +448,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -477,7 +477,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Image 1[attached image: /var/minis/attachments/uploads/noise1.png][image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis\u2026[452 chars sha256:1f624b492422]"
+            "text": "Image 1[attached image: /var/trio/attachments/uploads/noise1.png][image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio\u2026[452 chars sha256:1f624b492422]"
           }
         ],
         "role": "user"
@@ -499,7 +499,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise2.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise2.png]"
           },
           {
             "image": {
@@ -516,7 +516,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -538,7 +538,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise3.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise3.png]"
           },
           {
             "image": {
@@ -555,7 +555,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -577,7 +577,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise4.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise4.png]"
           },
           {
             "image": {
@@ -594,7 +594,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -616,7 +616,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise5.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise5.png]"
           },
           {
             "image": {
@@ -633,7 +633,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -655,7 +655,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise6.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise6.png]"
           },
           {
             "image": {
@@ -672,7 +672,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -701,7 +701,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Image 1[attached image: /var/minis/attachments/uploads/noise1.png][image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis\u2026[452 chars sha256:1f624b492422]"
+            "text": "Image 1[attached image: /var/trio/attachments/uploads/noise1.png][image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio\u2026[452 chars sha256:1f624b492422]"
           }
         ],
         "role": "user"
@@ -723,7 +723,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise2.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise2.png]"
           },
           {
             "image": {
@@ -740,7 +740,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -762,7 +762,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise3.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise3.png]"
           },
           {
             "image": {
@@ -779,7 +779,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -801,7 +801,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise4.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise4.png]"
           },
           {
             "image": {
@@ -818,7 +818,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -840,7 +840,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise5.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise5.png]"
           },
           {
             "image": {
@@ -857,7 +857,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -879,7 +879,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/noise6.png]"
+            "text": "[attached image: /var/trio/attachments/uploads/noise6.png]"
           },
           {
             "image": {
@@ -896,7 +896,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -931,11 +931,11 @@
           },
           {
             "kind": "text",
-            "text": "[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]"
+            "text": "[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise1.png\" url=\"minis://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise1.png\" url=\"trio://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -970,7 +970,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1005,7 +1005,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1040,7 +1040,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1075,7 +1075,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1110,7 +1110,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1143,11 +1143,11 @@
           },
           {
             "kind": "text",
-            "text": "[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]"
+            "text": "[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise1.png\" url=\"minis://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise1.png\" url=\"trio://attachments/uploads/noise1.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1182,7 +1182,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1217,7 +1217,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1252,7 +1252,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1287,7 +1287,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1322,7 +1322,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1351,7 +1351,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Image 1[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]<us\u2026[393 chars sha256:af328939ec5e]"
+            "text": "Image 1[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]<us\u2026[393 chars sha256:af328939ec5e]"
           }
         ],
         "role": "user"
@@ -1386,7 +1386,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1421,7 +1421,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1456,7 +1456,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1491,7 +1491,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1526,7 +1526,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1555,7 +1555,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Image 1[image elided to fit 25MB request budget. Original at /var/minis/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/minis/attachments/uploads/noise1.png` if you need to see it.]<us\u2026[393 chars sha256:af328939ec5e]"
+            "text": "Image 1[image elided to fit 25MB request budget. Original at /var/trio/attachments/uploads/noise1.png \u2014 re-fetch with `read_image /var/trio/attachments/uploads/noise1.png` if you need to see it.]<us\u2026[393 chars sha256:af328939ec5e]"
           }
         ],
         "role": "user"
@@ -1590,7 +1590,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise2.png\" url=\"minis://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise2.png\" url=\"trio://attachments/uploads/noise2.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1625,7 +1625,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise3.png\" url=\"minis://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise3.png\" url=\"trio://attachments/uploads/noise3.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1660,7 +1660,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise4.png\" url=\"minis://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise4.png\" url=\"trio://attachments/uploads/noise4.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1695,7 +1695,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise5.png\" url=\"minis://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise5.png\" url=\"trio://attachments/uploads/noise5.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1730,7 +1730,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/noise6.png\" url=\"minis://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/noise6.png\" url=\"trio://attachments/uploads/noise6.png\" size=\"3633593\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

@@ -1,4 +1,4 @@
-# Building Minis for Android
+# Building Trio for Android
 
 This guide covers the Android app and its on-device Linux sandbox. The first
 build includes native dependencies; complete the steps in order before running
@@ -25,8 +25,8 @@ This Android build needs only `deps/proot`; avoid initializing unrelated
 platform submodules when setting up an Android-only checkout.
 
 ```sh
-git clone https://github.com/OpenMinis/OpenMinis.git
-cd OpenMinis
+git clone https://github.com/Sadab-Munshi/Trio.git
+cd Trio
 git submodule update --init deps/proot
 ```
 
@@ -100,12 +100,12 @@ disabled. Developer tools are enabled by default for the profiling harness.
 To disable the debug RPC server, streaming probes, and developer request log:
 
 ```sh
-./gradlew -Pminis.perfDevTools=false :app:assembleGithubPerf
-./gradlew -Pminis.perfDevTools=false :app:testGithubPerfUnitTest
+./gradlew -Ptrio.perfDevTools=false :app:assembleGithubPerf
+./gradlew -Ptrio.perfDevTools=false :app:testGithubPerfUnitTest
 ```
 
 The APK is `app/build/outputs/apk/github/perf/app-github-perf.apk`.
-`minis.perfDevTools` applies only to `perf` and defaults to `true`. These flags
+`trio.perfDevTools` applies only to `perf` and defaults to `true`. These flags
 alone establish no performance or battery improvement; measure on the target
 device with the same workload.
 

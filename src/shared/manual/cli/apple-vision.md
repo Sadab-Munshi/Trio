@@ -49,7 +49,7 @@ DOCUMENT OPTIONS:
 
 NOTES:
   <image-path> is automatically translated from iSH guest path to host path.
-  Supports images in /var/minis/attachments/ and other accessible paths.
+  Supports images in /var/trio/attachments/ and other accessible paths.
   document reads the file only; the original is never changed. Each page
   reports status ok or error, and a failed page does not stop the others.
   A PDF page with a text layer also carries it as text_layer (exact text).
@@ -60,18 +60,18 @@ NOTES:
   other command output.
 
 EXAMPLES:
-  apple-vision ocr /var/minis/attachments/photo.jpg
-  apple-vision ocr /var/minis/attachments/doc.png --lang zh-Hans,en --level fast
-  apple-vision barcode /var/minis/attachments/qr.png --compact -q
-  apple-vision classify /var/minis/attachments/photo.jpg --limit 5
-  apple-vision analyze /var/minis/attachments/photo.jpg
+  apple-vision ocr /var/trio/attachments/photo.jpg
+  apple-vision ocr /var/trio/attachments/doc.png --lang zh-Hans,en --level fast
+  apple-vision barcode /var/trio/attachments/qr.png --compact -q
+  apple-vision classify /var/trio/attachments/photo.jpg --limit 5
+  apple-vision analyze /var/trio/attachments/photo.jpg
   apple-vision similarity img1.png img2.png img3.png
   apple-vision similarity img1.png img2.png --threshold 0.8
   apple-vision overlap top.png bottom.png
   apple-vision overlap s1.png s2.png s3.png
-  apple-vision document /var/minis/attachments/uploads/scan.pdf --format text
-  apple-vision document /var/minis/workspace/invoice.jpg --compact -q
-  apple-vision document report.pdf --pages 2-4 --output /var/minis/workspace/report.json
+  apple-vision document /var/trio/attachments/uploads/scan.pdf --format text
+  apple-vision document /var/trio/workspace/invoice.jpg --compact -q
+  apple-vision document report.pdf --pages 2-4 --output /var/trio/workspace/report.json
   apple-vision document --list-languages
 ```
 

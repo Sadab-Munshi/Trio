@@ -30,7 +30,7 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -49,7 +49,7 @@
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -99,7 +99,7 @@
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -118,7 +118,7 @@
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "image": {
@@ -168,7 +168,7 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -178,7 +178,7 @@
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -263,7 +263,7 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -273,7 +273,7 @@
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -355,12 +355,12 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "user"
@@ -396,12 +396,12 @@
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           },
           {
             "id": "fn:browser_use",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "user"
@@ -437,7 +437,7 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -447,7 +447,7 @@
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -488,7 +488,7 @@
           {
             "id": "call_a",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"
@@ -498,7 +498,7 @@
           {
             "id": "call_b",
             "kind": "toolResult",
-            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\nminis_url: minis://browser/screenshot_1760000000.jpg"
+            "text": "Screenshot captured\nURL: https://example.com/page\nTitle: Example\nImage: 1080x2400\ntrio_url: trio://browser/screenshot_1760000000.jpg"
           }
         ],
         "role": "tool"

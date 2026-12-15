@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0001.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0001.jpg]"
           },
           {
             "image": {
@@ -26,11 +26,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -45,7 +45,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0001.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0001.jpg]"
           },
           {
             "image": {
@@ -62,11 +62,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -81,7 +81,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0001.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0001.jpg]"
           },
           {
             "image": {
@@ -98,11 +98,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -117,7 +117,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/IMG_0001.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/IMG_0001.jpg]"
           },
           {
             "image": {
@@ -134,11 +134,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -168,11 +168,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -200,11 +200,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -232,11 +232,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -264,11 +264,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/IMG_0001.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/IMG_0001.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/IMG_0001.jpg\" url=\"minis://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/IMG_0001.jpg\" url=\"trio://attachments/uploads/IMG_0001.jpg\" size=\"242687\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

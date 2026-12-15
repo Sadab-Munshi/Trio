@@ -27,7 +27,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
           }
         ],
         "role": "user"
@@ -60,7 +60,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
           }
         ],
         "role": "user"
@@ -89,7 +89,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
+            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
           }
         ],
         "role": "user"
@@ -118,7 +118,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
+            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
           }
         ],
         "role": "user"
@@ -153,7 +153,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
           }
         ],
         "role": "user"
@@ -186,7 +186,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" size=\"600000\" modified=\"20\u2026[245 chars sha256:7031bc940818]"
           }
         ],
         "role": "user"
@@ -215,7 +215,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
+            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
           }
         ],
         "role": "user"
@@ -244,7 +244,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"minis://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
+            "text": "Summarise the attached text<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/Pasted_20251009-120000-abcd1234.txt\" url=\"trio://attachments/uploads/Pasted_20251009-120000-abcd1234.txt\"\u2026[272 chars sha256:6679036019e3]"
           }
         ],
         "role": "user"

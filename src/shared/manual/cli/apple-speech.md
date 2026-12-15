@@ -29,7 +29,7 @@ OPTIONS:
 EXAMPLES:
   apple-speech transcribe --duration 5
   apple-speech transcribe --source mic --duration 5
-  apple-speech transcribe --source /var/minis/attachments/meeting.m4a
+  apple-speech transcribe --source /var/trio/attachments/meeting.m4a
   apple-speech transcribe --language zh-CN --duration 15
   apple-speech transcribe --on-device
   apple-speech languages

@@ -6,12 +6,12 @@ source: src/ios/Agent/Chat/AIChatViewModel+MemoryTools.swift, src/ios/Agent/Chat
 see_also: config/topics/memory.md, config/topics/soul.md, concepts/directories.md, concepts/subagents.md
 
 ## 三个文件 / The three files
-All in one folder, /var/minis/memory/ (Settings → Memory shows the files):
+All in one folder, /var/trio/memory/ (Settings → Memory shows the files):
 | file | what | who writes it |
 |---|---|---|
 | GLOBAL.md | long-term preferences and conventions | the user (Settings → Memory), or the model with file_edit / file_write only when the user asks to save something globally |
 | YYYY-MM-DD.md | daily log, one file per day | the model with memory_write; each entry gets a timestamp and is added at the top of today's file |
-| SOUL.md | persona: name, icon, style, language, personality body | Settings → Soul (灵魂), or minis-config `soul.*` (config/topics/soul.md); icon image is SOUL.icon.png beside it |
+| SOUL.md | persona: name, icon, style, language, personality body | Settings → Soul (灵魂), or trio-config `soul.*` (config/topics/soul.md); icon image is SOUL.icon.png beside it |
 
 ## 什么会进上下文 / What is injected
 Read from disk again at the start of every agent run (each message the user sends), so edits apply from the next message.
@@ -20,21 +20,21 @@ Read from disk again at the start of every agent run (each message the user send
   - Daily logs: the 3 most recent non-empty logs within the last 30 days, first 200 lines of each (the newest entries, because entries are added at the top). Older content: the model searches with memory_get.
   - Tools memory_get / memory_write are offered.
 - SOUL.md: in every normal chat, whether memory is on or off: the name in the identity line, the `style` line, and the personality body. The icon / avatar image is never put into the prompt.
-- Sub agents and minis-model-use get neither memory nor SOUL.md (concepts/subagents.md).
+- Sub agents and trio-model-use get neither memory nor SOUL.md (concepts/subagents.md).
 - In a very long chat (from about 100k context tokens) the app adds a short reminder that SOUL.md / GLOBAL.md still apply.
 
 ## Soul 正文长度上限 / Soul body limit
 - 3000 units, counted by the app's own rule, the same on every platform (it is not the model's token count): each CJK character or CJK punctuation mark = 1, each word of other text (split by spaces) = 1, mixed text adds both. A pure Chinese body is about 3000 characters; an English body about 3000 words.
-- Settings → Soul shows the count as "N / 3000 tokens"; over the limit Save is disabled. minis-config refuses it too.
+- Settings → Soul shows the count as "N / 3000 tokens"; over the limit Save is disabled. trio-config refuses it too.
 - A SOUL.md over the limit that got onto disk another way (shell, another device) is not cut: the whole personality body is left out of the prompt (name and style stay) until it is shortened.
 - The limit is only on the body. GLOBAL.md and daily logs have no such cap.
 
 ## 记忆开关 / Memory switch
-- Settings → Memory → "Enable Memory for New Sessions" (新会话默认启用记忆), minis-config `memory.enabled`: the default for NEW chats only. Existing chats keep their own setting.
+- Settings → Memory → "Enable Memory for New Sessions" (新会话默认启用记忆), trio-config `memory.enabled`: the default for NEW chats only. Existing chats keep their own setting.
 - Per chat: the `/memory` slash command toggles memory for this chat.
 - Memory off for a chat = GLOBAL.md and daily logs are not injected AND memory_get / memory_write are removed. Reading and writing via those tools both stop; there is no "read only" or "write only" mode.
 - SOUL.md is not affected by the memory switch.
-- Off does not lock the folder: if the user asks, the model can still open /var/minis/memory/ files with file tools.
+- Off does not lock the folder: if the user asks, the model can still open /var/trio/memory/ files with file tools.
 - "Memories in Session" (会话中的记忆) in the chat's menu (shown only while memory is on) lists what was injected and the memory reads / writes of this chat.
 
 ## 共享与隔离 / Shared, not isolated

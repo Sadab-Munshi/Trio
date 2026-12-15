@@ -1,8 +1,8 @@
 # 模型列表：刷新、手动添加、新模型 / model list: refresh, manual add, new models
-keywords: 模型列表, model list, 刷新, refresh, 拉不到模型, 拉取模型, 获取模型失败, 手动添加模型, Add Custom Model, model id, 模型 ID, 失效模型, 旧模型, 不删除, 自动删除, 7 天, 隐藏模型, Hidden, 删除模型, 新模型看不到, 新模型, 更新 App, 更新 TF, TestFlight, models.dev, 内置模型, built-in, 上下文窗口, minis-config add models
+keywords: 模型列表, model list, 刷新, refresh, 拉不到模型, 拉取模型, 获取模型失败, 手动添加模型, Add Custom Model, model id, 模型 ID, 失效模型, 旧模型, 不删除, 自动删除, 7 天, 隐藏模型, Hidden, 删除模型, 新模型看不到, 新模型, 更新 App, 更新 TF, TestFlight, models.dev, 内置模型, built-in, 上下文窗口, trio-config add models
 kind: faq
 platform: ios,macos,android
-source: src/ios/Providers/ProviderConfigStore.swift, src/ios/Views/Providers/ProviderInstanceDetailView.swift, src/ios/Shared/Config/Collections/ModelsCollection.swift, src/ios/Providers/ModelsDevAPI.swift, src/ios/Providers/ProviderTypes.swift, src/ios/Providers/OpenAI/OpenAIModelsAPI.swift, src/ios/Providers/OpenAI/OpenAIProvider.swift, src/ios/Providers/Gemini/GeminiModelsAPI.swift, src/android/app/src/main/java/com/openminis/app/data/repository/ModelListReconcile.kt
+source: src/ios/Providers/ProviderConfigStore.swift, src/ios/Views/Providers/ProviderInstanceDetailView.swift, src/ios/Shared/Config/Collections/ModelsCollection.swift, src/ios/Providers/ModelsDevAPI.swift, src/ios/Providers/ProviderTypes.swift, src/ios/Providers/OpenAI/OpenAIModelsAPI.swift, src/ios/Providers/OpenAI/OpenAIProvider.swift, src/ios/Providers/Gemini/GeminiModelsAPI.swift, src/android/app/src/main/java/com/sadabmunshi/trio/data/repository/ModelListReconcile.kt
 see_also: config/providers.md<!--@platform ios,macos-->, errors/provider-errors.md, faq/provider-troubleshooting.md<!--@end-->
 
 ## What Refresh does
@@ -10,7 +10,7 @@ see_also: config/providers.md<!--@platform ios,macos-->, errors/provider-errors.
 - Nothing is removed when the answer is partial (more pages, cached), when it fails, or when it is empty: the current list is kept.
 - Models the user added by hand are never removed by a refresh.
 <!--@platform android-->
-- From the agent: `minis-config set providers.<id>.refreshModels true` runs the Settings page's "Refresh model list" after the user confirms it, and waits for it. The reply's applied row has a `result` object: `ok`, `source` (vendor / built-in / models.dev / kept), `total`, `added`, `removed`, `listIncomplete`, and `warning` for a disabled provider. When the provider's own list was not used (no API key, no list to ask, the request failed) the reply is `ok: false` with `error` (`refresh_failed`, `auth_failed`, `timeout`) and a `reason` that says what stayed in the list; it is never reported as a success. It is not revertable; `get` returns null.
+- From the agent: `trio-config set providers.<id>.refreshModels true` runs the Settings page's "Refresh model list" after the user confirms it, and waits for it. The reply's applied row has a `result` object: `ok`, `source` (vendor / built-in / models.dev / kept), `total`, `added`, `removed`, `listIncomplete`, and `warning` for a disabled provider. When the provider's own list was not used (no API key, no list to ask, the request failed) the reply is `ok: false` with `error` (`refresh_failed`, `auth_failed`, `timeout`) and a `reason` that says what stayed in the list; it is never reported as a success. It is not revertable; `get` returns null.
 <!--@end-->
 <!--@platform ios,macos-->
 - A model deleted by hand comes back on the next refresh while the provider still lists it. To keep it out of the picker, hide it instead.
@@ -22,7 +22,7 @@ see_also: config/providers.md<!--@platform ios,macos-->, errors/provider-errors.
 <!--@platform ios,macos-->
 ## Model not in the list / list cannot be fetched
 - Provider page → "Add Custom Model": "Model ID" (exact id the relay expects), optional display name, "Context Window", "Max Output Tokens", "Thinking", input/output modality switches. Shown as "Custom".
-- Via minis-config: `minis-config add models '{"instance_id":"<provider uuid>","model_id":"<id>","display_name":"…","context_window":200000,"max_output_tokens":32000,"supports_reasoning":true}'`.
+- Via trio-config: `trio-config add models '{"instance_id":"<provider uuid>","model_id":"<id>","display_name":"…","context_window":200000,"max_output_tokens":32000,"supports_reasoning":true}'`.
 - An empty provider whose list failed may be filled from models.dev (matched by base URL) or the app's built-in list; the result line says which.
 <!--@end-->
 

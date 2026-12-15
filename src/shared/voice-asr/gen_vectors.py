@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cloud ASR wire vectors shared by iOS, Android and Windows (FIX-261022-06,
-OpenMinis#468 / #469). This script is an independent reference of the rules
+Trio#468 / #469). This script is an independent reference of the rules
 in CloudASRProtocols.swift / CloudAsrProtocols.kt / speech/cloud_asr.rs;
 run it to regenerate cloud_asr_vectors.json.
 
@@ -167,7 +167,7 @@ vectors = {
         {"api_key": "abc;", "headers": {"X-Api-Key": "abc;"}},
     ],
     "doubao_body": {"wav": b64(b'RIFFfakewav'),
-                    "body": {"user": {"uid": "minis_user"}, "audio": {"data": b64(b'RIFFfakewav')},
+                    "body": {"user": {"uid": "trio_user"}, "audio": {"data": b64(b'RIFFfakewav')},
                              "request": {"model_name": "bigmodel", "enable_itn": True, "enable_punc": True}}},
 }
 

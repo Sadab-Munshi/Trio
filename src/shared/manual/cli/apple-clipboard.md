@@ -28,9 +28,9 @@ OPTIONS:
 
 EXAMPLES:
   apple-clipboard                 (same as: apple-clipboard get)
-  apple-clipboard get --image /var/minis/attachments/clipboard_image.png
+  apple-clipboard get --image /var/trio/attachments/clipboard_image.png
   apple-clipboard set --text "Hello World"
-  apple-clipboard set --image /var/minis/attachments/chart.png
+  apple-clipboard set --image /var/trio/attachments/chart.png
   echo "piped text" | apple-clipboard set
   apple-clipboard clear
   apple-clipboard status

@@ -12,11 +12,11 @@ Verbatim (`<x>` = filled in). Shown in Settings → Backup & Restore or Settings
 |---|---|
 | `Incorrect passphrase.` | Wrong passphrase for an encrypted backup. A lost passphrase cannot be recovered. |
 | `This backup is encrypted. Enter its passphrase to restore.` | Type the passphrase, then Start Restore. |
-| `This backup was written in format <f>; this app supports <s>. Please update the app.` | Made by a newer Minis: update the app on this device. |
+| `This backup was written in format <f>; this app supports <s>. Please update the app.` | Made by a newer Trio: update the app on this device. |
 | `This backup uses an unsupported key-derivation algorithm (<alg>). Please update the app.` / `This backup uses an unsupported encryption scheme (<s>). Please update the app.` | Same: update the app. |
 | `Integrity check failed for <n> file(s): <paths>` | The file was damaged or cut short in transfer (common with an incomplete download / upload). Copy it again from the destination. |
 | `Package is truncated` / `Archive is truncated` / `Not a ZIP archive` / `Not a ZIP archive (no end-of-central-directory record)` | Incomplete or not a backup file. Re-download; check the file size matches the original. |
-| `Package has no manifest.json` / `Cannot read backup package: <reason>` / `Cannot read backup package: manifest.json is not valid: <reason>` | Not a Minis backup, or damaged. |
+| `Package has no manifest.json` / `Cannot read backup package: <reason>` / `Cannot read backup package: manifest.json is not valid: <reason>` | Not a Trio backup, or damaged. |
 | `Cannot read backup package: This package contains encrypted content but its manifest declares none — it may have been modified.` | The package was altered; use another copy. |
 | `Encrypted content is damaged or was tampered with: <path>` / `The backup's manifest failed authentication — it may have been modified.` | Damaged or altered encrypted package; use another copy. |
 | `Not enough free space: needs ~<n>MB, <m>MB available` | Free storage (needs about 1.2× the package's content), or restore fewer categories. |
@@ -47,11 +47,11 @@ Verbatim (`<x>` = filled in). Shown in Settings → Backup & Restore or Settings
 | `A destination named “<n>” already exists.` / `Choose a name using letters, numbers, - or _.` | Pick another destination name. |
 
 ## iCloud Sync (Status page)
-- `Throttled · <n>s` / `Throttled · <n>m` — iCloud asked Minis to wait; nothing to fix, it continues by itself.
+- `Throttled · <n>s` / `Throttled · <n>m` — iCloud asked Trio to wait; nothing to fix, it continues by itself.
 - `Last attempt failed` + the error text — history migration failed; retry later, send logs if it repeats.
 - `iCloud could not count the conversations already uploaded, so the old iCloud data was not deleted. Retrying will not help until this error is fixed.`
-- `Paused — no progress for 30 minutes. Minis continues automatically when you come back to the app.`
-- `Paused — iCloud is temporarily unavailable, so Minis could not confirm your conversations were uploaded. The old iCloud data is kept. Minis tries again when you come back to the app.`
+- `Paused — no progress for 30 minutes. Trio continues automatically when you come back to the app.`
+- `Paused — iCloud is temporarily unavailable, so Trio could not confirm your conversations were uploaded. The old iCloud data is kept. Trio tries again when you come back to the app.`
 
 ## 常见问法
 - 恢复备份提示密码错误 / restore says Incorrect passphrase

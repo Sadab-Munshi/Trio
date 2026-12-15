@@ -13,7 +13,7 @@ sidebar (`#f5f5f7` / `#161618`) and over the row selection fill (`#e5e5ea` /
 `#2c2c2e`) at both 18 % and 35 %.
 
 Tints are the iOS UIColor.system* values. Source of truth on Windows:
-`src/windows/crates/minis-ui/src/sidebar/mod.rs` `category_ink()` (test
+`src/windows/crates/trio-ui/src/sidebar/mod.rs` `category_ink()` (test
 `category_avatars_stay_readable`), UI-261020-08, floor lowered from 3.3:1
 to 2:1 in UI-261021-04 because the 3.3:1 glyphs looked too dark.
 

@@ -9,7 +9,7 @@ start, which in the emulated guest can take minutes, so until it has finished
 one handshake it gets config.FIRST_START_TIMEOUT at least, and a timeout then
 says the packages may still be downloading.
 
-Only the Windows copy has this so far; MINIS_MCP_CLI_DIR selects another.
+Only the Windows copy has this so far; TRIO_MCP_CLI_DIR selects another.
 """
 
 import os
@@ -18,9 +18,9 @@ import tempfile
 import time
 import unittest
 
-_PKG = os.environ.get("MINIS_MCP_CLI_DIR") or os.path.join(
+_PKG = os.environ.get("TRIO_MCP_CLI_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
-    "src", "windows", "crates", "minis-shell", "assets", "minis-mcp-cli", "lib")
+    "src", "windows", "crates", "trio-shell", "assets", "trio-mcp-cli", "lib")
 sys.path.insert(0, os.path.abspath(_PKG))
 
 from utils import config  # noqa: E402

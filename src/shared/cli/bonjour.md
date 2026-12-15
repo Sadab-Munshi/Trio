@@ -1,8 +1,8 @@
-# minis-bonjour: find, publish and reach Bonjour (mDNS / DNS-SD) services
+# trio-bonjour: find, publish and reach Bonjour (mDNS / DNS-SD) services
 
 Task FEAT-261018-12. **iOS is the reference implementation**
 (`src/ios/NativeOffloads/PeerBridge.swift`, `BonjourOffload.m`). Windows ships
-it too (FEAT-261101-04, `minis-platform-win/src/offload2/bonjour/`); Android
+it too (FEAT-261101-04, `trio-platform-win/src/offload2/bonjour/`); Android
 will ship a command with the same name and the same interface. Each platform
 implements it its own way. If an implementation and this file disagree,
 fix the implementation or raise the difference. Do not let them drift.
@@ -21,15 +21,15 @@ and the shell gets plain TCP on `127.0.0.1`.
 ## 1. Commands [same]
 
 ```
-minis-bonjour types     [--category <c>]
-minis-bonjour browse    <type> [--timeout <s>] [--domain <d>] [--p2p-only]
-minis-bonjour advertise <type> <name> <port> [key=value ...]
-minis-bonjour connect   <name> [--type <type>] [--domain <d>] [--p2p-only]
-minis-bonjour connect   --host <addr> --port <n> [--p2p-only]
-minis-bonjour resolve   <name> [--type <type>] [--domain <d>] [--timeout <s>] [--p2p-only]
-minis-bonjour resolve   --host <addr> --port <n> [--timeout <s>] [--p2p-only]
-minis-bonjour list
-minis-bonjour stop      <id> | --all
+trio-bonjour types     [--category <c>]
+trio-bonjour browse    <type> [--timeout <s>] [--domain <d>] [--p2p-only]
+trio-bonjour advertise <type> <name> <port> [key=value ...]
+trio-bonjour connect   <name> [--type <type>] [--domain <d>] [--p2p-only]
+trio-bonjour connect   --host <addr> --port <n> [--p2p-only]
+trio-bonjour resolve   <name> [--type <type>] [--domain <d>] [--timeout <s>] [--p2p-only]
+trio-bonjour resolve   --host <addr> --port <n> [--timeout <s>] [--p2p-only]
+trio-bonjour list
+trio-bonjour stop      <id> | --all
 ```
 
 - No command means `list`.
@@ -61,8 +61,8 @@ minis-bonjour stop      <id> | --all
 All output is the shared native-offload envelope:
 
 ```json
-{ "ok": true,  "tool": "minis-bonjour", "action": "browse", "timestamp": "…", "data": { … } }
-{ "ok": false, "tool": "minis-bonjour", "action": "browse", "timestamp": "…",
+{ "ok": true,  "tool": "trio-bonjour", "action": "browse", "timestamp": "…", "data": { … } }
+{ "ok": false, "tool": "trio-bonjour", "action": "browse", "timestamp": "…",
   "error": { "code": "not_declared", "message": "…" } }
 ```
 
@@ -219,7 +219,7 @@ type reads the same everywhere.
 |---|---|---|---|
 | API | Network.framework: `NWBrowser`, `NWListener` + `NWListener.Service`, `NWConnection` | `NsdManager` (discover / resolve / register); Android 14+ `registerServiceInfoCallback` | `DnsServiceBrowse`, `DnsServiceResolve`, `DnsServiceRegister` (dnsapi.dll, Windows 10 1903+); no mDNS socket or library of its own |
 | `restricted` | `true`: types must be in Info.plist `NSBonjourServices`, else `not_declared` | `false`: no declaration | `false`: nothing to declare or request |
-| App switch | Settings › Network › Local Discovery, on by default; also `minis-config set network.bonjourEnabled false`. Off → `disabled`. | **to add** with the same default | Settings › Linux Environment › Local Discovery, on by default; also `minis-config set network.bonjourEnabled false`. Off → `disabled`, and what is open closes. |
+| App switch | Settings › Network › Local Discovery, on by default; also `trio-config set network.bonjourEnabled false`. Off → `disabled`. | **to add** with the same default | Settings › Linux Environment › Local Discovery, on by default; also `trio-config set network.bonjourEnabled false`. Off → `disabled`, and what is open closes. |
 | Permissions | Local Network prompt on first use. Denied → `authorization_denied`. | `CHANGE_WIFI_MULTICAST_STATE`, `NEARBY_WIFI_DEVICES`, and a `WifiManager.MulticastLock` held while multicast is needed | none known |
 | `_services._dns-sd._udp` (list every type) | Not available: `NWBrowser` fails with BadParam (measured), so it is not declared, and browsing it gives `not_declared` | **to verify**: whether `NsdManager` can browse it | `not_available` |
 | advertise / connect / resolve | TCP only | TCP; UDP not specified | TCP; UDP not specified |
@@ -233,8 +233,8 @@ connections. `advertise` and `list` say so in `security_notice`, an added key.
 `advertise` also reads the firewall first and adds a `firewall` key (`status`
 open | blocked | partly_blocked | unknown, per-profile `networks`, `fix` when
 blocked, `asked` when the user was asked). On a Private or Domain network
-without a rule Minis asks once per run and, on yes, adds an inbound TCP rule for
-minis.exe through UAC (`profile=private,domain remoteip=localsubnet`); a Public
+without a rule Trio asks once per run and, on yes, adds an inbound TCP rule for
+trio.exe through UAC (`profile=private,domain remoteip=localsubnet`); a Public
 network is never opened (FEAT-261105-09).
 
 The rules every platform keeps:

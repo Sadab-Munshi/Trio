@@ -25,11 +25,11 @@ import sys
 import unittest
 
 # The package ships inside the Android app's default mount. Set
-# MINIS_MCP_CLI_DIR only when testing a different Android checkout.
-_PKG = os.environ.get("MINIS_MCP_CLI_DIR") or os.path.join(
+# TRIO_MCP_CLI_DIR only when testing a different Android checkout.
+_PKG = os.environ.get("TRIO_MCP_CLI_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
     "src", "android", "app", "src", "main", "assets", "default_mount",
-    "usr", "local", "lib", "minis-mcp-cli")
+    "usr", "local", "lib", "trio-mcp-cli")
 sys.path.insert(0, os.path.abspath(_PKG))
 
 import httpx  # noqa: E402

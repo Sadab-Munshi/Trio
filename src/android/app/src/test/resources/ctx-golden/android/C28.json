@@ -22,7 +22,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -50,7 +50,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -78,7 +78,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -106,7 +106,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -136,7 +136,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -164,7 +164,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -192,7 +192,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -220,7 +220,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/photo_1.jpg\" url=\"minis://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/photo_1.jpg\" url=\"trio://attachments/uploads/photo_1.jpg\" size=\"35936\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

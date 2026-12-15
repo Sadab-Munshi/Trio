@@ -18,7 +18,7 @@ COMMANDS:
   albums        List all albums
   album         List assets in an album
   stats         Photo library statistics
-  export        Export a photo/video to /var/minis/offloads/
+  export        Export a photo/video to /var/trio/offloads/
   import        Import an image/video file into the photo library (alias: save)
   create-album  Create a new album
   add-to-album  Add assets to an album
@@ -58,7 +58,7 @@ EXPORT OPTIONS:
 IMPORT OPTIONS (alias: save):
   --path <file>        File to import. Image or video. The flag is
                        optional: `import <file>` works the same.
-                       Accepts guest paths (/var/minis/attachments/a.jpg),
+                       Accepts guest paths (/var/trio/attachments/a.jpg),
                        relative paths (attachments/a.jpg), or host-absolute
                        paths.
   --album <id>         Add to album by local identifier (optional)
@@ -75,7 +75,7 @@ ADD-TO-ALBUM OPTIONS:
                        (one of --album or --album-name is required)
   --assets <ids>       Comma-separated existing asset IDs
   --paths <files>      Comma-separated file paths to import and add.
-                       Accepts guest paths (/var/minis/...), paths relative
+                       Accepts guest paths (/var/trio/...), paths relative
                        to the current directory (attachments/foo.jpg), or
                        host-absolute paths. At least one of --assets or
                        --paths is required.
@@ -95,10 +95,10 @@ EXAMPLES:
   apple-photos stats
   apple-photos export --id ABC123
   apple-photos export --id ABC123 --size medium
-  apple-photos import /var/minis/offloads/pic.jpg
-  apple-photos import --path /var/minis/offloads/pic.jpg
-  apple-photos import --path /var/minis/offloads/pic.jpg --album-name "My Album"
-  apple-photos save --path /var/minis/offloads/clip.mov --album <album-id>
+  apple-photos import /var/trio/offloads/pic.jpg
+  apple-photos import --path /var/trio/offloads/pic.jpg
+  apple-photos import --path /var/trio/offloads/pic.jpg --album-name "My Album"
+  apple-photos save --path /var/trio/offloads/clip.mov --album <album-id>
   apple-photos add-to-album --album-name "Trip" --paths attachments/a.jpg,attachments/b.jpg
   apple-photos create-album --name "My Album"
   apple-photos favorite --id ABC123

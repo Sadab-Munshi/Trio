@@ -1,21 +1,21 @@
 # 子代理 / Sub agents
-keywords: 子代理, 子代理任务, 子任务, 委派, 派工, sub agent, subagent, subagent_task, helper, 花名册, roster, 自定义子代理, 通用子代理, General Sub Agent, 自动, Auto, model_choice, 默认主模型, 默认副模型, 思考强度, 推理强度, Override Reasoning, 并行, 并发, 排队, queued, 超时, timeout, 延长, extend, 恢复, resume, 中断, interrupted, callback, agent_callback, 回调, 烧 key, 记忆, minis-scheduled, child-of-current
+keywords: 子代理, 子代理任务, 子任务, 委派, 派工, sub agent, subagent, subagent_task, helper, 花名册, roster, 自定义子代理, 通用子代理, General Sub Agent, 自动, Auto, model_choice, 默认主模型, 默认副模型, 思考强度, 推理强度, Override Reasoning, 并行, 并发, 排队, queued, 超时, timeout, 延长, extend, 恢复, resume, 中断, interrupted, callback, agent_callback, 回调, 烧 key, 记忆, trio-scheduled, child-of-current
 kind: concept
 platform: ios,macos
 source: src/ios/Agent/Jobs/HelperRunner.swift, src/ios/Agent/Jobs/ModelTierResolver.swift, src/ios/Agent/Jobs/AgentCallback.swift, src/ios/Agent/Jobs/SubAgentTermination.swift, src/ios/Providers/SubAgentDefinition.swift, src/ios/Agent/Chat/ChatLifecycleSupport.swift, src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift, src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift, src/ios/Agent/Chat/AgentToolSwitch.swift, src/ios/Views/Settings/HelperSettingsView.swift, src/ios/Shared/Config/Collections/SubAgentsCollection.swift
-see_also: config/topics/subagents.md, config/topics/chat.md, cli/minis-scheduled.md, faq/memory-soul.md
+see_also: config/topics/subagents.md, config/topics/chat.md, cli/trio-scheduled.md, faq/memory-soul.md
 
 A sub agent is a second agent loop the main conversation starts with the `subagent_task` tool. It runs in a hidden child session, at the same time as the main chat, and reports its final answer back.
 
 ## 开关与入口 / Switch and settings
-- Settings → Agent Runtime → Sub Agents (设置 → Agent 运行时 → 子代理任务). The switch at the top is on by default. Off: `subagent_task` and the roster are not sent to the model at all. Same switch: minis-config `chat.tools.subAgents`.
+- Settings → Agent Runtime → Sub Agents (设置 → Agent 运行时 → 子代理任务). The switch at the top is on by default. Off: `subagent_task` and the roster are not sent to the model at all. Same switch: trio-config `chat.tools.subAgents`.
 - If the user says "it never delegates", check this switch first.
 
 ## 花名册 / Roster
 - One built-in agent, "General Sub Agent" (通用子代理任务): its name and description are fixed and it cannot be removed; its model, instructions and reasoning can be changed. Its instructions apply to every delegation that names no agent.
 - Custom agents: up to 10 in total including the built-in. Name ≤ 40 characters (must be unique), description ≤ 200, instructions ≤ 4000.
 - The main model picks an agent by its description, so write the description as "when to use this". Names and descriptions go into the main conversation's system prompt every turn; instructions go only to the child.
-- Field paths for minis-config (`subagents.<id>.name / description / instructions / model_group / thinking`, `subagents.order`): config/topics/subagents.md, or `minis-config topic-help subagents`.
+- Field paths for trio-config (`subagents.<id>.name / description / instructions / model_group / thinking`, `subagents.order`): config/topics/subagents.md, or `trio-config topic-help subagents`.
 
 ## 模型 "自动" / Model "Auto"
 - A specific Model Group: every run of that agent uses it (if the group is gone, it falls back to the conversation's model and the result says `model_group_unavailable`).
@@ -55,10 +55,10 @@ The result is capped at the model's own maximum; off stays off.
 - `wait=true` blocks until the result; if the user sends a message meanwhile, it moves to the background and returns as a callback.
 - Other actions of the same tool: `status`, `steer` (correct a running one), `cancel`, `extend`, `resume`.
 
-## subagent_task 还是 minis-scheduled / Which to use
+## subagent_task 还是 trio-scheduled / Which to use
 - Work to do now, with tools and many rounds → `subagent_task`.
-- Something that must fire later or repeatedly (in 30 minutes, every day at 09:00, after another job) → `minis-scheduled` (cli/minis-scheduled.md). Its `--target child-of-current` also runs a hidden helper and posts the answer back, but on a schedule.
-- One tool-less question to another model → `minis-model-use`.
+- Something that must fire later or repeatedly (in 30 minutes, every day at 09:00, after another job) → `trio-scheduled` (cli/trio-scheduled.md). Its `--target child-of-current` also runs a hidden helper and posts the answer back, but on a schedule.
+- One tool-less question to another model → `trio-model-use`.
 
 ## 常见问法
 - 这子代理怎么开启呢

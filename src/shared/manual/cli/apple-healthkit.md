@@ -53,7 +53,7 @@ COMMANDS:
                 a correlation; isolated systolic/diastolic writes via `log`
                 save successfully but never appear in the Blood Pressure card.
   delete        Delete samples written by this app (by UUID or date range)
-  audit-category-samples  READ ONLY. List category samples Minis wrote (last
+  audit-category-samples  READ ONLY. List category samples Trio wrote (last
                 --days, default 180; --type <name> for one type) that may hold
                 an old list-position value instead of the HealthKit value
                 (builds before FIX-261030-13). Marks suspects with a reason;
@@ -123,7 +123,7 @@ DELETE OPTIONS:
 
 PERMISSIONS:
   Each type needs its own permission: iPhone Settings > Health > Data Access &
-  Devices > Minis (or Health app > profile > Apps > Minis), turn the type on.
+  Devices > Trio (or Health app > profile > Apps > Trio), turn the type on.
   Writes without permission fail with authorization_denied. Reads without it
   return no samples rather than an error (HealthKit hides read permission).
   "Protected health data is inaccessible" (HKError code 6) means the Health

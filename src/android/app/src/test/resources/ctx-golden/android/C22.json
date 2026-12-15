@@ -5,7 +5,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -30,7 +30,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "image": {
@@ -49,7 +49,7 @@
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "image": {
@@ -74,7 +74,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -99,7 +99,7 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "image": {
@@ -118,7 +118,7 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "image": {
@@ -143,7 +143,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -168,7 +168,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -178,7 +178,7 @@
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -233,7 +233,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -263,7 +263,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -273,7 +273,7 @@
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -330,7 +330,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -355,12 +355,12 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "user"
@@ -371,7 +371,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -396,12 +396,12 @@
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           },
           {
             "id": "fn:read_image",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "user"
@@ -412,7 +412,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -437,7 +437,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -447,7 +447,7 @@
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -458,7 +458,7 @@
         "parts": [
           {
             "kind": "text",
-            "text": "Look at /var/minis/workspace/chart.png"
+            "text": "Look at /var/trio/workspace/chart.png"
           }
         ],
         "role": "user"
@@ -488,7 +488,7 @@
           {
             "id": "call_r1",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"
@@ -498,7 +498,7 @@
           {
             "id": "call_r2",
             "kind": "toolResult",
-            "text": "[/var/minis/workspace/chart.png | 1200x800 | 124202 bytes]"
+            "text": "[/var/trio/workspace/chart.png | 1200x800 | 124202 bytes]"
           }
         ],
         "role": "tool"

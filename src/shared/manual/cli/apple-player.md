@@ -31,8 +31,8 @@ COMMON OPTIONS:
   -q, --quiet          Output only data field
 
 EXAMPLES:
-  apple-player play /var/minis/workspace/video.mp4
-  apple-player play --float /var/minis/workspace/video.mp4
+  apple-player play /var/trio/workspace/video.mp4
+  apple-player play --float /var/trio/workspace/video.mp4
   apple-player pause abc123
   apple-player seek abc123 30.5
   apple-player status abc123

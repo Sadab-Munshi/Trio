@@ -3,7 +3,7 @@ keywords: 上下文, context, 上下文窗口, context window, contextWindow, co
 kind: faq
 platform: ios,macos
 source: src/ios/Agent/Chat/ContextPolicy.swift, src/ios/Agent/Chat/AIChatViewModel+Compaction.swift, src/ios/Agent/Chat/AIChatViewModel+Send.swift, src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift, src/ios/Agent/Chat/ChatModels.swift, src/ios/Agent/Chat/AIChatViewModel+Misc.swift, src/ios/Views/Chat/AIChatView/AIChatView.swift, src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift, src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift, src/ios/Views/Providers/ProviderInstanceDetailView.swift, src/ios/Views/Providers/ModelGroupDetailView.swift, src/ios/Shared/Config/Collections/ModelsCollection.swift, src/ios/Shared/Config/Collections/GroupsCollection.swift, src/ios/Providers/LLMTypes.swift
-see_also: errors/context-errors.md, config/providers.md, cli/minis-config.md
+see_also: errors/context-errors.md, config/providers.md, cli/trio-config.md
 
 ## Which window counts
 - Window = the model's context window, unless the chat's model group has "Limit Context Window" (限制上下文窗口) on with a smaller value; then the group limit counts.
@@ -19,9 +19,9 @@ Thresholds by window (native model window):
 | 64K–128K | window − 10K | |
 | ≥ 128K | window − 20K | e.g. 1M → about 980K |
 With a group "Limit Context Window" cap the line is 85% of the cap (always auto-compact capable). So the practical way to compact earlier is a lower cap or a lower model context window.
-- Before send, over the line: dialog "Context Near Capacity" (上下文接近容量上限) with Compact & Send / Compact & Enable Auto-Compact / Cancel. "Compact & Enable Auto-Compact" makes later chats compact without asking (global, default off). Turn it off again in Settings → Appearance → Context → Auto-Compact (自动压缩), or `minis-config set chat.autoCompact false`; open chats follow the change on their next send.
+- Before send, over the line: dialog "Context Near Capacity" (上下文接近容量上限) with Compact & Send / Compact & Enable Auto-Compact / Cancel. "Compact & Enable Auto-Compact" makes later chats compact without asking (global, default off). Turn it off again in Settings → Appearance → Context → Auto-Compact (自动压缩), or `trio-config set chat.autoCompact false`; open chats follow the change on their next send.
 - During a running agent turn: compacts by itself, up to 3 times per turn, then keeps going if the request still fits the window, else stops with the "Context is full…" notice.
-- Before any summary, Minis first trims: old reasoning emptied, large tool results/arguments moved to disk. Many long runs never need a summary.
+- Before any summary, Trio first trims: old reasoning emptied, large tool results/arguments moved to disk. Many long runs never need a summary.
 
 ## Manual compaction
 - Chat "…" menu → Compact Messages (压缩消息), or type `/compact`: compacts everything except the last 3 user turns.
@@ -32,11 +32,11 @@ With a group "Limit Context Window" cap the line is 85% of the cap (always auto-
 Tap the ⓘ on the divider → Compact Summary (压缩摘要) sheet → Revert Compact (撤销压缩) → Revert. The latest summary is dropped and its messages become active again (the previous compaction, if any, comes back). Not while a reply or a compaction is running. Reverting can put the chat over the window again. The "Compact Above" confirmation says how to undo it (the info button on the divider → Revert Compact).
 
 ## Which model compacts
-The chat's current model; there is no separate compaction-model setting. If it fails with a quota / auth / capacity error, Minis tries the next members of the chat's group (a chat on a single model borrows the default group's members); a fallback that succeeds becomes the chat's model. Too-large input is retried in smaller segments.
+The chat's current model; there is no separate compaction-model setting. If it fails with a quota / auth / capacity error, Trio tries the next members of the chat's group (a chat on a single model borrows the default group's members); a fallback that succeeds becomes the chat's model. Too-large input is retried in smaller segments.
 
 ## Set window / max output for a custom or relay model
 - Settings → AI Providers (AI 服务商) → provider → tap the model → Model Details (模型详情) → Capabilities: Context Window (上下文窗口), Max Output Tokens (最大输出 Token 数). Empty = auto-detected / provider default.
-- minis-config: `models.<id>.contextWindowOverride` (0 clears), `models.<id>.maxOutputTokens` (0 = default); `models.<id>.contextWindow` is read-only (effective value). Group cap: `groups.<id>.contextLimitTokens` (0 = no limit).
+- trio-config: `models.<id>.contextWindowOverride` (0 clears), `models.<id>.maxOutputTokens` (0 = default); `models.<id>.contextWindow` is read-only (effective value). Group cap: `groups.<id>.contextLimitTokens` (0 = no limit).
 - Edits apply to the next request, also inside a running chat.
 
 ## When compaction fails

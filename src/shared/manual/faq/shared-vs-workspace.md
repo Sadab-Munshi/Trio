@@ -5,11 +5,11 @@ platform: ios,macos,android,windows
 source: src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift, src/ios/Views/Chat/AIChatView/Overlays/EmptyChatDirectoryTimeline.swift
 see_also: concepts/directories.md
 
-- `/var/minis/workspace/` — only this chat. A new chat starts empty. Deleted when the chat is deleted. Use it for scripts, scratch data, intermediate files.
-- `/var/minis/shared/` — every chat, kept until the user deletes it. Use it for results the user or another chat needs later. Organize by project (`shared/<project>/`). No temp files.
+- `/var/trio/workspace/` — only this chat. A new chat starts empty. Deleted when the chat is deleted. Use it for scripts, scratch data, intermediate files.
+- `/var/trio/shared/` — every chat, kept until the user deletes it. Use it for results the user or another chat needs later. Organize by project (`shared/<project>/`). No temp files.
 - `/tmp` — rootfs temp space, not shown in the app's file links; lost on rootfs reset.
 - A file "missing" in a new chat usually sits in the old chat's workspace. Open that chat or ask the user to copy it to shared.
-- Links: `minis://workspace/<f>`, `minis://shared/<f>` (concepts/minis-url-scheme.md).
+- Links: `trio://workspace/<f>`, `trio://shared/<f>` (concepts/trio-url-scheme.md).
 
 ## 常见问法
 - 文件应该存哪 / where should I save this file

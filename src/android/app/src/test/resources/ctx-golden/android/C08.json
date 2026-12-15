@@ -9,7 +9,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif1.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif1.jpg]"
           },
           {
             "image": {
@@ -26,7 +26,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif2.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif2.jpg]"
           },
           {
             "image": {
@@ -43,7 +43,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif3.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif3.jpg]"
           },
           {
             "image": {
@@ -60,7 +60,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif4.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif4.jpg]"
           },
           {
             "image": {
@@ -77,7 +77,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif5.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif5.jpg]"
           },
           {
             "image": {
@@ -94,7 +94,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif6.jpg]"
           },
           {
             "image": {
@@ -111,7 +111,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif7.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif7.jpg]"
           },
           {
             "image": {
@@ -128,7 +128,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif8.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif8.jpg]"
           },
           {
             "image": {
@@ -145,7 +145,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -167,7 +167,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/big_exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/big_exif6.jpg]"
           },
           {
             "image": {
@@ -184,11 +184,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -203,7 +203,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif1.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif1.jpg]"
           },
           {
             "image": {
@@ -220,7 +220,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif2.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif2.jpg]"
           },
           {
             "image": {
@@ -237,7 +237,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif3.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif3.jpg]"
           },
           {
             "image": {
@@ -254,7 +254,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif4.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif4.jpg]"
           },
           {
             "image": {
@@ -271,7 +271,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif5.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif5.jpg]"
           },
           {
             "image": {
@@ -288,7 +288,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif6.jpg]"
           },
           {
             "image": {
@@ -305,7 +305,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif7.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif7.jpg]"
           },
           {
             "image": {
@@ -322,7 +322,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif8.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif8.jpg]"
           },
           {
             "image": {
@@ -339,7 +339,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -361,7 +361,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/big_exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/big_exif6.jpg]"
           },
           {
             "image": {
@@ -378,11 +378,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -397,7 +397,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif1.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif1.jpg]"
           },
           {
             "image": {
@@ -414,7 +414,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif2.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif2.jpg]"
           },
           {
             "image": {
@@ -431,7 +431,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif3.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif3.jpg]"
           },
           {
             "image": {
@@ -448,7 +448,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif4.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif4.jpg]"
           },
           {
             "image": {
@@ -465,7 +465,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif5.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif5.jpg]"
           },
           {
             "image": {
@@ -482,7 +482,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif6.jpg]"
           },
           {
             "image": {
@@ -499,7 +499,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif7.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif7.jpg]"
           },
           {
             "image": {
@@ -516,7 +516,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif8.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif8.jpg]"
           },
           {
             "image": {
@@ -533,7 +533,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -555,7 +555,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/big_exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/big_exif6.jpg]"
           },
           {
             "image": {
@@ -572,11 +572,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -591,7 +591,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif1.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif1.jpg]"
           },
           {
             "image": {
@@ -608,7 +608,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif2.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif2.jpg]"
           },
           {
             "image": {
@@ -625,7 +625,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif3.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif3.jpg]"
           },
           {
             "image": {
@@ -642,7 +642,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif4.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif4.jpg]"
           },
           {
             "image": {
@@ -659,7 +659,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif5.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif5.jpg]"
           },
           {
             "image": {
@@ -676,7 +676,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif6.jpg]"
           },
           {
             "image": {
@@ -693,7 +693,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif7.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif7.jpg]"
           },
           {
             "image": {
@@ -710,7 +710,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/exif8.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/exif8.jpg]"
           },
           {
             "image": {
@@ -727,7 +727,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -749,7 +749,7 @@
           },
           {
             "kind": "text",
-            "text": "[attached image: /var/minis/attachments/uploads/big_exif6.jpg]"
+            "text": "[attached image: /var/trio/attachments/uploads/big_exif6.jpg]"
           },
           {
             "image": {
@@ -766,11 +766,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -891,7 +891,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -926,11 +926,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1049,7 +1049,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -1084,11 +1084,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1207,7 +1207,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -1242,11 +1242,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"
@@ -1365,7 +1365,7 @@
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/exif1.jpg\" url=\"minis://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/minis/attac\u2026[1228 chars sha256:f59d1af292bb]"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/exif1.jpg\" url=\"trio://attachments/uploads/exif1.jpg\" size=\"30665\" modified=\"2025-10-09T08:53:20Z\" />\n  <file path=\"/var/trio/attac\u2026[1228 chars sha256:f59d1af292bb]"
           }
         ],
         "role": "user"
@@ -1400,11 +1400,11 @@
           },
           {
             "kind": "text",
-            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/minis/attachments/uploads/big_exif6.jpg.]"
+            "text": "[Image downscaled before sending: the original is 4032×3024 px, shown here at 2000×1500 px, so fine detail and small text may be unreadable. The full-size original is saved at /var/trio/attachments/uploads/big_exif6.jpg.]"
           },
           {
             "kind": "text",
-            "text": "<user-attached-files>\n  <file path=\"/var/minis/attachments/uploads/big_exif6.jpg\" url=\"minis://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
+            "text": "<user-attached-files>\n  <file path=\"/var/trio/attachments/uploads/big_exif6.jpg\" url=\"trio://attachments/uploads/big_exif6.jpg\" size=\"191177\" modified=\"2025-10-09T08:53:20Z\" />\n<\/user-attached-files>"
           }
         ],
         "role": "user"

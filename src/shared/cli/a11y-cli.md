@@ -5,7 +5,7 @@
 until it says otherwise.
 
 **Android is the existing implementation** (`android-a11y-cli`,
-`src/android/app/src/main/java/com/openminis/app/sandbox/offload/AccessibilityOffloadHandler.kt`).
+`src/android/app/src/main/java/com/sadabmunshi/trio/sandbox/offload/AccessibilityOffloadHandler.kt`).
 Windows adds `windows-a11y-cli` with the same commands, flags and `data` keys.
 iOS has no equivalent: apps cannot read or drive other apps there, and it must
 not pretend to (no command is installed).
@@ -109,7 +109,7 @@ Exceptions: `service ping` prints one plain line; `event`/`notify` print NDJSON
 | (success) | 0 | |
 | `invalid_args` | 2 | Bad arguments; help to stderr. |
 | `authorization_denied` | 3 | Agent permission is Not Allowed, or the user denied the prompt. |
-| `disabled` | 3 | The master switch ("Let Minis operate this device") is off, or the Android accessibility service is not enabled. |
+| `disabled` | 3 | The master switch ("Let Trio operate this device") is off, or the Android accessibility service is not enabled. |
 | `blocked_app` | 3 | The target app is on the protected list (§4). |
 | `elevated_target` | 3 | Windows: the target runs elevated / another session / the secure desktop. |
 | `not_supported` | 4 | This platform has no such command or flag. |
@@ -141,7 +141,7 @@ Those are legacy aliases to be replaced by the table above.
    Time; neither is switched by "Set All Bypass").
 2. Per-app consent the first time a session touches an app.
 3. Protected apps (built-in list: password managers, OS credential / security
-   UI, Minis itself; plus a user list): no read, no action, `blocked_app`.
+   UI, Trio itself; plus a user list): no read, no action, `blocked_app`.
 4. Confirmation for destructive actions (delete/send/pay/buy/uninstall buttons,
    closing an app, dangerous key chords), even when already allowed.
 5. Audit log of every call (no typed text, only its length), viewable in Settings.

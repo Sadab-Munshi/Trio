@@ -11,8 +11,8 @@ This is not an HTML renderer: no HTML parser library, no WebView, no
 attributes, no block HTML.
 
 iOS is the reference implementation: `InlineHTMLTags` in
-`src/ios/Agent/Markdown/MinisMarkdownParser.swift`. Its test,
-`src/ios/MinisTests/Standalone/MarkdownInlineHTMLTagsTests.swift`, runs every
+`src/ios/Agent/Markdown/TrioMarkdownParser.swift`. Its test,
+`src/ios/TrioTests/Standalone/MarkdownInlineHTMLTagsTests.swift`, runs every
 case listed in this spec.
 
 ## Whitelist
@@ -172,7 +172,7 @@ Windows should match them:
 - iOS: `MarkdownStripper.stripInlineHTMLTags` (`Shared/MarkdownStripper.swift`).
   It is called by `plainText` (preview, notification and search) and by
   `VoiceTextSanitizer`. `MarkdownStripper.isInCodeBlock` is used for search
-  hit lines. Tests: `src/ios/MinisTests/Standalone/PlainTextHTMLTagsTests.swift`.
+  hit lines. Tests: `src/ios/TrioTests/Standalone/PlainTextHTMLTagsTests.swift`.
 
 ### 9. Showing a tag literally
 

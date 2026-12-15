@@ -3,13 +3,13 @@ keywords: iCTRL, ictrl, ictrl-phone-control, 手机控制, 控制手机, 操作�
 kind: recipe
 platform: ios,macos
 source: src/ios/Debug/DebugJSONRPC.swift, src/shared/manual/concepts/skills.md
-see_also: concepts/skills.md, cli/minis-bonjour.md, recipes/ios-dev-in-minis.md
+see_also: concepts/skills.md, cli/trio-bonjour.md, recipes/ios-dev-in-trio.md
 
-iCTRL (github.com/OpenMinis/iCtrl, a separate OpenMinis project, not part of Minis) is an XCUITest runner on the iPhone that serves a JSON-RPC 2.0 API on port 8200: tap, type, swipe, read the view tree, screenshot, launch apps. Minis drives it from the shell. Facts below come from the iCTRL README and the `ictrl-phone-control` SKILL.md; for how to drive the phone, read the skill, not this page.
+iCTRL (github.com/OpenMinis/iCtrl, a separate Trio project, not part of Trio) is an XCUITest runner on the iPhone that serves a JSON-RPC 2.0 API on port 8200: tap, type, swipe, read the view tree, screenshot, launch apps. Trio drives it from the shell. Facts below come from the iCTRL README and the `ictrl-phone-control` SKILL.md; for how to drive the phone, read the skill, not this page.
 
 ## 怎么用 / driving it (model)
-- The full operating manual is served by the runner itself, no pairing: `curl -s http://127.0.0.1:8200/skill` (method list: `/schema`). If the skill is installed, it is `/var/minis/skills/ictrl-phone-control/SKILL.md` (`ls /var/minis/skills`). It is not in the MinisSkills repository.
-- Inside Minis use the static CLI from the device: `wget -qO ictrl http://127.0.0.1:8200/skill/clients/cli; wget -qO ictrl.sh http://127.0.0.1:8200/skill/clients/cli.sh; sh ictrl.sh pair`, then `sh ictrl.sh call device_info`. Run it through `sh ictrl.sh` (files arrive without the exec bit).
+- The full operating manual is served by the runner itself, no pairing: `curl -s http://127.0.0.1:8200/skill` (method list: `/schema`). If the skill is installed, it is `/var/trio/skills/ictrl-phone-control/SKILL.md` (`ls /var/trio/skills`). It is not in the TrioSkills repository.
+- Inside Trio use the static CLI from the device: `wget -qO ictrl http://127.0.0.1:8200/skill/clients/cli; wget -qO ictrl.sh http://127.0.0.1:8200/skill/clients/cli.sh; sh ictrl.sh pair`, then `sh ictrl.sh call device_info`. Run it through `sh ictrl.sh` (files arrive without the exec bit).
 - Pairing: the phone shows a pairing notification; the user long-presses it → ✅ Allow (phone unlocked). The key is cached and expires only after 30 days unused; pair again only when a call returns 401.
 - Not reachable (`/schema` gives no answer): the runner is not running, or it stopped (see below). Every request is encrypted; there is no plain HTTP path.
 <!--@platform macos-->
@@ -37,7 +37,7 @@ iCTRL (github.com/OpenMinis/iCtrl, a separate OpenMinis project, not part of Min
 - iCTRL 打开就闪退 / 闪退无反应
 - iCTRL 隔几天打开闪退,是不是 7 天限制
 - 重启手机后 iCTRL 用不了了
-- 装了 iCTRL 之后怎么让 Minis 控制手机 / 端口是多少
+- 装了 iCTRL 之后怎么让 Trio 控制手机 / 端口是多少
 - 配对文件选不中 / 导入不了
 - xctest 没有界面
 - 能不能放进 LiveContainer 里用

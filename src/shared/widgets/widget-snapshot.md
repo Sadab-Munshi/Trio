@@ -1,4 +1,4 @@
-# Minis 桌面小组件：两端共享规范 v1
+# Trio 桌面小组件：两端共享规范 v1
 
 两端 worker 共同遵守。实施时放入仓库 `src/shared/widgets/widget-snapshot.md`。
 背景与证据见 `PLAN.md`（同目录）。
@@ -19,8 +19,8 @@
 | V3 | 已撤销（负责人 2026-11-15 决定整体撤掉，两端都不做） |
 
 ## 3. 深链接（两端已有，直接复用）
-- 打开会话：`minis://sessions/<id>`（iOS 规范写法；Android 解析 `minis://session/<id>`，`DeepLinkHandler.kt:124`，两种写法 iOS 都接受）。**Android 的 widget 用 `minis://session/<id>`，iOS 用 `minis://sessions/<id>`。**
-- 新对话 `minis://action/new_chat`；语音 `minis://action/voice_chat`；拍照 `minis://action/camera_chat`。
+- 打开会话：`trio://sessions/<id>`（iOS 规范写法；Android 解析 `trio://session/<id>`，`DeepLinkHandler.kt:124`，两种写法 iOS 都接受）。**Android 的 widget 用 `trio://session/<id>`，iOS 用 `trio://sessions/<id>`。**
+- 新对话 `trio://action/new_chat`；语音 `trio://action/voice_chat`；拍照 `trio://action/camera_chat`。
 
 ## 4. 快照 JSON（字段两端一致）
 ```json
@@ -69,7 +69,7 @@
 ## 5. 隐私
 - 主屏：显示标题 + 摘要。锁屏（iOS accessory）：默认只显示数量。
 - 设置里加全局开关「小组件隐藏对话内容」，两端都做，默认关。
-- iOS 快照文件写到 App Group `group.com.openminis.app`，**文件保护必须显式设为 `completeUntilFirstUserAuthentication`，禁用 `NSFileProtectionComplete`**。
+- iOS 快照文件写到 App Group `group.com.sadabmunshi.trio`，**文件保护必须显式设为 `completeUntilFirstUserAuthentication`，禁用 `NSFileProtectionComplete`**。
 
 ## 6. 刷新
 - 触发：新消息写入、回复结束、回前台、置顶/删除/重命名、设置变更。
@@ -117,4 +117,4 @@ V3（已撤销）的一切、徽章、价格估算、Windows 与 macOS、动画�
 
 ## 11. 各端关键约束（已核实）
 **Android**：RemoteViews + AppWidgetProvider + RemoteViewsService，不引入 Glance；minSdk 26、targetSdk 35；Room 当前版本 18，V1 不改表；读库用 `AppDatabase.getInstance`，新增限量窄列查询；清单无 `android:process`；排除子会话。
-**iOS**：往现有 `AgentWidgetExtension`（`ios/AgentWidget/`，Deployment 16.2）的 `AgentWidgetBundle` 里加 Widget；不新增 target，不改 entitlements；主 App 写快照到 App Group；不迁移 `minis.db`；触发点用 `.sessionDidUpdate/.sessionDidCreate/.sessionAgentLoopDidEnd` 与进入前台。
+**iOS**：往现有 `AgentWidgetExtension`（`ios/AgentWidget/`，Deployment 16.2）的 `AgentWidgetBundle` 里加 Widget；不新增 target，不改 entitlements；主 App 写快照到 App Group；不迁移 `trio.db`；触发点用 `.sessionDidUpdate/.sessionDidCreate/.sessionAgentLoopDidEnd` 与进入前台。
