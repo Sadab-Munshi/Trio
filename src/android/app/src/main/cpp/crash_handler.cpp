@@ -1,6 +1,6 @@
 // T283 — native crash → file (NDK signal handler).
 //
-// Registered at app startup from MinisApp.onCreate via JNI. Catches
+// Registered at app startup from TrioApp.onCreate via JNI. Catches
 // fatal signals raised inside JNI / proot / pty_bridge / any other
 // native code, writes a one-shot text report to the configured logs
 // dir, then hands the signal to the handler that was installed before
@@ -51,7 +51,7 @@
 #include <unwind.h>
 #include <dlfcn.h>
 
-#define LOG_TAG "MinisCrashHandler"
+#define LOG_TAG "TrioCrashHandler"
 
 // Plenty of headroom for "<logs_dir>/native-crash-YYYY-MM-DD_HH-MM-SS.log".
 static char g_log_dir[512] = {0};
@@ -184,7 +184,7 @@ static void write_backtrace(int fd) {
     }
 }
 
-// ── [OpenMinis#363] Abort message capture ───────────────────────────────
+// ── [Trio#363] Abort message capture ───────────────────────────────
 //
 // For a SIGABRT the single most useful field is the message the aborting
 // code passed to abort — "Scudo ERROR: invalid chunk state", a libc
@@ -234,7 +234,7 @@ static volatile sig_atomic_t g_abort_msg_set = 0;
 // not strictly required to", and __android_log_assert() aborts on its own
 // after the aborter returns. Calling abort() here would risk a second abort
 // on paths where it does not.
-static void minis_aborter(const char* msg) {
+static void trio_aborter(const char* msg) {
     if (msg != nullptr && g_abort_msg_set == 0) {
         size_t i = 0;
         for (; i < sizeof(g_abort_msg) - 1 && msg[i] != '\0'; i++) {
@@ -248,7 +248,7 @@ static void minis_aborter(const char* msg) {
 // bionic's `struct abort_msg_t { size_t size; char msg[0]; }`. Declared
 // locally rather than included: it is private to bionic and this is a
 // deliberate, guarded read of a non-public global.
-struct minis_abort_msg_t {
+struct trio_abort_msg_t {
     size_t size;
     char msg[0];
 };
@@ -260,10 +260,10 @@ static const char* read_bionic_abort_message() {
     // address; dereference once to get the block.
     void* sym = dlsym(RTLD_DEFAULT, "__abort_message");
     if (sym == nullptr) return nullptr;
-    minis_abort_msg_t* const* slot =
-        reinterpret_cast<minis_abort_msg_t* const*>(sym);
+    trio_abort_msg_t* const* slot =
+        reinterpret_cast<trio_abort_msg_t* const*>(sym);
     if (slot == nullptr) return nullptr;
-    const minis_abort_msg_t* block = *slot;
+    const trio_abort_msg_t* block = *slot;
     if (block == nullptr) return nullptr;
     // `size` counts the header plus the NUL-terminated text. Anything
     // outside a sane range means the layout is not what we assumed —
@@ -501,9 +501,9 @@ static void crash_signal_handler(int sig, siginfo_t* info, void* ctx) {
     //
     // It mis-reported exactly the cases the comment above promises to answer —
     // a "Jit thread pool" or "RenderThread" abort was filed as
-    // "m.openminis.app". A user report of a SIGABRT on TID 19937 of PID 17499
+    // "m.trio.app". A user report of a SIGABRT on TID 19937 of PID 17499
     // (so definitively not the main thread) still carried Thread:
-    // "m.openminis.app", which sends triage looking at the UI thread for a
+    // "m.trio.app", which sends triage looking at the UI thread for a
     // crash that happened somewhere else entirely.
     //
     // openat on the per-thread path is just as async-signal-safe; the tid is
@@ -551,7 +551,7 @@ static void crash_signal_handler(int sig, siginfo_t* info, void* ctx) {
     int n;
     if (addr_is_fault) {
         n = snprintf(buf, sizeof(buf),
-            "=== Minis Native Crash ===\n"
+            "=== Trio Native Crash ===\n"
             "Time: %04d-%02d-%02dT%02d:%02d:%02d%c%02ld:%02ld (epoch %lld)\n"
             "Signal: %d (%s)\n"
             "si_code: %d\n"
@@ -568,7 +568,7 @@ static void crash_signal_handler(int sig, siginfo_t* info, void* ctx) {
             getpid(), tid, comm);
     } else {
         n = snprintf(buf, sizeof(buf),
-            "=== Minis Native Crash ===\n"
+            "=== Trio Native Crash ===\n"
             "Time: %04d-%02d-%02dT%02d:%02d:%02d%c%02ld:%02ld (epoch %lld)\n"
             "Signal: %d (%s)\n"
             "si_code: %d (%s)\n"
@@ -605,7 +605,7 @@ static void crash_signal_handler(int sig, siginfo_t* info, void* ctx) {
     // unwinder below, neither of which is async-signal-safe.
     const int maps_at_crash = write_resource_counts(fd);
 
-    // [OpenMinis#363] The abort message, for the signal class where it is
+    // [Trio#363] The abort message, for the signal class where it is
     // the whole answer. Written AFTER the summary for the same reason the
     // backtrace is: dlsym() is not async-signal-safe, so a fault or hang
     // inside it can cost at most this section, never the report above it.
@@ -677,7 +677,7 @@ static void crash_signal_handler(int sig, siginfo_t* info, void* ctx) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_openminis_app_crash_NativeCrashHandler_nativeInstall(
+Java_com_sadabmunshi_trio_crash_NativeCrashHandler_nativeInstall(
         JNIEnv* env, jobject /*thiz*/, jstring jLogDir) {
     if (jLogDir == nullptr) return;
     const char* dir = env->GetStringUTFChars(jLogDir, nullptr);
@@ -712,7 +712,7 @@ Java_com_openminis_app_crash_NativeCrashHandler_nativeInstall(
         }
     }
 
-    // [OpenMinis#363] Hook the liblog aborter first, so a LOG_ALWAYS_FATAL
+    // [Trio#363] Hook the liblog aborter first, so a LOG_ALWAYS_FATAL
     // between here and the sigaction() calls below is still captured.
     //
     // Resolved at runtime: minSdk is 26 and the symbol is
@@ -722,7 +722,7 @@ Java_com_openminis_app_crash_NativeCrashHandler_nativeInstall(
     using set_aborter_fn = void (*)(void (*)(const char*));
     if (auto set_aborter =
             reinterpret_cast<set_aborter_fn>(dlsym(RTLD_DEFAULT, "__android_log_set_aborter"))) {
-        set_aborter(minis_aborter);
+        set_aborter(trio_aborter);
     }
 
     struct sigaction sa{};

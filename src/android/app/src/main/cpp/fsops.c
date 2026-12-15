@@ -18,7 +18,7 @@
 // 0, or -errno. -ENOSYS / -EINVAL: this kernel or file system cannot do it,
 // and the caller falls back on another way that does not replace either.
 JNIEXPORT jint JNICALL
-Java_com_openminis_app_fileguard_TrashNative_renameNoReplace(JNIEnv *env, jclass clazz, jstring from, jstring to) {
+Java_com_sadabmunshi_trio_fileguard_TrashNative_renameNoReplace(JNIEnv *env, jclass clazz, jstring from, jstring to) {
     (void) clazz;
     if (from == NULL || to == NULL) return -EINVAL;
     const char *from_path = (*env)->GetStringUTFChars(env, from, NULL);

@@ -37,7 +37,7 @@
 # recognised. Names only - these classes are still shrunk and optimised.
 -keepnames class kotlinx.coroutines.**
 -keepnames class kotlin.**
--keepnames class com.openminis.app.logging.**
+-keepnames class com.sadabmunshi.trio.logging.**
 -keepnames class okio.**
 -keepnames class okhttp3.**
 -keepnames class androidx.room.**

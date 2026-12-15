@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(minis_native CXX C)
+project(trio_native CXX C)
 
 add_library(pty_bridge SHARED pty_bridge.c)
 
@@ -7,7 +7,7 @@ add_library(pty_bridge SHARED pty_bridge.c)
 # Separate library so loadLibrary() can pull it in independently of
 # pty_bridge — the crash handler must be installed before any other
 # native lib has a chance to fault.
-add_library(minis_crash_handler SHARED crash_handler.cpp)
+add_library(trio_crash_handler SHARED crash_handler.cpp)
 
 # [T-android-text-segmenter] CppJieba JNI bridge for TextSegmenter's Chinese
 # path. cppjieba is header-only (no static lib to build); this version vendors
@@ -20,9 +20,9 @@ target_include_directories(jieba_jni PRIVATE
 
 # [FEAT-261121-07] renameat2(RENAME_NOREPLACE) for the Trash's restore: a
 # rename that never replaces. No dependencies.
-add_library(minis_fsops SHARED fsops.c)
+add_library(trio_fsops SHARED fsops.c)
 
 find_library(log-lib log)
 target_link_libraries(pty_bridge ${log-lib})
-target_link_libraries(minis_crash_handler ${log-lib})
+target_link_libraries(trio_crash_handler ${log-lib})
 target_link_libraries(jieba_jni ${log-lib})
