@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +38,7 @@ import com.sadabmunshi.trio.R
 import com.sadabmunshi.trio.ui.components.openExternalUrl
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onOpenSourceLicenses: () -> Unit) {
     val context = LocalContext.current
     val tileBlue = Color(0xFF007AFF)
 
@@ -127,6 +128,12 @@ fun AboutScreen(onBack: () -> Unit) {
                 // nothing wraps Settings, so the row used to be a dead tap.
                 onClick = { openExternalUrl(context, "https://github.com/Sadab-Munshi/Trio") },
                 trailing = { ExternalLinkIcon() },
+            )
+            SettingsRow(
+                icon = Icons.Outlined.Description,
+                iconColor = tileBlue,
+                title = stringResource(R.string.about_open_source_licenses),
+                onClick = onOpenSourceLicenses,
                 showDivider = false,
             )
         }

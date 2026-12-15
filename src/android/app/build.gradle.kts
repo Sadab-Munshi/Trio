@@ -341,9 +341,16 @@ val copyBashismRules by tasks.registering(Copy::class) {
     }
     into(layout.projectDirectory.dir("src/main/assets/bashism"))
 }
+// [T-android-open-source-licenses] Copy the canonical root notices into the
+// APK at build time; the repository files remain the single source of truth.
+val copyOpenSourceLicenseAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("../../LICENSE"))
+    from(rootProject.file("../../THIRD_PARTY_LICENSES.md"))
+    into(layout.projectDirectory.dir("src/main/assets/open-source-licenses"))
+}
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
-    .configureEach { dependsOn(copyBashismRules) }
-tasks.named("preBuild") { dependsOn(copyBashismRules) }
+    .configureEach { dependsOn(copyBashismRules, copyOpenSourceLicenseAssets) }
+tasks.named("preBuild") { dependsOn(copyBashismRules, copyOpenSourceLicenseAssets) }
 
 // [T-android-debugserver-skill] Stage the debug-server skill + an Android
 // reference client into the DEBUG-ONLY asset source set, so the debug server

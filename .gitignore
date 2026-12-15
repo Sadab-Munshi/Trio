@@ -55,6 +55,8 @@ deps/alpine/
 
 src-bak/
 src/android/app/src/main/assets/bashism/
+# Root legal notices are copied into the APK at build time.
+src/android/app/src/main/assets/open-source-licenses/
 
 # Python bytecode from the test/build scripts
 __pycache__/

@@ -39,6 +39,7 @@ import com.sadabmunshi.trio.data.repository.ProviderRepository
 import com.sadabmunshi.trio.ui.chat.ChatScreen
 import com.sadabmunshi.trio.ui.sessions.SessionListScreen
 import com.sadabmunshi.trio.ui.settings.AboutScreen
+import com.sadabmunshi.trio.ui.settings.OpenSourceLicensesScreen
 import com.sadabmunshi.trio.ui.settings.AddAgentLoopGroupsScreen
 import com.sadabmunshi.trio.ui.settings.AddAgentLoopModelsScreen
 import com.sadabmunshi.trio.ui.settings.AddCustomModelScreen
@@ -219,6 +220,7 @@ object Routes {
     const val APPEARANCE = "appearance"
     const val BACKGROUND = "background"
     const val ABOUT = "about"
+    const val OPEN_SOURCE_LICENSES = "open_source_licenses"
     /** [FEAT-261115-03] One Settings section another module registered: trio://settings/ext/<id>. */
     const val SETTINGS_EXTENSION = "settings_ext/{extId}"
     fun settingsExtension(id: String) = "settings_ext/${android.net.Uri.encode(id)}"
@@ -1647,7 +1649,14 @@ fun AppNavigation(
         }
 
         composable(Routes.ABOUT) {
-            AboutScreen(onBack = { navController.safePopBackStack() })
+            AboutScreen(
+                onBack = { navController.safePopBackStack() },
+                onOpenSourceLicenses = { navController.safeNavigate(Routes.OPEN_SOURCE_LICENSES) },
+            )
+        }
+
+        composable(Routes.OPEN_SOURCE_LICENSES) {
+            OpenSourceLicensesScreen(onBack = { navController.safePopBackStack() })
         }
 
         // [FEAT-261115-03] A registered extension section on its own page. The
