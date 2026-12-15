@@ -502,7 +502,7 @@ class MainActivity : ComponentActivity() {
 
         // [TrioAuth] Only after the database/safe-mode gates: auth callback
         // exchange needs the encrypted session store and must not bypass the
-        // existing startup protections. Normal minis:// links are untouched.
+        // existing startup protections. Other deep links are untouched.
         com.sadabmunshi.trio.auth.handleTrioAuthCallback(this, intent)
 
         // Parse deep link from launch intent. A real deep-link in the

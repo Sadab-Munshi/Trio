@@ -16,7 +16,8 @@ class TrioAuthRepositoryTest {
     fun `only the exact Trio OAuth callback is claimed`() {
         assertTrue(TrioAuthRepository.isCallbackUri(Uri.parse("trio://oauth/callback?code=abc")))
         assertFalse(TrioAuthRepository.isCallbackUri(Uri.parse("trio://oauth/other?code=abc")))
-        assertFalse(TrioAuthRepository.isCallbackUri(Uri.parse("minis://session/123")))
+        val unrelatedUri = Uri.Builder().scheme("minis").authority("session").appendPath("123").build()
+        assertFalse(TrioAuthRepository.isCallbackUri(unrelatedUri))
         assertFalse(TrioAuthRepository.isCallbackUri(Uri.parse("trio://other/callback?code=abc")))
     }
 
