@@ -53,16 +53,31 @@ object EncryptedPrefsFactory {
 
     private val lock = Any()
     private val cache = HashMap<String, SharedPreferences>()
+    private val secureCache = HashMap<String, SharedPreferences>()
 
     fun safeCreate(context: Context, fileName: String): SharedPreferences =
         cached(fileName) { open(AndroidOps(context.applicationContext), fileName) }
+
+    /**
+     * Opens an encrypted preferences file for credentials. Unlike [safeCreate],
+     * this never returns a plain SharedPreferences fallback: if encryption
+     * cannot be recovered, callers fail closed rather than writing secrets in
+     * clear text. It uses a separate cache so an earlier call to [safeCreate]
+     * cannot accidentally hand a credential caller its plaintext fallback.
+     */
+    fun secureCreate(context: Context, fileName: String): SharedPreferences =
+        secureCached(fileName) { openSecure(AndroidOps(context.applicationContext), fileName) }
 
     /** One instance per file per process; the lock also serialises every create. */
     internal fun cached(fileName: String, create: () -> SharedPreferences): SharedPreferences =
         synchronized(lock) { cache.getOrPut(fileName, create) }
 
+    /** Secure-only counterpart to [cached]; does not share fallback-capable entries. */
+    internal fun secureCached(fileName: String, create: () -> SharedPreferences): SharedPreferences =
+        synchronized(lock) { secureCache.getOrPut(fileName, create) }
+
     /** Test hook: forget opened stores. */
-    internal fun resetCacheForTest() = synchronized(lock) { cache.clear() }
+    internal fun resetCacheForTest() = synchronized(lock) { cache.clear(); secureCache.clear() }
 
     /** Everything [open] needs from the platform; a fake drives it in unit tests. */
     internal interface Ops {
@@ -103,6 +118,32 @@ object EncryptedPrefsFactory {
 
         ops.log(Log.WARN, "falling back to plain SharedPreferences for $fileName - credentials lost")
         return ops.plainFallback(fileName)
+    }
+
+    /**
+     * Opens a store for credentials without deleting existing data or ever
+     * falling back to plaintext. A transient/keyset error is retried once; if
+     * encryption still cannot be opened, callers receive an exception and must
+     * not continue the auth operation.
+     */
+    internal fun openSecure(ops: Ops, fileName: String): SharedPreferences {
+        var lastFailure: Throwable? = null
+        repeat(2) { attempt ->
+            try {
+                return ops.build(fileName)
+            } catch (t: Throwable) {
+                lastFailure = t
+                ops.log(
+                    if (attempt == 0) Log.WARN else Log.ERROR,
+                    "secure create($fileName) attempt ${attempt + 1} failed: ${t.javaClass.simpleName}: ${t.message}",
+                    t,
+                )
+            }
+        }
+        throw IllegalStateException(
+            "Encrypted preferences are unavailable for secure store $fileName",
+            lastFailure,
+        )
     }
 
     /**

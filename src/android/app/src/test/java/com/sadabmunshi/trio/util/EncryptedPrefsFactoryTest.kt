@@ -123,6 +123,29 @@ class EncryptedPrefsFactoryTest {
     }
 
     @Test
+    fun `secure open retries but never adopts plaintext or deletes data`() {
+        val ops = FakeOps(mutableMapOf("auth_sessions" to 2))
+        val failure = runCatching { EncryptedPrefsFactory.openSecure(ops, "auth_sessions") }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
+        assertEquals(listOf("auth_sessions", "auth_sessions"), ops.builds)
+        assertTrue(ops.discarded.isEmpty())
+        assertEquals(0, ops.masterKeyDeletes)
+        assertTrue(ops.adopted.isEmpty())
+    }
+
+    @Test
+    fun `secure cache is separate from fallback-capable cache`() {
+        var normalCreates = 0
+        var secureCreates = 0
+        val normal = EncryptedPrefsFactory.cached("auth_sessions") { normalCreates++; prefs("fallback") }
+        val secure = EncryptedPrefsFactory.secureCached("auth_sessions") { secureCreates++; prefs("encrypted") }
+        assertSame(prefs("fallback"), normal)
+        assertSame(prefs("encrypted"), secure)
+        assertEquals(1, normalCreates)
+        assertEquals(1, secureCreates)
+    }
+
+    @Test
     fun `each store is opened once per process however many callers ask`() {
         var creates = 0
         val first = EncryptedPrefsFactory.cached("oauth_prefs") { creates++; prefs("x") }
@@ -164,7 +187,7 @@ class EncryptedPrefsFactoryTest {
         for (f in ProductionSources.allKotlinFiles()) {
             if (f.name == "EncryptedPrefsFactory.kt") continue
             val src = f.readText()
-            for (m in Regex("""safeCreate\(\s*[\w.()]+\s*,\s*("([^"]+)"|(\w+))\s*\)""").findAll(src)) {
+            for (m in Regex("""(?:safeCreate|secureCreate)\(\s*[\w.()]+\s*,\s*("([^"]+)"|(\w+))\s*\)""").findAll(src)) {
                 val name = m.groupValues[2].ifEmpty {
                     val ident = m.groupValues[3]
                     Regex("""const val $ident\s*=\s*"([^"]+)"""").find(src)?.groupValues?.get(1)
@@ -173,7 +196,10 @@ class EncryptedPrefsFactoryTest {
                 names += name
             }
         }
-        assertTrue("found the stores: $names", names.containsAll(listOf("provider_secrets", "oauth_prefs")))
+        assertTrue(
+            "found the stores: $names",
+            names.containsAll(listOf("provider_secrets", "oauth_prefs", "supabase_auth_secrets")),
+        )
         val xmlDir = File(ProductionSources.mainRoot(), "../../../../res/xml")
         for (rules in listOf("backup_rules.xml", "data_extraction_rules.xml")) {
             val xml = File(xmlDir, rules).readText()

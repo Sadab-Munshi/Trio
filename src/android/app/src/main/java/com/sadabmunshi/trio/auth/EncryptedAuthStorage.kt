@@ -1,0 +1,75 @@
+package com.sadabmunshi.trio.auth
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.sadabmunshi.trio.util.EncryptedPrefsFactory
+import io.github.jan.supabase.auth.CodeVerifierCache
+import io.github.jan.supabase.auth.SessionManager
+import io.github.jan.supabase.auth.user.UserSession
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * Encrypted persistence for Supabase sessions and PKCE verifiers.
+ *
+ * Both values are bearer credentials. This class deliberately uses the
+ * fail-closed EncryptedPrefsFactory entry point, not its legacy plaintext
+ * fallback, and checks synchronous writes before reporting success to Supabase.
+ */
+class EncryptedAuthStorage internal constructor(
+    private val preferences: SharedPreferences,
+) : SessionManager, CodeVerifierCache {
+
+    constructor(context: Context) : this(
+        EncryptedPrefsFactory.secureCreate(context.applicationContext, PREFS_FILE),
+    )
+
+    override suspend fun saveSession(session: UserSession) {
+        val encoded = json.encodeToString(UserSession.serializer(), session)
+        check(preferences.edit().putString(SESSION_KEY, encoded).commit()) {
+            "Could not persist the encrypted Supabase session"
+        }
+    }
+
+    override suspend fun loadSession(): UserSession? {
+        val encoded = preferences.getString(SESSION_KEY, null) ?: return null
+        return try {
+            json.decodeFromString(UserSession.serializer(), encoded)
+        } catch (failure: Exception) {
+            // Do not silently treat a corrupt encrypted credential as an absent
+            // session: that would hide storage/serialization failures and could
+            // leave callers believing a login succeeded.
+            throw IllegalStateException("Could not read the encrypted Supabase session", failure)
+        }
+    }
+
+    override suspend fun deleteSession() {
+        check(preferences.edit().remove(SESSION_KEY).commit()) {
+            "Could not remove the encrypted Supabase session"
+        }
+    }
+
+    override suspend fun saveCodeVerifier(codeVerifier: String) {
+        check(preferences.edit().putString(CODE_VERIFIER_KEY, codeVerifier).commit()) {
+            "Could not persist the encrypted Supabase PKCE verifier"
+        }
+    }
+
+    override suspend fun loadCodeVerifier(): String? =
+        preferences.getString(CODE_VERIFIER_KEY, null)
+
+    override suspend fun deleteCodeVerifier() {
+        check(preferences.edit().remove(CODE_VERIFIER_KEY).commit()) {
+            "Could not remove the encrypted Supabase PKCE verifier"
+        }
+    }
+
+    private companion object {
+        const val PREFS_FILE = "supabase_auth_secrets"
+        const val SESSION_KEY = "auth_session"
+        const val CODE_VERIFIER_KEY = "pkce_code_verifier"
+
+        val json = Json { ignoreUnknownKeys = true }
+    }
+}

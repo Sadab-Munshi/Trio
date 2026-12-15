@@ -4,7 +4,7 @@
      Their Tink keysets are wrapped by an AndroidKeystore key, which is never
      backed up: a restored copy can only fail to decrypt on the new install,
      and the fallbacks hold secrets in plain text. Every store opened through
-     EncryptedPrefsFactory.safeCreate must be listed here
+     EncryptedPrefsFactory.safeCreate or .secureCreate must be listed here
      (EncryptedPrefsBackupRulesTest enforces it). -->
 <data-extraction-rules>
     <cloud-backup>
@@ -22,6 +22,8 @@
         <exclude domain="sharedpref" path="backup_rclone_secrets_plain_fallback.xml" />
         <exclude domain="sharedpref" path="trio_network_secrets.xml" />
         <exclude domain="sharedpref" path="trio_network_secrets_plain_fallback.xml" />
+        <exclude domain="sharedpref" path="supabase_auth_secrets.xml" />
+        <exclude domain="sharedpref" path="supabase_auth_secrets_plain_fallback.xml" />
         <!-- [FIX-261031-12] proot_compat.xml (ProotCompatMode): a decision
              about this device's kernel, wrong on another device. -->
         <exclude domain="sharedpref" path="proot_compat.xml" />
@@ -48,6 +50,8 @@
         <exclude domain="sharedpref" path="backup_rclone_secrets_plain_fallback.xml" />
         <exclude domain="sharedpref" path="trio_network_secrets.xml" />
         <exclude domain="sharedpref" path="trio_network_secrets_plain_fallback.xml" />
+        <exclude domain="sharedpref" path="supabase_auth_secrets.xml" />
+        <exclude domain="sharedpref" path="supabase_auth_secrets_plain_fallback.xml" />
         <!-- [FIX-261031-12] proot_compat.xml: see cloud-backup. -->
         <exclude domain="sharedpref" path="proot_compat.xml" />
         <exclude domain="sharedpref" path="a11y_recovery.xml" />
