@@ -114,12 +114,7 @@ jobs:
             go install "golang.org/x/mobile/cmd/gomobile@${GOMOBILE_VERSION}"
             go install "golang.org/x/mobile/cmd/gobind@${GOMOBILE_VERSION}"
           } 2>&1 | tee ci-logs/install-gomobile.log
-
-      - name: Initialize gomobile for Android
-        shell: bash
-        run: |
-          set -euo pipefail
-          gomobile init 2>&1 | tee ci-logs/gomobile-init.log
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Build PRoot for Android
         shell: bash
@@ -375,13 +370,7 @@ jobs:
             go install "golang.org/x/mobile/cmd/gomobile@${GOMOBILE_VERSION}"
             go install "golang.org/x/mobile/cmd/gobind@${GOMOBILE_VERSION}"
           } 2>&1 | tee ci-logs/install-gomobile-fallback.log
-
-      - name: Initialize gomobile if rclone AAR is missing
-        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gomobile init 2>&1 | tee ci-logs/gomobile-init-fallback.log
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Build rclone AAR if APK build did not produce one
         if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
