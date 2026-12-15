@@ -46,4 +46,12 @@
     <string name="trio_profile_check_failed_body">Trio could not safely verify your profile. Check your connection and try again.</string>
     <string name="trio_profile_offline_title">Connect to finish account setup</string>
     <string name="trio_profile_offline_body">This account has not completed onboarding on this device yet. Connect to the internet and try again.</string>
+    <string name="trio_launch_checks_loading">Checking app requirements…</string>
+    <string name="trio_launch_checks_failed_title">Launch checks could not be completed</string>
+    <string name="trio_launch_checks_failed_body">Trio could not safely verify the launch requirements. Check your connection and try again.</string>
+    <string name="trio_update_required_title">Update Trio to continue</string>
+    <string name="trio_update_required_body">This account requires Trio version %1$s or newer.</string>
+    <string name="trio_update_required_action">View available releases</string>
+    <string name="trio_user_suspended_title">Account suspended</string>
+    <string name="trio_user_suspended_body">This Trio account is suspended. Contact support if you think this is a mistake.</string>
 </resources>

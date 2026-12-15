@@ -6,10 +6,13 @@ import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.network.NetworkHttp
 import com.sadabmunshi.trio.util.EncryptedPrefsFactory
 import java.io.IOException
+import java.math.BigInteger
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -17,6 +20,10 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
@@ -50,6 +57,32 @@ internal sealed interface ProfileFetchResult {
     data object Offline : ProfileFetchResult
 }
 
+/** The app_config row cached between launches. */
+@Serializable
+data class AppConfigRecord(
+    val id: Int = 1,
+    @SerialName("chat_model") val chatModel: String = "",
+    @SerialName("agent_model") val agentModel: String = "",
+    @SerialName("fallback_models") val fallbackModels: JsonElement = JsonArray(emptyList()),
+    @SerialName("min_app_version") val minAppVersion: String = DEFAULT_MIN_APP_VERSION,
+    @SerialName("proxy_enabled") val proxyEnabled: Boolean = true,
+    @SerialName("default_daily_request_limit") val defaultDailyRequestLimit: Int = 100,
+    @SerialName("default_daily_token_limit") val defaultDailyTokenLimit: Long = 500_000,
+    @SerialName("enabled_connectors") val enabledConnectors: JsonElement = JsonArray(emptyList()),
+    @SerialName("updated_at") val updatedAt: String? = null,
+) {
+    companion object {
+        const val DEFAULT_MIN_APP_VERSION = "0.1.0"
+        val DEFAULT = AppConfigRecord()
+    }
+}
+
+internal data class LaunchCheckResult(
+    val config: AppConfigRecord,
+    val quotaStatus: String?,
+    val suspensionReason: String?,
+)
+
 @Serializable
 private data class UserProfileUpsert(
     @SerialName("user_id") val userId: String,
@@ -67,9 +100,19 @@ private data class LastSeenPatch(
     @SerialName("last_seen_at") val lastSeenAt: String,
 )
 
+@Serializable
+private data class QuotaResponse(
+    val status: String? = null,
+)
+
+@Serializable
+private data class UserAdminStateResponse(
+    val reason: String? = null,
+)
+
 /**
- * Direct, authenticated PostgREST access for profile sync.
- * Onboarding completion is cached in the existing fail-closed encrypted preferences.
+ * Direct, authenticated PostgREST access for profile sync and app launch data.
+ * Completion/config caches use the existing fail-closed encrypted preferences.
  * No tokens, email addresses, or user IDs are logged.
  */
 class ProfileAndConfigRepository internal constructor(
@@ -169,6 +212,87 @@ class ProfileAndConfigRepository internal constructor(
         profile
     }
 
+    /** Fetches app_config and the per-user quota RPC concurrently after sign-in. */
+    internal suspend fun fetchLaunchChecks(
+        userId: String,
+        accessToken: String,
+    ): LaunchCheckResult = coroutineScope {
+        requireUserId(userId)
+        requireAccessToken(accessToken)
+        val config = async { fetchAppConfig(accessToken) }
+        val quota = async { fetchQuota(accessToken) }
+        val appConfig = config.await()
+        val quotaRow = quota.await()
+        val suspensionReason = if (quotaRow?.status.equals("suspended", ignoreCase = true)) {
+            fetchSuspensionReason(userId, accessToken)
+        } else {
+            null
+        }
+        LaunchCheckResult(
+            config = appConfig,
+            quotaStatus = quotaRow?.status,
+            suspensionReason = suspensionReason,
+        )
+    }
+
+    private suspend fun fetchAppConfig(accessToken: String): AppConfigRecord =
+        withContext(Dispatchers.IO) {
+            try {
+                val url = restUrl("app_config").newBuilder()
+                    .addQueryParameter("id", "eq.1")
+                    .addQueryParameter("select", "*")
+                    .build()
+                val rows = decodeAppConfigRows(
+                    execute(authorizedRequest(url, accessToken).get().build()),
+                )
+                val remote = rows.firstOrNull()
+                    ?.takeIf { it.id == 1 && NumericSemVer.isValid(it.minAppVersion) }
+                    ?: return@withContext cachedOrDefaultConfig()
+                runCatching {
+                    preferences.edit()
+                        .putString(KEY_APP_CONFIG_CACHE, json.encodeToString(AppConfigRecord.serializer(), remote))
+                        .commit()
+                }
+                remote
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                cachedOrDefaultConfig()
+            }
+        }
+
+    private suspend fun fetchQuota(accessToken: String): QuotaResponse? =
+        withContext(Dispatchers.IO) {
+            try {
+                val request = authorizedRequest(restUrl("rpc", "get_my_quota"), accessToken)
+                    .header("Content-Type", JSON_MEDIA_TYPE.toString())
+                    .post("{}".toRequestBody(JSON_MEDIA_TYPE))
+                    .build()
+                decodeQuota(execute(request))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+    private suspend fun fetchSuspensionReason(userId: String, accessToken: String): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                val url = restUrl("user_admin_state").newBuilder()
+                    .addQueryParameter("user_id", "eq.$userId")
+                    .addQueryParameter("select", "reason")
+                    .build()
+                decodeAdminStateRows(
+                    execute(authorizedRequest(url, accessToken).get().build()),
+                ).firstOrNull()?.reason?.takeIf(String::isNotBlank)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        }
+
     /** A best-effort patch; the request runs on OkHttp's dispatcher and never delays launch. */
     private fun updateLastSeenQuietly(userId: String, accessToken: String) {
         try {
@@ -196,6 +320,15 @@ class ProfileAndConfigRepository internal constructor(
         }
     }
 
+    private fun cachedOrDefaultConfig(): AppConfigRecord = try {
+        preferences.getString(KEY_APP_CONFIG_CACHE, null)
+            ?.let { json.decodeFromString(AppConfigRecord.serializer(), it) }
+            ?.takeIf { it.id == 1 && NumericSemVer.isValid(it.minAppVersion) }
+            ?: AppConfigRecord.DEFAULT
+    } catch (_: Exception) {
+        AppConfigRecord.DEFAULT
+    }
+
     private fun setOnboardingCompletion(userId: String, complete: Boolean) {
         runCatching {
             preferences.edit()
@@ -211,7 +344,7 @@ class ProfileAndConfigRepository internal constructor(
         val builder = projectEndpoint.newBuilder()
             .addPathSegment("rest")
             .addPathSegment("v1")
-        path.forEach(builder::addPathSegment)
+        path.forEach { segment -> builder.addPathSegment(segment) }
         return builder.build()
     }
 
@@ -230,10 +363,11 @@ class ProfileAndConfigRepository internal constructor(
         return response.body?.string().orEmpty()
     }
 
-    private class PostgrestFailure(val statusCode: Int) : Exception("PostgREST request failed ($statusCode)")
+    private class PostgrestFailure(statusCode: Int) : Exception("PostgREST request failed ($statusCode)")
 
     private companion object {
         const val PREFS_FILE = "supabase_profile_config_cache"
+        const val KEY_APP_CONFIG_CACHE = "latest_app_config"
         const val COMPLETED_ONBOARDING_PREFIX = "onboarding_complete:"
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -268,5 +402,89 @@ class ProfileAndConfigRepository internal constructor(
         private fun decodeProfileRows(body: String): List<UserProfileRecord> =
             json.decodeFromString(ListSerializer(UserProfileRecord.serializer()), body)
 
+        private fun decodeAppConfigRows(body: String): List<AppConfigRecord> =
+            json.decodeFromString(ListSerializer(AppConfigRecord.serializer()), body)
+
+        private fun decodeQuota(body: String): QuotaResponse? {
+            val value = json.parseToJsonElement(body)
+            return when (value) {
+                is JsonArray -> value.firstOrNull()?.let { json.decodeFromJsonElement<QuotaResponse>(it) }
+                is JsonObject -> json.decodeFromJsonElement<QuotaResponse>(value)
+                else -> null
+            }
+        }
+
+        private fun decodeAdminStateRows(body: String): List<UserAdminStateResponse> =
+            json.decodeFromString(ListSerializer(UserAdminStateResponse.serializer()), body)
+    }
+}
+
+/** Strict numeric SemVer comparison used for the mandatory app minimum. */
+internal object NumericSemVer {
+    private val pattern = Regex(
+        "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)" +
+            "(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?" +
+            "(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+    )
+
+    private data class Version(
+        val major: BigInteger,
+        val minor: BigInteger,
+        val patch: BigInteger,
+        val prerelease: List<String>?,
+    )
+
+    fun isValid(value: String): Boolean = parse(value) != null
+
+    fun isBelowMinimum(installed: String, minimum: String): Boolean {
+        val installedVersion = parse(installed) ?: return false
+        val minimumVersion = parse(minimum) ?: return false
+        return compare(installedVersion, minimumVersion) < 0
+    }
+
+    internal fun compare(left: String, right: String): Int? {
+        val leftVersion = parse(left) ?: return null
+        val rightVersion = parse(right) ?: return null
+        return compare(leftVersion, rightVersion)
+    }
+
+    private fun compare(left: Version, right: Version): Int {
+        left.major.compareTo(right.major).takeIf { it != 0 }?.let { return it }
+        left.minor.compareTo(right.minor).takeIf { it != 0 }?.let { return it }
+        left.patch.compareTo(right.patch).takeIf { it != 0 }?.let { return it }
+
+        val leftPre = left.prerelease
+        val rightPre = right.prerelease
+        if (leftPre == null && rightPre == null) return 0
+        if (leftPre == null) return 1
+        if (rightPre == null) return -1
+        for (index in 0 until minOf(leftPre.size, rightPre.size)) {
+            val leftPart = leftPre[index]
+            val rightPart = rightPre[index]
+            val leftNumber = leftPart.takeIf { part -> part.all { it in '0'..'9' } }?.toBigIntegerOrNull()
+            val rightNumber = rightPart.takeIf { part -> part.all { it in '0'..'9' } }?.toBigIntegerOrNull()
+            val comparison = when {
+                leftNumber != null && rightNumber != null -> leftNumber.compareTo(rightNumber)
+                leftNumber != null -> -1
+                rightNumber != null -> 1
+                else -> leftPart.compareTo(rightPart)
+            }
+            if (comparison != 0) return comparison
+        }
+        return leftPre.size.compareTo(rightPre.size)
+    }
+
+    private fun parse(raw: String): Version? {
+        val match = pattern.matchEntire(raw.trim()) ?: return null
+        val prerelease = match.groupValues[4].takeIf(String::isNotEmpty)?.split('.')
+        if (prerelease?.any { it.length > 1 && it.startsWith('0') && it.all { char -> char in '0'..'9' } } == true) {
+            return null
+        }
+        return Version(
+            major = match.groupValues[1].toBigIntegerOrNull() ?: return null,
+            minor = match.groupValues[2].toBigIntegerOrNull() ?: return null,
+            patch = match.groupValues[3].toBigIntegerOrNull() ?: return null,
+            prerelease = prerelease,
+        )
     }
 }

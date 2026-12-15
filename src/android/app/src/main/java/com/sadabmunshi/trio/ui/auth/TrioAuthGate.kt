@@ -42,7 +42,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.R
+import com.sadabmunshi.trio.auth.LaunchCheckResult
+import com.sadabmunshi.trio.auth.NumericSemVer
 import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
 import com.sadabmunshi.trio.auth.ProfileFetchResult
 import com.sadabmunshi.trio.auth.TrioAuthRepository
@@ -142,6 +145,12 @@ private sealed interface ProfileGateUiState {
     data object Failed : ProfileGateUiState
 }
 
+private sealed interface LaunchGateUiState {
+    data object Loading : LaunchGateUiState
+    data class Loaded(val result: LaunchCheckResult) : LaunchGateUiState
+    data object Failed : LaunchGateUiState
+}
+
 @Composable
 private fun AuthenticatedProfileGate(
     authRepository: TrioAuthRepository,
@@ -157,12 +166,14 @@ private fun AuthenticatedProfileGate(
     var initializationFailed by remember(context) { mutableStateOf(false) }
     var retryNumber by remember(userId) { mutableIntStateOf(0) }
     var profileState by remember(userId) { mutableStateOf<ProfileGateUiState>(ProfileGateUiState.Loading) }
+    var launchState by remember(userId) { mutableStateOf<LaunchGateUiState>(LaunchGateUiState.Loading) }
 
     LaunchedEffect(context, retryNumber) {
         profileRepository = null
         initializationFinished = false
         initializationFailed = false
         profileState = ProfileGateUiState.Loading
+        launchState = LaunchGateUiState.Loading
         try {
             profileRepository = withContext(Dispatchers.IO) { ProfileAndConfigRepository(context) }
         } catch (cancelled: CancellationException) {
@@ -177,6 +188,7 @@ private fun AuthenticatedProfileGate(
     LaunchedEffect(profileRepository, userId, accessToken) {
         val dataRepository = profileRepository ?: return@LaunchedEffect
         profileState = ProfileGateUiState.Loading
+        launchState = LaunchGateUiState.Loading
         launch {
             profileState = try {
                 ProfileGateUiState.Loaded(dataRepository.fetchProfile(userId, accessToken))
@@ -184,6 +196,15 @@ private fun AuthenticatedProfileGate(
                 throw cancelled
             } catch (_: Exception) {
                 ProfileGateUiState.Failed
+            }
+        }
+        launch {
+            launchState = try {
+                LaunchGateUiState.Loaded(dataRepository.fetchLaunchChecks(userId, accessToken))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                LaunchGateUiState.Failed
             }
         }
     }
@@ -216,7 +237,12 @@ private fun AuthenticatedProfileGate(
                 is ProfileFetchResult.Remote -> {
                     val profile = profileResult.profile
                     when {
-                        profile?.hasCompletedOnboarding() == true -> content()
+                        profile?.hasCompletedOnboarding() == true -> LaunchChecksGate(
+                            authRepository = authRepository,
+                            state = launchState,
+                            onRetry = retry,
+                            content = content,
+                        )
                         profile?.hasRecordedConsents() != true -> PrivacyConsentScreen(
                             authRepository = authRepository,
                             profileRepository = dataRepository,
@@ -243,7 +269,12 @@ private fun AuthenticatedProfileGate(
                         )
                     }
                 }
-                ProfileFetchResult.CachedComplete -> content()
+                ProfileFetchResult.CachedComplete -> LaunchChecksGate(
+                    authRepository = authRepository,
+                    state = launchState,
+                    onRetry = retry,
+                    content = content,
+                )
                 ProfileFetchResult.Offline -> AuthMessageScreen(
                     title = stringResource(R.string.trio_profile_offline_title),
                     body = stringResource(R.string.trio_profile_offline_body),
@@ -254,6 +285,106 @@ private fun AuthenticatedProfileGate(
         }
     }
 }
+
+@Composable
+private fun LaunchChecksGate(
+    authRepository: TrioAuthRepository,
+    state: LaunchGateUiState,
+    onRetry: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    when (state) {
+        LaunchGateUiState.Loading -> AuthMessageScreen(
+            title = stringResource(R.string.trio_launch_checks_loading),
+            showProgress = true,
+        )
+        LaunchGateUiState.Failed -> AuthMessageScreen(
+            title = stringResource(R.string.trio_launch_checks_failed_title),
+            body = stringResource(R.string.trio_launch_checks_failed_body),
+            action = onRetry,
+            actionLabel = stringResource(R.string.trio_auth_retry),
+        )
+        is LaunchGateUiState.Loaded -> {
+            val checks = state.result
+            when {
+                NumericSemVer.isBelowMinimum(BuildConfig.VERSION_NAME, checks.config.minAppVersion) ->
+                    UpdateRequiredScreen(checks.config.minAppVersion)
+                checks.quotaStatus.equals("suspended", ignoreCase = true) ->
+                    SuspendedAccountScreen(authRepository, checks.suspensionReason)
+                else -> content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateRequiredScreen(minimumVersion: String) {
+    val context = LocalContext.current
+    AuthMessageScreen(
+        title = stringResource(R.string.trio_update_required_title),
+        body = stringResource(R.string.trio_update_required_body, minimumVersion),
+        action = { openExternalUrl(context, RELEASES_URL) },
+        actionLabel = stringResource(R.string.trio_update_required_action),
+    )
+}
+
+@Composable
+private fun SuspendedAccountScreen(repository: TrioAuthRepository, reason: String?) {
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var signOutFailed by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.trio_user_suspended_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.trio_user_suspended_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        reason?.takeIf(String::isNotBlank)?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it.take(MAX_SUSPENSION_REASON_LENGTH), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (signOutFailed) {
+            Spacer(Modifier.height(8.dp))
+            AuthErrorText(stringResource(R.string.trio_auth_sign_out_error))
+        }
+        Spacer(Modifier.height(20.dp))
+        Button(
+            enabled = !busy,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    signOutFailed = false
+                    try {
+                        repository.signOut()
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        signOutFailed = true
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
+        ) {
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            else Text(stringResource(R.string.trio_auth_sign_out))
+        }
+    }
+}
+
+private const val RELEASES_URL = "https://github.com/Sadab-Munshi/Trio/releases"
+private const val MAX_SUSPENSION_REASON_LENGTH = 500
 
 @Composable
 private fun SignInScreen(repository: TrioAuthRepository, callbackError: String?) {
