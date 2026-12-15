@@ -11,6 +11,9 @@ see_also: <!--@platform ios,macos-->faq/provider-troubleshooting.md, faq/model-l
 - Keys are write-only: never readable through minis-config; OAuth tokens are hidden.
 - Providers cannot be removed through minis-config (removal would break models, groups and chats bound to them). The user removes one in Settings → providers (`minis://settings/providers/<instanceId>`).
 - Changing customBaseURL or appendV1Suffix clears the cached image endpoint (config/image-voice-video.md).
+<!--@platform android-->
+- Refresh a provider's model list: `minis-config set providers.<id>.refreshModels true` (confirmed by the user, same as the Refresh button; result and failure texts: faq/model-list.md).
+<!--@end-->
 
 ## Model capabilities (modalities)
 - Bits: text_input, image_input, pdf_input, audio_input, video_input, text_output, image_output, audio_output, video_output.

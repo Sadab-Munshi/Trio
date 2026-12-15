@@ -1,6 +1,5 @@
 package com.openminis.app.provider
 
-import com.openminis.app.IosSources
 import com.openminis.app.ProductionSources
 import com.openminis.app.data.model.AgentContentPart
 import com.openminis.app.data.model.LLMMessage
@@ -124,7 +123,7 @@ class ChatCompletionsToolPairingTest {
         assertEquals(listOf("a"), r.droppedDuplicateReplies)
     }
 
-    // ── The repair rules, one at a time (iOS sanitizeToolCallAdjacency) ────
+    // ── The repair rules, one at a time ────────────────────────────────────
 
     @Test fun `a reply no call claims is dropped`() {
         val r = sanitize(arr(user("hi"), tool("ghost", "x"), asst("ok")))
@@ -301,12 +300,8 @@ class ChatCompletionsToolPairingTest {
 
     // ── Constants and wiring ───────────────────────────────────────────────
 
-    @Test fun `one placeholder wording, shared with the Responses path and iOS`() {
+    @Test fun `one placeholder wording is shared with the Responses path`() {
         assertEquals(ResponsesToolPairing.PLACEHOLDER_OUTPUT, ChatCompletionsToolPairing.PLACEHOLDER_REPLY)
-        if (IosSources.root != null) {
-            val ios = IosSources.declaring("private static func sanitizeToolCallAdjacency(")
-            assertTrue(ios.contains("\"content\": \"${ChatCompletionsToolPairing.PLACEHOLDER_REPLY}\""))
-        }
         // The history repair's own text: the provider must know it to let a real result win.
         val vm = ProductionSources.read("ui/chat/ChatViewModel.kt")
         val repair = vm.substringAfter("private fun sanitizeAgentHistory() {").substringBefore("\n    }\n")

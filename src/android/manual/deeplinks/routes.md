@@ -16,7 +16,7 @@ see_also: deeplinks/writing-rules.md, concepts/minis-url-scheme.md
 | open_terminal |  | init_command |
 | action | /<name>: new_chat, voice_chat, camera_chat |  |
 | settings | /<path> |  |
-| session | /<id>, /<id>/<resource path> | title |
+| session, sessions | /<id>, /<id>/<resource path> | title |
 
 ## Settings paths `minis://settings/<path>`
 
@@ -28,6 +28,7 @@ First name is canonical, the rest are aliases. `/<id>` = takes a second path seg
 | model-groups, model_groups | yes |  |
 | usage, usage-stats, usage_stats |  |  |
 | skills |  |  |
+| mcp-servers, mcp_servers, mcp |  |  |
 | soul |  |  |
 | system-permissions |  |  |
 | memory |  |  |

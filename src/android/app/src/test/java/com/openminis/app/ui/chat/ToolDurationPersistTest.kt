@@ -12,7 +12,7 @@ import org.junit.Test
  * [T-tool-duration-persist] The folded "Ran N tools" row and each tool pill
  * lost their time after any reload: AssistantBlock.durationMs was set only in
  * memory during the live run, never written with the result and never read
- * back. It is now persisted as iOS's `snapshot.duration` (seconds) and
+ * back. It is now persisted as `snapshot.duration` (seconds) and
  * restored in ms.
  */
 class ToolDurationPersistTest {
@@ -31,10 +31,10 @@ class ToolDurationPersistTest {
         }
     }
 
-    @Test fun `round trip - a live 2300 ms call reloads as 2300 ms, written in iOS seconds`() {
+    @Test fun `round trip - a live 2300 ms call reloads as 2300 ms, written in seconds`() {
         val row = "[" + persistedPart("tu1", "ok", 2300) + "]"
         val snapshot = JSONArray(row).getJSONObject(0).getJSONObject("value").getJSONObject("snapshot")
-        assertEquals("iOS key and unit (seconds)", 2.3, snapshot.getDouble("duration"), 1e-9)
+        assertEquals("wire key and unit (seconds)", 2.3, snapshot.getDouble("duration"), 1e-9)
         assertEquals("text", snapshot.getString("type"))
         assertEquals(2300L, reload(row)["tu1"])
         for (ms in listOf(1L, 999L, 61_234L, 3_600_000L)) {
@@ -79,19 +79,13 @@ class ToolDurationPersistTest {
         assertEquals(null, ToolFoldPlanner.foldedRuns(blocks, turnEnded = true).single().durationMs)
     }
 
-    @Test fun `an iOS row carries its duration to Android`() {
-        // ToolResult as iOS's synthesized Codable writes it (ChatStoreModels ToolSnapshot.duration: TimeInterval?).
+    @Test fun `a seconds-based backup duration restores in milliseconds`() {
+        // A seconds-based ToolSnapshot is converted to milliseconds on restore.
         val ios = """[{"type":"toolResult","value":{"toolUseId":"toolu_01","output":"done","success":true,"mediaRef":null,"pageURL":null,"status":"success",
             "snapshot":{"type":"text","text":"done","mediaRef":null,"duration":9.4217}}}]"""
         assertEquals(9422L, reload(ios)["toolu_01"])
         // An integral TimeInterval may be encoded without a fraction.
         assertEquals(3000L, reload(ios.replace("9.4217", "3"))["toolu_01"])
-    }
-
-    @Test fun `the wire matches iOS's declaration`() {
-        val ios = com.openminis.app.IosSources.declaring("struct ToolSnapshot: ")
-        assertTrue(ios.contains("let duration: TimeInterval?  // Execution duration in seconds"))
-        assertEquals("duration", ToolDurationWire.KEY)
     }
 
     @Test fun `ChatViewModel persists the measured time and restores it onto the block`() {

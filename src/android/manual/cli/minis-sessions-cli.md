@@ -16,6 +16,8 @@ COMMANDS:
   list      List recent sessions (default: 50, max: 100)
   search    Search message content across sessions (requires --keywords)
   messages  Read messages from a specific session (requires --id)
+  send      Send a prompt: starts a new session, or follows up one (--session)
+  retry     Re-run a session from one of its user messages (requires --session)
   status    Get current status of a session (requires --id; sub agents:
             termination_reason, last_tool_status, last_tool_result,
             delivery_state, ...)
@@ -70,7 +72,41 @@ DEFAULT SESSION:
   Run from inside a chat, update / status / messages act on that chat when
   --id is left out; data.id_source says "current_session" (defaulted) or
   "explicit". Typed in the terminal (or run with no chat), --id is required.
-  send without --session still starts a new session; retry needs --session.
+  send without --session still starts a new session.
+
+SEND:
+  send "<prompt>" [--session <session_id>] [--model <spec>]
+  Hands the prompt over and returns at once: data.session_id, is_new_session,
+  model_name, status (Running | Queued), queued. Poll `status --id <session_id>`
+  and read the answer with `messages --id <session_id>`.
+  --session <id>   Follow up this session instead of starting a new one.
+  --model, -m <spec>  (new session only) What the new session runs on:
+      "<group name>"       a model group by name, letter case ignored
+                           (e.g. --model "Light Models"); the session is bound
+                           to the group, so its fallback applies
+      group:<id or name>   the same, said explicitly
+      entry:<entry_id>     one exact model entry (a bare entry id also works)
+      <model_id>           a model id, when exactly one visible entry serves it
+    Names and ids: `minis-config get groups`, `minis-config get models`.
+    Left out: the default model group, as a chat started by hand.
+  Errors (ok:false, error, message): model_not_found (nothing matches, or the
+  name is ambiguous - the message lists the choices), invalid_arguments (exit 2),
+  session_not_found, session_unavailable, send_rejected, send_failed.
+
+RETRY:
+  retry --session <session_id> [--message <message_id>]
+  Re-runs that session from a user message, like the Retry button: later
+  messages are replaced by a new answer. --message is the message_id of a
+  role=user message from `messages --id <session_id>` (default: the last user
+  message). Returns at once: data.session_id, message_id, model_name, status
+  (Retrying), prompt, deleted_message_count. Poll `status --id <session_id>`.
+  --session is never defaulted, and the chat running the command cannot be
+  retried (it would replace this very turn); for that, schedule it with
+  `minis-scheduled create --target rerun --message <message_id> --after 1m`.
+  Errors (ok:false, error, message): invalid_arguments (exit 2),
+  session_not_found, message_not_found, not_a_user_message,
+  message_compacted, message_has_no_text, busy (the chat or one of its sub
+  agents is still running), no_provider, unavailable, retry_not_started.
 
 FILES (read a session's own folders; paths are logical, never real disk paths):
   files --id <sid> ls [<path>] [--recursive]   List a folder (no path = the roots)

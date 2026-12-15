@@ -1,55 +1,17 @@
 #!/usr/bin/env python3
-"""Generate the machine-derived parts of the built-in Minis manual.
+"""Generate and validate the Android cut of the built-in Minis manual.
 
-The manual source is src/shared/manual/: the union of every platform, kept in
-one place so it is easy to maintain. Hand-written pages live there as plain
-files; this script (re)writes only the pages it owns, every one of them marked
-with `generated: true` on line 6:
-
-  cli/<command>.md        the command's own --help text, read statically from
-                          its source (iOS *Offload.m HELP_TEXT, Android
-                          *OffloadHandler.kt HELP, Windows HELP consts and
-                          help/*.txt, the minis-open / minis-mcp-cli scripts)
-  cli/_map.md             every Minis command: prefix class, purpose, platforms
-  deeplinks/routes.md     minis:// hosts and settings paths (iOS DeepLinkRouter
-                          + Android DeepLinkHandler)
-  config/topics/<t>.md    minis-config fields registered with literal paths
-                          (schema only - never user data)
-  INDEX.md                keyword -> file, from every page's `keywords:` line
-  VERSION                 content hash of everything above
-  src/ios/Shared/Platform/MinisManualPayload.swift
-                          the iOS manual (plus the macOS differences) as Swift
-                          string literals, so the app bundles it without a
-                          project file change
-  src/windows/manual/     the Windows manual, which minis-app/build.rs packs
-                          into minis.exe
-  src/android/manual/     the Android manual, which app/build.gradle.kts packs
-                          into the APK's minis-manual.zip
-
-[DOC-261104-01] What a platform ships is not the source tree but a per-platform
-manual cut from it, so the model only ever reads about things that exist where
-it runs:
-  - a page whose `platform:` line does not name the platform is left out;
-  - `<!--@platform ios,macos-->...<!--@end-->` keeps a passage (whole lines, or
-    inline) only on the platforms named; the markers never reach the output;
-  - cli/, cli/_map.md, deeplinks/routes.md, config/topics/, INDEX.md and
-    VERSION are generated for that platform alone;
-  - `platform:` names only that platform (ios and macos share one app, so
-    their pages say e.g. `ios,macos`) and `source:` only its own sources.
-Every platform manual is validated (no other platform's command names or
-terms, every command in _map.md has its page and back, see_also and README
-targets exist, the page head format, README <= 40 lines, required pages).
+Shared manual pages live in src/shared/manual/. Android command help, deep-link
+routes, and bundled shell scripts are read statically from src/android/. This
+mode does not load another platform's source tree or build its manual.
 
 Usage (from anywhere):
-  python3 scripts/manual/gen_manual.py           # write the source tree, iOS payload, Windows + Android manuals
-  python3 scripts/manual/gen_manual.py --check   # exit 1 if anything is stale or invalid
   python3 scripts/manual/gen_manual.py --platform android [--out DIR]
-                                                 # write that platform's manual to DIR
-                                                 # (default build/manual/<platform>)
-  python3 scripts/manual/gen_manual.py --platform all
+      write the Android manual to build/manual/android (or DIR)
+  python3 scripts/manual/gen_manual.py --check [--platform android]
+      validate the output and verify that two in-memory runs are stable
 
-The output is a pure function of the repository files: running it twice gives
-no diff. It never runs the app and never reads user data.
+The output is deterministic and never reads user data.
 """
 from __future__ import annotations
 
@@ -191,29 +153,6 @@ class Cmd:
         return "other"
 
 
-def ios_commands():
-    cmds = {}
-    for f in sorted((IOS / "NativeOffloads").glob("*Offload.m")):
-        s = f.read_text(encoding="utf-8")
-        name = objc_const(s, "TOOL_NAME")
-        help_text = objc_const(s, "HELP_TEXT")
-        if not name or help_text is None:
-            continue
-        if name.startswith("apple-"):
-            plats = ["ios"] if name[6:] in MAC_UNAVAILABLE else ["ios", "macos"]
-        else:
-            plats = ["ios", "macos"]
-        cmds[name] = Cmd(name, help_text, rel(f), plats)
-    # Rootfs scripts shared by every platform.
-    mo = IOS / "default_mount/usr/local/bin/minis-open"
-    cmds["minis-open"] = Cmd("minis-open", minis_open_help(mo.read_text(encoding="utf-8")), rel(mo), ["ios", "macos"])
-    mcp = IOS / "default_mount/usr/local/lib/minis-mcp-cli/main.py"
-    usage = re.search(r'USAGE\s*=\s*"""(.*?)"""', mcp.read_text(encoding="utf-8"), re.S)
-    if usage:
-        cmds["minis-mcp-cli"] = Cmd("minis-mcp-cli", textwrap.dedent(usage.group(1)).strip("\n"), rel(mcp), ["ios", "macos"])
-    return cmds
-
-
 def minis_open_help(script: str) -> str:
     """minis-open's page is built from the script's own header comment (the
     iOS / macOS script prints a short usage for --help; Android / Windows
@@ -247,11 +186,12 @@ def kotlin_concat(src: str, name: str) -> str | None:
     return c_unescape("".join(parts)).replace("\\$", "$")
 
 
-def android_commands(prefix="android-"):
-    """Android help texts whose first line names a `<prefix>*` command."""
+def android_commands(prefix="android-", exact_names=()):
+    """Android help whose command uses `<prefix>*` or is explicitly named."""
     cmds = {}
     if not ANDROID_OFFLOAD.exists():
         return cmds
+    exact_names = set(exact_names)
     for f in sorted(ANDROID_OFFLOAD.glob("*.kt")):
         s = f.read_text(encoding="utf-8")
         for const in ("HELP", "HELP_TEXT", "TOP_HELP"):
@@ -261,9 +201,12 @@ def android_commands(prefix="android-"):
             if body is None:
                 continue
             first = body.strip().splitlines()[0] if body.strip() else ""
-            m = re.match(r'^(' + prefix + r'[a-z0-9-]+)', first)
-            if m and m.group(1) not in cmds:
-                cmds[m.group(1)] = Cmd(m.group(1), body, rel(f), ["android"])
+            m = re.match(r'^([a-z0-9-]+)', first)
+            if m:
+                name = m.group(1)
+                matches_prefix = prefix is not None and name.startswith(prefix)
+                if (matches_prefix or name in exact_names) and name not in cmds:
+                    cmds[name] = Cmd(name, body, rel(f), ["android"])
             break
     return cmds
 
@@ -357,7 +300,7 @@ def cli_pages(cmds):
                  f"- {name} 怎么用 / how do I use {name}\n"
                  f"- {name} 有哪些参数 / what options does {name} take\n"
                  f"- {name} 报 unknown option / {name} says unknown option\n")
-        pages[f"cli/{name}.md"] = body
+        pages[path] = body
     return pages
 
 
@@ -808,18 +751,6 @@ def _rehead(text: str, platform: str, page: str) -> str:
     return "\n".join(lines)
 
 
-def all_commands():
-    """(every command for the source tree, per-platform help overrides)."""
-    cmds = ios_commands()
-    for name in list(cmds):
-        if name.startswith("minis-"):
-            cmds[name].platforms = minis_platforms(name)
-    cmds.update(android_commands())
-    cmds.update(windows_commands())
-    own = {"android": android_commands("minis-"), "windows": windows_commands("minis-")}
-    return cmds, own
-
-
 # Rootfs scripts each platform ships itself (the help is read from its copy).
 SCRIPTS = {
     "android": {"minis-open": "src/android/app/src/main/assets/default_mount/usr/local/bin/minis-open",
@@ -854,9 +785,18 @@ def platform_commands(platform, cmds, own):
     return out
 
 
-def platform_cli_pages(cmds):
+def platform_cli_pages(cmds, source_pages=None):
     pages = {}
+    source_pages = source_pages or {}
     for name, c in sorted(cmds.items()):
+        path = f"cli/{name}.md"
+        template = source_pages.get(path)
+        marker = "<!-- GENERATED-HELP -->"
+        if template is not None and marker in template:
+            if template.count(marker) != 1:
+                raise ValueError(f"{path}: expected one {marker} placeholder")
+            pages[path] = template.replace(marker, "```text\n" + c.help + "\n```", 1)
+            continue
         stem = name.split("-", 1)[1] if "-" in name else name
         kw = ", ".join(dict.fromkeys([name, stem, c.klass.rstrip("*").rstrip("-"), "cli", "命令", "用法", "usage", "--help"]
                                      + CMD_KEYWORDS.get(name, [])
@@ -881,7 +821,7 @@ def platform_cli_pages(cmds):
 _PREFIX_RULE = {
     "ios": "`apple-*` = iOS system features (calendar, photos, health, ...), `minis-*` = Minis itself",
     "macos": "`apple-*` = macOS system features, `minis-*` = Minis itself",
-    "android": "`android-*` = Android system features (calendar, photos, contacts, accessibility, ...), `minis-*` = Minis itself",
+    "android": "`android-*` = Android system features (calendar, photos, contacts, accessibility, ...), `minis-*` = Minis itself; exception: `trash` is Minis's own Trash command",
     "windows": "`windows-*` = Windows system features, `minis-*` = Minis itself",
 }
 _ALSO = {
@@ -1043,12 +983,14 @@ def platform_routes_page(platform):
 
 
 def platform_topic_pages(platform):
-    """config/topics for this platform. The per-field pages are a static read
-    of the iOS registry, so only the Apple manuals get them; every platform
-    gets _collections.md, whose text holds on all of them."""
-    pages = topic_pages()
-    if platform not in ("ios", "macos"):
-        pages = {"config/topics/_collections.md": pages["config/topics/_collections.md"]}
+    """Return Android's shared collection-topic page without reading iOS sources."""
+    if platform == "android":
+        page = read_tree().get("config/topics/_collections.md")
+        pages = {"config/topics/_collections.md": page} if page else {}
+    else:
+        pages = topic_pages()
+        if platform not in ("ios", "macos"):
+            pages = {"config/topics/_collections.md": pages["config/topics/_collections.md"]}
     return {k: _rehead(v, platform, k) for k, v in pages.items() if platform in _page_platforms(v)}
 
 
@@ -1064,7 +1006,7 @@ def build_platform(platform, source_tree, cmds, own):
             continue
         tree[path] = _rehead(apply_markers(text, platform), platform, path)
     pc = platform_commands(platform, cmds, own)
-    tree.update(platform_cli_pages(pc))
+    tree.update(platform_cli_pages(pc, tree))
     tree["cli/_map.md"] = platform_map_page(platform, pc)
     r = platform_routes_page(platform)
     if r:
@@ -1126,14 +1068,6 @@ def validate(platform, tree) -> list[str]:
     return errs
 
 
-def build_all():
-    """Source tree + every platform manual."""
-    cmds, own = all_commands()
-    source, version = build(cmds)
-    plats = {p: build_platform(p, source, cmds, own) for p in PLATFORMS}
-    return source, version, plats
-
-
 def write_dir(out: Path, tree: dict):
     """Make `out` hold exactly `tree` (stale files from earlier runs go)."""
     out.mkdir(parents=True, exist_ok=True)
@@ -1150,63 +1084,55 @@ def write_dir(out: Path, tree: dict):
             dst.write_text(text, encoding="utf-8")
 
 
+def android_only_commands():
+    """Assemble Android command help from Android sources only."""
+    commands = android_commands()
+    own_minis = android_commands("minis-")
+    commands.update(own_minis)
+    commands.update(android_commands(prefix=None, exact_names={"trash"}))
+    for name, path in SCRIPTS["android"].items():
+        commands.setdefault(name, Cmd(name, "", path, ["android"]))
+    return commands, {"android": own_minis}
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="exit 1 if any generated file is stale or a platform manual is invalid")
-    ap.add_argument("--platform", choices=PLATFORMS + ("all",), help="write this platform's manual")
-    ap.add_argument("--out", type=Path, help="with --platform <one>: output directory (default build/manual/<platform>)")
+    ap.add_argument("--check", action="store_true", help="validate output and verify deterministic generation")
+    ap.add_argument("--platform", choices=("android",), help="write the Android manual")
+    ap.add_argument("--out", type=Path, help="output directory (default build/manual/android)")
     args = ap.parse_args()
-    source, version, plats = build_all()
-    errors = [f"{p}: {e}" for p, (t, _) in plats.items() for e in validate(p, t)]
-    if args.platform:
-        if errors:
-            print("\n".join(errors))
-            sys.exit(1)
-        names = PLATFORMS if args.platform == "all" else (args.platform,)
-        for p in names:
-            out = args.out if (args.out and len(names) == 1) else BUILD_OUT / p
-            write_dir(out, plats[p][0])
-            print(f"{p}: {plats[p][1]}, {len(plats[p][0])} files -> {out}")
-        return
-    current = read_tree()
-    payload = swift_payload(plats["ios"], plats["macos"])
-    stale = sorted({p for p in source if current.get(p) != source[p]} | {p for p in current if p not in source})
-    payload_stale = (IOS_PAYLOAD.read_text(encoding="utf-8") if IOS_PAYLOAD.exists() else None) != payload
-    dirs_stale = [p for p, d in CHECKED_IN.items() if (read_tree(d) if d.is_dir() else None) != plats[p][0]]
+
+    commands, own = android_only_commands()
+    tree, version = build_platform("android", read_tree(), commands, own)
+    errors = validate("android", tree)
+    again, _ = build_platform("android", read_tree(), *android_only_commands())
+    if again != tree:
+        errors.append("two runs gave different Android output")
+
     if args.check:
-        for p in stale:
-            print(f"stale: src/shared/manual/{p}")
-        if payload_stale:
-            print(f"stale: {rel(IOS_PAYLOAD)}")
-        for p in dirs_stale:
-            print(f"stale: {rel(CHECKED_IN[p])}")
-        again = build_all()
-        unstable = [p for p in PLATFORMS if again[2][p] != plats[p]] + (["source"] if again[0] != source else [])
-        for p in unstable:
-            print(f"unstable: two runs gave different {p} output")
-        for e in errors:
-            print(f"invalid: {e}")
-        sys.exit(1 if (stale or payload_stale or dirs_stale or errors or unstable) else 0)
-    for p in stale:
-        dst = MANUAL / p
-        if p in source:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(source[p], encoding="utf-8")
-        else:
-            dst.unlink()
-            print(f"removed {p}")
-    if payload_stale:
-        IOS_PAYLOAD.write_text(payload, encoding="utf-8")
-    for p in dirs_stale:
-        write_dir(CHECKED_IN[p], plats[p][0])
-    print(f"source {version}: {len(source)} files, {len(stale)} written"
-          + (", iOS payload written" if payload_stale else "") + "".join(f", {rel(CHECKED_IN[p])} written" for p in dirs_stale))
-    for p, (t, v) in plats.items():
-        print(f"  {p}: {v}, {len(t)} files")
+        if args.out:
+            current = read_tree(args.out)
+            stale = sorted({path for path in tree if current.get(path) != tree[path]}
+                           | {path for path in current if path not in tree})
+            for path in stale:
+                print(f"stale: {path}")
+            if stale:
+                errors.append("output directory differs from generated Android manual")
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 1
+        print(f"android: {version}, {len(tree)} files; valid and deterministic")
+        return 0
+
     if errors:
-        print("\n".join(errors))
-        sys.exit(1)
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+
+    out = args.out or BUILD_OUT / "android"
+    write_dir(out, tree)
+    print(f"android: {version}, {len(tree)} files -> {out}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

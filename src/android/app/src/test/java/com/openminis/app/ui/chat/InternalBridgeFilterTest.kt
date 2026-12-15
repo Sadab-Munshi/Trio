@@ -7,8 +7,7 @@ import org.junit.Test
 /**
  * [T-bridge-message-ui-leak-android] Verifies ChatMessage.isInternalBridge —
  * the belt-and-suspenders classifier the uiMessages sink uses to keep the
- * internal role-alternation bridge out of the chat UI. Mirrors the intent of
- * iOS's isInternalBridge coverage.
+ * internal role-alternation bridge out of the chat UI.
  */
 class InternalBridgeFilterTest {
 
@@ -67,19 +66,6 @@ class InternalBridgeFilterTest {
         assertTrue(note.contains("Do not repeat or mention this note."))
         // It is not a bridge: nothing would hide it as one.
         assertFalse(ChatMessage.isInternalBridgeText(note))
-    }
-
-    @Test
-    fun `the interrupt note is word for word the iOS one`() {
-        // Walk up to the repo root; skip on an Android-only checkout.
-        var dir: java.io.File? = java.io.File("").absoluteFile
-        var ios: java.io.File? = null
-        while (dir != null && ios == null) {
-            ios = java.io.File(dir, "src/ios/Agent/Chat/ChatStoreModels.swift").takeIf { it.exists() }
-            dir = dir.parentFile
-        }
-        if (ios == null) return
-        assertTrue(ios.readText().contains("\"" + ChatMessage.QUEUED_INTERRUPT_REMINDER_TEXT + "\""))
     }
 
     @Test

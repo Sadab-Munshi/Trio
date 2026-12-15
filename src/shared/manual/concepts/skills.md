@@ -54,7 +54,8 @@ A skill is a folder of instructions (and optional scripts) the model reads when 
 - Update: from its source URL (skills imported from a link), from a file, or rescan after editing the files. Remove: Delete on the skill's page<!--@platform windows--> or the trash button on its row<!--@end-->.
 
 ## 模型怎么发现与触发 / how the model finds and uses skills
-- The system prompt has a "Skills:" section with `<available_skills>`: name, description (cut at 200 characters) and path of each skill. The instructions themselves are not in the prompt: read the SKILL.md in full before using a skill.
+- The system prompt has a "Skills:" section with `<available_skills>`: name, description (its first 300 characters, cut at a punctuation mark where possible) and path of each skill. The instructions themselves are not in the prompt: read the SKILL.md in full before using a skill.
+- A SKILL.md may also set `triggers:` (short trigger words, a comma-separated string or a YAML list), shown next to the description, at most 50 characters in total (extra items are dropped). Put the most important "when to use" words at the start of the description.
 - At most 20 are listed. With 20 or fewer enabled, all of them, newest first. With more: built-in skills, then up to 10 changed in the last 7 days, then the most used (a use = reading its SKILL.md). Then one line: `N more skills not shown above: <names>. List or search /var/minis/skills/ to find the rest.`
 - The Skills section also says: when no installed skill fits the task, look for an official skill in the GitHub repository https://github.com/OpenMinis/MinisSkills (how: "Finding an official skill" above).
 - So a skill missing from the list may still be installed: `ls /var/minis/skills`, `rg -il '<keyword>' /var/minis/skills/*/SKILL.md`.

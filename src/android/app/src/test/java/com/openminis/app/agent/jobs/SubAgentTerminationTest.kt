@@ -1,6 +1,5 @@
 package com.openminis.app.agent.jobs
 
-import com.openminis.app.IosSources
 import com.openminis.app.ProductionSources
 import com.openminis.app.agent.jobs.SubAgentTermination.Delivery
 import com.openminis.app.agent.jobs.SubAgentTermination.Reason
@@ -19,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [T-subagent-termination] Android port of iOS 76b9b0428: a sub agent run
+ * [T-subagent-termination] A sub agent run
  * records how it ended, a turn that ends with no text gets one closing
  * request, background callbacks record their delivery, and
  * `minis-sessions-cli status` reports it all.
@@ -38,7 +37,7 @@ class SubAgentTerminationTest {
         error: String? = null, final: Boolean = false, tool: String? = null,
     ) = SubAgentTerminationRules.classify(SubAgentRunEnd(loop, cancelled, budget, error, final, tool)).first
 
-    @Test fun `every ending has one name, in the iOS order`() {
+    @Test fun `every ending has one name in a stable order`() {
         assertEquals(Reason.COMPLETED, classify(final = true))
         assertEquals(Reason.CANCELLED, classify(loop = "cancelled", final = true))
         assertEquals(Reason.CANCELLED, classify(cancelled = true, final = true))
@@ -146,7 +145,7 @@ class SubAgentTerminationTest {
         assertEquals("answer", SubAgentTerminationRules.helperResultText("answer", done))
     }
 
-    @Test fun `payload keys are the iOS snake_case fields`() {
+    @Test fun `payload keys use the expected snake_case wire fields`() {
         val t = termination(listOf(msg(LLMMessage.Role.USER, "t")), "", SubAgentToolSnapshot("file_read", "success", "ok"))
             .copy(delivery = Delivery.PENDING, deliveryDetail = "d")
         val p = t.payload()
@@ -223,10 +222,7 @@ class SubAgentTerminationTest {
         assertFalse(HelperRunner.shouldSendClosingRequest(isHelper = true, alreadySent = false, turnHasText = false, turn = 199, turnCap = 200))
     }
 
-    @Test fun `the closing nudge is byte-identical to iOS and hidden`() {
-        val ios = runCatching { IosSources.declaring("static let helperClosingNudgeText") }.getOrNull() ?: return
-        val literal = ios.substringAfter("static let helperClosingNudgeText =").substringAfter('"').substringBefore("\"\n")
-        assertEquals(literal, HelperRunner.CLOSING_NUDGE_TEXT)
+    @Test fun `the closing nudge is hidden`() {
         assertTrue(HelperRunner.CLOSING_NUDGE_TEXT.startsWith("<system-reminder>"))
     }
 
@@ -351,7 +347,7 @@ class SubAgentTerminationTest {
         lastMessage = preview, parentSessionId = "parent",
     )
 
-    @Test fun `status reports the iOS fields, the termination and a last-activity fallback`() {
+    @Test fun `status reports the termination and a last-activity fallback`() {
         val t = SubAgentTermination("child", "j1", "parent", Reason.TOOL_ERROR, detail = "d", lastTool = "shell_execute",
             lastToolStatus = "failed", lastToolSummary = "error", delivery = Delivery.DELIVERED, startedAtMs = 0, endedAtMs = 0)
         val data = SessionsOffloadHandler.statusData(session(), transcript, isRunning = false, termination = t)
@@ -379,7 +375,7 @@ class SubAgentTerminationTest {
         assertTrue(h.contains(".resolved(sessionId, isLive = running || hasLiveJob(sessionId))"))
     }
 
-    // ── [PAR-261111-04] stalls and the way on (iOS cc7bae0a8, Windows 47d9d7a73) ──
+    // ── [PAR-261111-04] stalls and the way on ──
 
     private fun stalled(count: Int, err: String?) = SubAgentTerminationRules.classify(
         SubAgentRunEnd("completed", errorText = err, hasFinalAnswer = false, stallCount = count, stallSeconds = 120),
@@ -431,7 +427,7 @@ class SubAgentTerminationTest {
         assertTrue(text, text.endsWith("\n" + SubAgentTerminationRules.PROGRESS_REPORT_HEADER + "\n- step"))
     }
 
-    @Test fun `the stall notice is iOS's, word for word`() {
+    @Test fun `the stall notice keeps its exact wording`() {
         assertEquals(
             "[Note from the app: your last request was cut off because the model sent nothing for a long time, and it is being sent again. This usually happens while a very large tool input is being written, such as a whole file or a long script in one call. Keep every tool call small: write a large file in parts of about 4 KB (file_write with append=true), or generate it with a short script, then carry on.]",
             SubAgentTerminationRules.STALL_RETRY_NOTICE,

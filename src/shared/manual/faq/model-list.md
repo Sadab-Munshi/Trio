@@ -9,6 +9,9 @@ see_also: config/providers.md<!--@platform ios,macos-->, errors/provider-errors.
 - The list follows the provider's /models answer: new ids are added, ids it no longer lists are removed at once (with their edits and group membership). There is no waiting period.
 - Nothing is removed when the answer is partial (more pages, cached), when it fails, or when it is empty: the current list is kept.
 - Models the user added by hand are never removed by a refresh.
+<!--@platform android-->
+- From the agent: `minis-config set providers.<id>.refreshModels true` runs the Settings page's "Refresh model list" after the user confirms it, and waits for it. The reply's applied row has a `result` object: `ok`, `source` (vendor / built-in / models.dev / kept), `total`, `added`, `removed`, `listIncomplete`, and `warning` for a disabled provider. When the provider's own list was not used (no API key, no list to ask, the request failed) the reply is `ok: false` with `error` (`refresh_failed`, `auth_failed`, `timeout`) and a `reason` that says what stayed in the list; it is never reported as a success. It is not revertable; `get` returns null.
+<!--@end-->
 <!--@platform ios,macos-->
 - A model deleted by hand comes back on the next refresh while the provider still lists it. To keep it out of the picker, hide it instead.
 - Settings → providers → provider → "Models" header → "Refresh". The line under it reports the result (texts: errors/provider-errors.md).

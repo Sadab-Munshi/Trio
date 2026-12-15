@@ -13,6 +13,9 @@ Read-only built-in manual about Minis itself on this device. Search, don't brows
 | skill, 技能, MinisSkills, 官方 skill, 安装/不触发 | concepts/skills.md |
 | minis:// 资源链接, 预览, offload 截断 | concepts/minis-url-scheme.md |
 | 挂载, mount, 外部文件夹, 只读<!--@platform ios,macos-->, 网络盘, iCloud 超时<!--@end--> | concepts/mounts.md |
+<!--@platform android-->
+| 删除确认, rm 被拒绝, Operation not permitted, delete confirmation, 回收站 | concepts/file-protection.md |
+<!--@end-->
 | Minis CLI 命令, CLI, command, 命令列表, <!--@platform ios,macos-->apple-*, <!--@end--><!--@platform android-->android-*, <!--@end--><!--@platform windows-->windows-*, <!--@end-->minis-* | cli/_map.md |
 | 某个命令的完整用法; unknown option, --help, CLI 通用坑 | cli/<command>.md, cli/_gotchas.md |
 | minis-config 字段 / topic | <!--@platform ios,macos-->config/topics/<topic>.md, <!--@end-->config/topics/_collections.md |
@@ -32,7 +35,10 @@ Read-only built-in manual about Minis itself on this device. Search, don't brows
 | <!--@platform ios,macos,windows-->iSH<!--@end--><!--@platform android-->PRoot<!--@end--> 限制, apk, pip, 后台服务, rg | faq/ish-limits.md |
 | 本平台有什么, 能力, 不可用, platform; 关键词总表 | platforms.md, INDEX.md |
 
-Every page starts with title / keywords / kind / platform / source. Regenerate: `python3 scripts/manual/gen_manual.py` (repo); version in VERSION.
+Every page starts with title / keywords / kind / platform / source. The built-in cut is read-only.
+<!--@platform android-->
+Maintainers regenerate and check the Android cut with `python3 scripts/manual/gen_manual.py --platform android --out src/android/manual` and `python3 scripts/manual/gen_manual.py --check --platform android --out src/android/manual`.
+<!--@end-->
 
 ## 常见问法
 - Minis 有说明书吗 / is there a Minis manual

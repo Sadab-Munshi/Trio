@@ -20,7 +20,8 @@ DISCOVERY:
                                background, speech, scheduled, updates,
                                backup), the agent's optional tools
                                (chat.tools.*, agentTools.userAsk.*) and the
-                               sub agent roster (subagents).
+                               sub agent roster (subagents) and MCP servers
+                               (mcp; run tools with minis-mcp-cli).
 
 PATHS:
   <topic>.<field> or <topic>.<entry_id>.<field>. Use entry_id exactly as

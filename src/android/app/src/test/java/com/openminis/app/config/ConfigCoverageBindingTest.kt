@@ -2,7 +2,6 @@ package com.openminis.app.config
 
 import com.openminis.app.config.collections.SubAgentsCollection
 import com.openminis.app.data.model.SubAgentDefinition
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,8 +9,8 @@ import org.junit.Test
 
 /**
  * [T-minis-config-coverage] The settings added to minis-config in this round
- * bind to the store and key their Settings row uses, keep the iOS paths, and
- * leave the locked kinds of value (credentials, raw request overrides) out.
+ * bind to the store and key their Settings row uses, and leave the locked
+ * kinds of value (credentials, raw request overrides) out.
  *
  * Source-level, like ChatConfigPrefsBindingTest: the Prefs fields need a real
  * SharedPreferences, and the defect this guards against - a field that writes
@@ -79,7 +78,7 @@ class ConfigCoverageBindingTest {
     }
 
     @Test
-    fun `the speed tier goes through FastModePrefs with the iOS tokens`() {
+    fun `the speed tier goes through FastModePrefs with the stable tokens`() {
         assertBinds("chat.speedTier", "FastModePrefs.tier()", "FastModePrefs.setTier(")
         assertTrue(builtins.contains("SpeedTier.STANDARD to \"standard\""))
         assertTrue(builtins.contains("SpeedTier.FAST to \"fast\""))
@@ -133,24 +132,21 @@ class ConfigCoverageBindingTest {
         }
     }
 
-    // -- Sub agents: same surface as iOS --
+    // -- Sub agents: Android collection surface -------------------------------
 
     private val subAgents by lazy { source("config/collections/SubAgentsCollection.kt") }
 
     @Test
-    fun `sub agent paths match the iOS collection`() {
-        val ios = File("../../ios/Shared/Config/Collections/SubAgentsCollection.swift")
-        assertTrue("iOS source not found: ${ios.absolutePath}", ios.isFile)
-        val iosLeaves = Regex("""path: "subagents\.\\\(seg\)\.(\w+)"""").findAll(ios.readText()).map { it.groupValues[1] }.toSet()
-        val androidLeaves = Regex("""path = "subagents\.\${'$'}seg\.(\w+)"""").findAll(subAgents).map { it.groupValues[1] }.toSet()
-        assertTrue("iOS leaves: $iosLeaves", iosLeaves.size >= 6)
-        assertEquals(iosLeaves, androidLeaves)
+    fun `sub agent paths expose the expected editable fields`() {
+        val androidLeaves = Regex("""path = "subagents\.\${'$'}seg\.(\w+)"""")
+            .findAll(subAgents).map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("name", "description", "instructions", "model_group", "thinking", "built_in"), androidLeaves)
         assertTrue(subAgents.contains("path = \"subagents.order\""))
         assertTrue(subAgents.contains("path = \"subagents\""))
     }
 
     @Test
-    fun `the built-in is addressed by the iOS alias and by its stored id`() {
+    fun `the built-in is addressed by its alias and stored id`() {
         assertEquals("general", SubAgentsCollection.BUILT_IN_ALIAS)
         assertEquals("general", SubAgentsCollection.pathSegment(SubAgentDefinition.BUILT_IN_ID))
         assertEquals("abc-123", SubAgentsCollection.pathSegment("abc-123"))

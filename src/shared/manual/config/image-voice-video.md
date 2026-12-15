@@ -41,6 +41,9 @@ Then show it: `![panda](minis://attachments/panda.png)`.
 - System voice names: `speech.voiceEn` / `speech.voiceZh`.
 <!--@end-->
 - Through minis-model-use: audio input as an `input_audio` block (OpenAI-compatible providers only); TTS endpoints such as /v1/audio/speech via `passthrough`.<!--@platform ios,macos--> Multipart /v1/audio/transcriptions is not supported yet.<!--@end-->
+<!--@platform android-->
+- A speech-recognition model (audio-only, such as DeepSeek ASR, Doubao ASR, or Fish Transcribe) takes the same `input_audio` block but is not a chat model: the audio goes to the vendor's recognition endpoint, the text prompt is not sent, and `text` in the result is the transcript. `android-speech transcribe --engine provider --source <file>` uses the Voice Input group's model instead of a model named in the request.
+<!--@end-->
 
 ## Video
 `video_output` exists as a modality, but there is no built-in video request: call the provider's API through `passthrough` (OpenAI-compatible providers only; the raw response is returned, polling an async job is up to you). No "Video output" switch in Settings — use modalitiesOverride. Note `--modality video` filters video INPUT.

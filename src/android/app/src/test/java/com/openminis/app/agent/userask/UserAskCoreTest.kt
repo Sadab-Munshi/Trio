@@ -9,8 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [T-port-user-ask] The pure user_ask core, with the vectors of iOS
- * MinisTests/Standalone/UserAskCoreTests.swift (final, no-policy state).
+ * [T-port-user-ask] The pure Android user_ask core, including the standalone
+ * validation and state-transition vectors (final, no-policy state).
  */
 class UserAskCoreTest {
 
@@ -53,7 +53,7 @@ class UserAskCoreTest {
     }
 
     // ── [T-android-user-ask-infer-type] missing / unknown type, inferred ────
-    // The 9 checks of iOS UserAskCoreTests (021a988c1), plus Android's
+    // The standalone user_ask checks, plus Android's
     // string-encoded options.
 
     private val twoOpts = listOf(
@@ -361,19 +361,8 @@ class UserAskCoreTest {
         // Nothing tells the model to avoid risky actions when the switch is off.
         assertFalse(desc.contains("told not to perform risky actions"))
         assertTrue(desc.contains("When off, the tool is removed."))
-        // [T-user-ask-deferred] iOS's text: unwatched runs get the card in deferred mode.
+        // [T-user-ask-deferred] Unwatched runs get the card in deferred mode.
         assertTrue(desc.contains("Never offered to sub agents. In a run you are not watching, the card stays open and your answer is sent as your next message."))
-    }
-
-    @Test fun `the description is byte-identical to iOS`() {
-        val ios = com.openminis.app.ProductionSources.mainRoot()?.let { root ->
-            var dir: java.io.File? = root
-            repeat(8) { dir = dir?.parentFile }   // .../src/android/app/src/main/java/com/openminis/app -> .../src
-            java.io.File(dir, "ios/Agent/Chat/UserAskCore.swift").takeIf { it.exists() }?.readText()
-        } ?: return   // iOS sources absent (Android-only checkout)
-        val block = ios.substringAfter("static let toolDescription = \"\"\"\n").substringBefore("\n    \"\"\"")
-        val swift = block.lines().joinToString("\n") { it.removePrefix("    ") }
-        assertEquals(swift, UserAskPromptText.TOOL_DESCRIPTION)
     }
 
     @Test fun `definition carries the nested questions schema`() {

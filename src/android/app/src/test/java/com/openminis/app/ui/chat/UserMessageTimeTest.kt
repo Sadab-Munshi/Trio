@@ -1,6 +1,5 @@
 package com.openminis.app.ui.chat
 
-import com.openminis.app.IosSources
 import com.openminis.app.backup.BackupExporter
 import com.openminis.app.backup.BackupRecordMapper
 import com.openminis.app.data.db.DatabaseVersionGuard
@@ -131,7 +130,7 @@ class UserMessageTimeTest {
         assertTrue("15:01 is due", due(15 * 60 + 1))
     }
 
-    @Test fun `the time travels through backup under the iOS key`() {
+    @Test fun `the time travels through backup under its wire key`() {
         val m = MessageEntity(
             id = "m1", sessionId = "s1", role = "user", partsJson = "[]", createdAt = t, sortOrder = 0,
             sentTime = "2026-10-29 10:42 +08:00",
@@ -140,8 +139,6 @@ class UserMessageTimeTest {
         assertEquals("2026-10-29 10:42 +08:00", rec["sentTime"]?.jsonPrimitive?.content)
         assertEquals("2026-10-29 10:42 +08:00", BackupRecordMapper.message(rec)?.sentTime)
         assertNull(BackupExporter.messageRecord(m.copy(sentTime = null)).jsonObject["sentTime"])
-        assertTrue("iOS RawMessage names the field sentTime",
-            IosSources.declaring("struct RawMessage: ").contains("var sentTime: String? = nil"))
     }
 
     @Test fun `the note rides on the request copy, the same for the live turn and a rebuild`() {

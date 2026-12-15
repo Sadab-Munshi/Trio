@@ -1,6 +1,5 @@
 package com.openminis.app.agent.userask
 
-import com.openminis.app.IosSources
 import com.openminis.app.ProductionSources
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,7 +14,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Fixes from the Android beta review of the user_ask port:
- * - [T-user-ask-exposure-guard] a run that does not offer user_ask refuses it like iOS;
+ * - [T-user-ask-exposure-guard] a run that does not offer user_ask refuses it when the tool is unavailable;
  * - [T-user-ask-async-draft-save] draft edits are saved off the main thread,
  *   coalesced, never resurrecting a removed record; terminal states stay synchronous.
  */
@@ -76,12 +75,8 @@ class UserAskReviewFixesTest {
 
     // ── exposure guard ─────────────────────────────────────────────────────
 
-    @Test fun `a run that does not offer user_ask refuses it with iOS's message`() {
+    @Test fun `a run that does not offer user_ask refuses it with the configured message`() {
         assertEquals("Error: user_ask is not available in this run.", UserAskPromptText.NOT_AVAILABLE)
-        if (IosSources.root != null) {
-            val ios = IosSources.declaring("toolOutput = \"${UserAskPromptText.NOT_AVAILABLE}\"")
-            assertTrue("iOS refuses inside the user_ask case", ios.contains("guard userAskExposed else {"))
-        }
         val vm = ProductionSources.read("ui/chat/ChatViewModel.kt")
         assertTrue(vm.contains("com.openminis.app.agent.userask.UserAskPromptText.TOOL_NAME -> if (!userAskExposedThisRun) {"))
         val guard = vm.substringAfter("UserAskPromptText.TOOL_NAME -> if (!userAskExposedThisRun) {").take(2000)

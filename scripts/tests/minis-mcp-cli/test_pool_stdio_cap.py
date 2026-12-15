@@ -2,8 +2,8 @@
 """Tests for the daemon's cap on live STDIO MCP servers [T-mcp-pool-stdio-cap].
 
 Run: python3 test_pool_stdio_cap.py  (stdlib unittest, no deps)
-     MINIS_MCP_CLI_DIR=<.../src/ios/default_mount/usr/local/lib/minis-mcp-cli> \
-         python3 test_pool_stdio_cap.py        # the iOS copy
+     MINIS_MCP_CLI_DIR=<.../src/android/app/src/main/assets/default_mount/usr/local/lib/minis-mcp-cli> \
+         python3 test_pool_stdio_cap.py        # another Android checkout
 
 Real processes, real MCPPool: each fake server is a Python script that answers
 the MCP stdio handshake and, like `npx` launching `npm` launching the server,

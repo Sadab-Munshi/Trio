@@ -1,47 +1,32 @@
 #!/usr/bin/env python3
-"""Precompute the models.dev stage-2 resolution index.
+"""Verify Android's models.dev stage-2 resolution against the bundled catalog.
 
-Background
-----------
-`ModelsDevAPI.resolveDevModel` has two stages. Stage 1 looks the model up in its
-OWN provider (cheap: one dict hit, or a scan of <=339 entries). Stage 2 is the
-cross-provider fallback that third-party relays actually hit, and it used to
-re-sort all 182 provider keys, re-sort every provider's model ids, and re-run
-`normalizedModelKey` over all 6,243 catalog ids -- once per model being enriched.
+`ModelsDevApi.resolveDevEntry` in the Android app resolves a model against its
+own provider first, then uses `buildStage2Index` for cross-provider normalized
+IDs. This script mirrors that index's sorted scan and majority vote, then
+compares every grouped winner with a literal replay of the pre-index scan.
 
-Time Profiler on an iPhone 11 (2026-08-11) measured that at 1,418ms of a 8,971ms
-launch, 997ms of it inside `normalizedModelKey` alone, recomputing a value that
-cannot change while the catalog is unchanged.
-
-The app now builds that index once at runtime (`buildStage2Index`). This script
-verifies that the grouped formulation agrees with a literal replay of the old
-per-key scan, over the whole real catalog.
+The app builds the index at runtime because its catalog can be refreshed from
+the network. This script verifies the algorithm on either the bundled catalog
+or a candidate download; it does not write a derived index.
 
 Why this does NOT emit a checked-in index
 -----------------------------------------
-It was written to, and that was measured to be the wrong trade:
+* The grouped pass is a single linear walk. Runtime memoization avoids
+  repeating it for every model lookup.
+* A build-time index could only describe the bundled snapshot, while the app
+  may load a refreshed catalog at runtime.
+* A checked-in index would duplicate derived data and could silently drift
+  from the catalog, producing incorrect model capabilities.
 
-* The expensive part was never the grouping pass -- that is a single linear walk
-  (~3ms). The 1,418ms came from repeating that walk once per model enriched.
-  Doing it once, at runtime, already recovers essentially all of it, so a
-  prebuilt artifact saves only that one remaining pass.
-* The registry is refreshed from the network at runtime (`loadDiskCache`), so a
-  build-time index can only ever describe the BUNDLED snapshot. The runtime
-  builder has to exist anyway for the refreshed case.
-* A checked-in index is a second copy of a derived value. If someone updates
-  models-dev-api.json without regenerating it, the two disagree silently -- and
-  the failure mode is wrong model capabilities, which is exactly the class of
-  bug the normalization work was undertaken to fix.
-
-So the value here is the VERIFICATION, not an artifact. Run it whenever the
-catalog is updated (`update_models_dev.sh` does so automatically).
+The value here is VERIFICATION, not an artifact. `update_models_dev.sh` runs
+this against its temporary download before replacing the Android asset.
 
 Usage
 -----
-    scripts/build_models_dev_index.py            # verify the runtime formulation
+    scripts/verify_models_dev_resolution.py [--catalog PATH]
 
-Exits non-zero if the grouped index disagrees with the replayed scan on any
-key, which is the invariant that makes the runtime rewrite safe.
+Exits non-zero if any grouped winner differs from replaying the sorted scan.
 """
 
 import argparse
@@ -51,11 +36,11 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG = os.path.join(REPO, "src/ios/Resources/models-dev-api.json")
+CATALOG = os.path.join(REPO, "src/android/app/src/main/assets/models-dev-api.json")
 
 
 def normalized_model_key(model_id):
-    """Mirror of `ModelsDevAPI.normalizedModelKey`.
+    """Mirror of Android `ModelsDevApi.normalizedModelKey`.
 
     Drop the vendor/namespace path, lowercase, unify `.` and `_` to `-`.
     """
@@ -63,25 +48,33 @@ def normalized_model_key(model_id):
     return bare.lower().replace(".", "-").replace("_", "-")
 
 
+def _android_opt_string(value):
+    """Mirror Android JSON's optString(value, "") coercion for catalog scalars."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
 def effort_values(model):
-    """Mirror of `ModelsDevModel.effortValues`.
+    """Mirror `ModelsDevApi.parseModelDevEntry` for reasoning effort values.
 
-    nil unless the entry declares an `effort`-type reasoning option with a
-    non-empty value list. `toggle` / `budget_tokens` are different mechanisms
-    and must NOT count as effort support.
-
-    Non-string elements are dropped to match the Swift decoder, which tolerates
-    the `[null,"low","medium","high"]` that sarvam-30b / sarvam-105b ship.
+    Android uses the first `effort`-type reasoning option that has a values
+    array; `toggle` / `budget_tokens` are different mechanisms and do NOT count
+    as effort support. Empty/null values are dropped, matching `optString(i, "")`.
     """
     options = model.get("reasoning_options")
-    if options is None:
+    if not isinstance(options, list):
         return None
     for option in options:
-        if option.get("type") != "effort":
+        if not isinstance(option, dict) or _android_opt_string(option.get("type")) != "effort":
             continue
-        values = [v.lower() for v in (option.get("values") or []) if isinstance(v, str)]
-        if values:
-            return values
+        values = option.get("values")
+        if not isinstance(values, list):
+            continue
+        parsed = [value.lower() for item in values if (value := _android_opt_string(item))]
+        return parsed or None
     return None
 
 
@@ -153,9 +146,11 @@ def verify(registry, index):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", default=CATALOG, help="catalog JSON to verify (defaults to the Android asset)")
+    args = parser.parse_args()
 
-    with open(CATALOG) as handle:
+    with open(args.catalog) as handle:
         registry = json.load(handle)
 
     providers = len(registry)

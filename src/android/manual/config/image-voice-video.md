@@ -34,7 +34,8 @@ Then show it: `![panda](minis://attachments/panda.png)`.
 
 ## Voice (TTS / ASR)
 - The app's own voice input/output: Settings → Model Groups → Defaults → "Voice Input" (语音输入) / "Voice Output" (语音输出): pick a group of audio-capable models; none set = the offline system voice. No minis-config path for these slots was found.
-- Through minis-model-use: audio input as an `input_audio` block (OpenAI-compatible providers only); TTS endpoints such as /v1/audio/speech via `passthrough`. A speech recognition model (audio is its only modality: DeepSeek ASR, Doubao ASR, Fish Transcribe ...) takes the same `input_audio` block but is not a chat model: its audio goes to the vendor's own recognition endpoint, the text prompt is not sent, and `text` in the result is the transcript. `android-speech transcribe --engine provider --source <file>` uses the Voice Input group's model instead, not a model you name.
+- Through minis-model-use: audio input as an `input_audio` block (OpenAI-compatible providers only); TTS endpoints such as /v1/audio/speech via `passthrough`.
+- A speech-recognition model (audio-only, such as DeepSeek ASR, Doubao ASR, or Fish Transcribe) takes the same `input_audio` block but is not a chat model: the audio goes to the vendor's recognition endpoint, the text prompt is not sent, and `text` in the result is the transcript. `android-speech transcribe --engine provider --source <file>` uses the Voice Input group's model instead of a model named in the request.
 
 ## Video
 `video_output` exists as a modality, but there is no built-in video request: call the provider's API through `passthrough` (OpenAI-compatible providers only; the raw response is returned, polling an async job is up to you). No "Video output" switch in Settings — use modalitiesOverride. Note `--modality video` filters video INPUT.

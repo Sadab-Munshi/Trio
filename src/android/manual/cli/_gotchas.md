@@ -2,7 +2,7 @@
 keywords: CLI, 命令, command, Minis CLI commands, unknown option, 未知参数, --help, -h, --compact, -q, quiet, JSON 输出, exit code, 退出码, stderr, minis-open, 权限, permission, not_available, 1000 字符, display, 虚拟屏, virtual display, 副屏, second display, --display, ui displays, display list, DISPLAY_NOT_FOUND, error.reason, PERMISSION_DENIED, exec quoting, gesture drag, 长按拖动, long press drag, --hold-ms, 拖拽, drag and drop
 kind: cli
 platform: android
-source: src/android/app/src/main/java/com/openminis/app/sandbox/offload/OffloadKnownOptions.kt
+source: src/android/app/src/main/java/com/openminis/app/sandbox/offload/OffloadKnownOptions.kt, src/android/app/src/main/java/com/openminis/app/sandbox/offload/AccessibilityOffloadHandler.kt, src/android/app/src/main/java/com/openminis/app/sandbox/offload/ShizukuOffloadHandler.kt
 see_also: cli/_map.md, errors/config-errors.md, platforms.md
 
 - `--help` / `-h` is the source of truth for options. Help is printed to stdout.

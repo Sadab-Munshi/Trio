@@ -24,7 +24,8 @@ create --prompt "..." | --prompt-file <path>  [--label L]  plus ONE trigger:
                                                  {{result}} in --prompt becomes its result
        [--trigger once|loop|cron|on-completion]  optional; inferred from the flags above
        [--target follow-up|new|rerun --session <id> --message <id>]
-       [--model entry:<id>|group:<id>|<modelId>] [--thinking off|low|medium|high|xhigh|max|ultra]
+       [--model entry:<id>|group:<id or name>|<group name>|<modelId>]
+       [--thinking off|low|medium|high|xhigh|max|ultra]
        [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--disabled]
        [--command "<shell command>" [--command-timeout 2m]]   prefilled first step
        [--tool shell_execute --tool-args '{"command":"..."}']
@@ -42,12 +43,17 @@ TARGET (default: follow-up when run inside a chat, new otherwise):
   new        each fire opens a separate new chat "Scheduled · <label>"; the
              result does NOT appear in this conversation — only when the user
              asks for that
-  rerun      re-run a chat (--session) from a chosen user message (--message,
-             prompt ignored)
+  rerun      re-run a chat (--session, default: THIS chat) from a chosen user
+             message (--message, prompt ignored). --message is the message_id of a
+             role=user message from `minis-sessions-cli messages --id <session_id>`;
+             it is checked when the task is created. A chat other than this one
+             shows no badge in the chat list for the task.
 
 MODEL (--model, --target new only): entry:<id> or a bare entry id pins that exact
   entry, group:<id> a model group (the forms `minis-config get session.primaryModel`
-  prints; ids from `minis-config get models`). A bare model id is accepted only
+  prints; ids from `minis-config get models`). A group can also be named:
+  --model "Light Models" or group:"light models" (letter case ignored; ids and
+  names from `minis-config get groups`). A bare model id is accepted only
   when one visible entry serves it; otherwise create fails and lists the entry ids.
 
 PROMPT FILE (--prompt-file <path>, instead of --prompt): a UTF-8 text file in the
