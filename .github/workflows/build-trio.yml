@@ -1,0 +1,409 @@
+name: Build Trio Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    # TODO: Remove this temporary branch trigger after this workflow is merged to main.
+    branches:
+      - arena/ec84650f-trio
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      NDK_VERSION: "28.0.12433566"
+    steps:
+      - name: Check out Trio and submodules
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Prepare CI log directory
+        run: mkdir -p ci-logs
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            autoconf automake build-essential curl file gawk libtool make perl pkg-config procps \
+            sed tar unzip wget zip
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "ANDROID_SDK_ROOT and ANDROID_HOME are both unset" >&2
+            exit 1
+          fi
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager was not found on PATH" >&2
+            exit 1
+          fi
+          # Ignore only `yes` receiving SIGPIPE after sdkmanager exits; retain
+          # sdkmanager's own failure status.
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-24" \
+            "platforms;android-36" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0" \
+            "ndk;${NDK_VERSION}" \
+            "cmake;3.22.1"
+
+      - name: Set Android NDK environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          NDK_HOME="$SDK_ROOT/ndk/$NDK_VERSION"
+          if [[ ! -x "$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]]; then
+            echo "NDK toolchain not found at $NDK_HOME" >&2
+            exit 1
+          fi
+          {
+            echo "ANDROID_HOME=$SDK_ROOT"
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+            echo "ANDROID_NDK_HOME=$NDK_HOME"
+            echo "ANDROID_NDK_ROOT=$NDK_HOME"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Go 1.25.5 and cache modules
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.5"
+          cache-dependency-path: deps/rclone-mobile/go.sum
+
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install gomobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          go install golang.org/x/mobile/cmd/gomobile@latest 2>&1 | tee ci-logs/install-gomobile.log
+
+      - name: Initialize gomobile for Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          gomobile init 2>&1 | tee ci-logs/gomobile-init.log
+
+      - name: Build PRoot for Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./deps/build_proot.sh 2>&1 | tee ci-logs/build-proot.log
+
+      - name: Prepare Android sandbox assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./scripts/prepare_android_sandbox.sh 2>&1 | tee ci-logs/prepare-android-sandbox.log
+
+      - name: Build rclone Android AAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./deps/build_rclone_android.sh 2>&1 | tee ci-logs/build-rclone-android.log
+
+      - name: Copy rclone AAR into the Android app
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            mkdir -p src/android/app/libs
+            cp -v deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
+            test -s src/android/app/libs/rclone.aar
+          } 2>&1 | tee ci-logs/copy-rclone-aar.log
+
+      - name: Configure optional release signing
+        id: signing
+        shell: bash
+        env:
+          TRIO_KEYSTORE_BASE64: ${{ secrets.TRIO_KEYSTORE_BASE64 }}
+          TRIO_KEYSTORE_PASSWORD: ${{ secrets.TRIO_KEYSTORE_PASSWORD }}
+          TRIO_KEY_ALIAS: ${{ secrets.TRIO_KEY_ALIAS }}
+          TRIO_KEY_PASSWORD: ${{ secrets.TRIO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in TRIO_KEYSTORE_BASE64 TRIO_KEYSTORE_PASSWORD TRIO_KEY_ALIAS TRIO_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release signing secrets are incomplete; building a debug APK. Missing: ${missing[*]}"
+            exit 0
+          fi
+          KEYSTORE_FILE="$RUNNER_TEMP/trio-release.p12"
+          printf '%s' "$TRIO_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          if [[ ! -s "$KEYSTORE_FILE" ]]; then
+            echo "Decoded keystore is empty" >&2
+            exit 1
+          fi
+          chmod 600 "$KEYSTORE_FILE"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        working-directory: src/android
+        env:
+          TRIO_KEYSTORE_PATH: ${{ runner.temp }}/trio-release.p12
+          TRIO_KEYSTORE_PASSWORD: ${{ secrets.TRIO_KEYSTORE_PASSWORD }}
+          TRIO_KEY_ALIAS: ${{ secrets.TRIO_KEY_ALIAS }}
+          TRIO_KEY_PASSWORD: ${{ secrets.TRIO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --stacktrace --console=plain :app:assembleRelease 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleRelease.log"
+
+      - name: Assemble debug APK (no complete signing secrets)
+        if: steps.signing.outputs.configured != 'true'
+        working-directory: src/android
+        run: |
+          set -euo pipefail
+          ./gradlew --stacktrace --console=plain :app:assembleDebug 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-assembleDebug.log"
+
+      - name: Stage APK for artifact and release
+        id: stage-apk
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          candidates=(
+            "src/android/app/build/outputs/apk/release/app-release.apk:trio-release.apk"
+            "src/android/app/build/outputs/apk/github/release/app-github-release.apk:trio-release.apk"
+            "src/android/app/build/outputs/apk/debug/app-debug.apk:trio-debug.apk"
+            "src/android/app/build/outputs/apk/github/debug/app-github-debug.apk:trio-debug.apk"
+          )
+          for candidate in "${candidates[@]}"; do
+            source="${candidate%%:*}"
+            output="${candidate#*:}"
+            if [[ -s "$source" ]]; then
+              cp "$source" "dist/$output"
+              echo "path=dist/$output" >> "$GITHUB_OUTPUT"
+              echo "Staged $source as dist/$output"
+              exit 0
+            fi
+          done
+          echo "path=" >> "$GITHUB_OUTPUT"
+          echo "::warning::No APK was produced; APK artifact upload will contain no files."
+
+      - name: Create GitHub Release for v* tag
+        if: startsWith(github.ref, 'refs/tags/v') && steps.stage-apk.outputs.path != ''
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          name: Trio ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: ${{ steps.stage-apk.outputs.path }}
+
+      - name: Upload APK artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trio-apk
+          path: dist/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload build-logs artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs
+          path: |
+            ci-logs/
+            src/android/app/build/reports/
+            src/android/app/build/test-results/
+            src/android/app/build/outputs/logs/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload rclone AAR for unit tests
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-rclone-aar
+          path: src/android/app/libs/rclone.aar
+          if-no-files-found: warn
+          retention-days: 1
+
+  unit-tests:
+    name: Unit tests (non-blocking)
+    needs: build-apk
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    permissions:
+      contents: read
+    env:
+      NDK_VERSION: "28.0.12433566"
+    steps:
+      - name: Check out Trio and submodules
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Prepare CI log directory
+        run: mkdir -p ci-logs
+
+      - name: Restore rclone AAR from APK build
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: ci-rclone-aar
+          path: src/android/app/libs
+
+      - name: Install native build tools if rclone AAR is missing
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            autoconf automake build-essential curl file gawk libtool make perl pkg-config procps \
+            sed tar unzip wget zip
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "ANDROID_SDK_ROOT and ANDROID_HOME are both unset" >&2
+            exit 1
+          fi
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager was not found on PATH" >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-24" \
+            "platforms;android-36" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0" \
+            "ndk;${NDK_VERSION}" \
+            "cmake;3.22.1"
+
+      - name: Set Android NDK environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          NDK_HOME="$SDK_ROOT/ndk/$NDK_VERSION"
+          if [[ ! -x "$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]]; then
+            echo "NDK toolchain not found at $NDK_HOME" >&2
+            exit 1
+          fi
+          {
+            echo "ANDROID_HOME=$SDK_ROOT"
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+            echo "ANDROID_NDK_HOME=$NDK_HOME"
+            echo "ANDROID_NDK_ROOT=$NDK_HOME"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Go 1.25.5 if rclone AAR is missing
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.5"
+          cache-dependency-path: deps/rclone-mobile/go.sum
+
+      - name: Install gomobile if rclone AAR is missing
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go install golang.org/x/mobile/cmd/gomobile@latest 2>&1 \
+            | tee ci-logs/install-gomobile-fallback.log
+
+      - name: Initialize gomobile if rclone AAR is missing
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gomobile init 2>&1 | tee ci-logs/gomobile-init-fallback.log
+
+      - name: Build rclone AAR if APK build did not produce one
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./deps/build_rclone_android.sh 2>&1 | tee ci-logs/build-rclone-android-fallback.log
+
+      - name: Copy fallback rclone AAR for unit tests
+        if: ${{ hashFiles('src/android/app/libs/rclone.aar') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p src/android/app/libs
+          cp -v deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
+          test -s src/android/app/libs/rclone.aar
+
+      - name: Run debug unit tests (non-blocking)
+        working-directory: src/android
+        run: |
+          set -euo pipefail
+          ./gradlew --stacktrace --console=plain :app:testDebugUnitTest 2>&1 \
+            | tee "$GITHUB_WORKSPACE/ci-logs/gradle-testDebugUnitTest.log"
+
+      - name: Upload unit-test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-logs
+          path: |
+            ci-logs/
+            src/android/app/build/reports/
+            src/android/app/build/test-results/
+          if-no-files-found: warn
+          retention-days: 14

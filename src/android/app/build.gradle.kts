@@ -28,6 +28,9 @@ fun customizationValue(key: String): String =
 
 android {
     namespace = "com.sadabmunshi.trio"
+    // Match the r28 toolchain used by deps/build_proot.sh; keeping this exact
+    // prevents Gradle's CMake build from selecting a different installed NDK.
+    ndkVersion = "28.0.12433566"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
     // Live Updates APIs — Notification.ProgressStyle, FLAG_PROMOTED_ONGOING,
     // NotificationManager.canPostPromotedNotifications(), setShortCriticalText —
@@ -96,20 +99,23 @@ android {
     // change the certificate subject (or generate a new key): Android refuses
     // to install an update signed by a different certificate, so every
     // existing user would have to uninstall first and lose their data.
-    // Used only when both the path and the password are in the environment;
-    // otherwise `release` and `perf` keep the debug config, so a machine
-    // without the keystore builds as before. A missing variable never fails
-    // the configuration phase.
+    // Signing is enabled only when all four values are present. Without them,
+    // `release` and `perf` use the debug config and public CI builds do not
+    // fail during Gradle configuration.
     val trioKeystorePath = System.getenv("TRIO_KEYSTORE_PATH").orEmpty()
     val trioKeystorePassword = System.getenv("TRIO_KEYSTORE_PASSWORD").orEmpty()
-    val trioSigning = trioKeystorePath.isNotEmpty() && trioKeystorePassword.isNotEmpty()
+    val trioKeyAlias = System.getenv("TRIO_KEY_ALIAS").orEmpty()
+    val trioKeyPassword = System.getenv("TRIO_KEY_PASSWORD").orEmpty()
+    val trioSigning = listOf(
+        trioKeystorePath, trioKeystorePassword, trioKeyAlias, trioKeyPassword
+    ).all { it.isNotEmpty() }
     signingConfigs {
         if (trioSigning) {
             create("trio") {
                 storeFile = file(trioKeystorePath)
                 storePassword = trioKeystorePassword
-                keyAlias = System.getenv("TRIO_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "trio"
-                keyPassword = trioKeystorePassword
+                keyAlias = trioKeyAlias
+                keyPassword = trioKeyPassword
             }
         }
     }
