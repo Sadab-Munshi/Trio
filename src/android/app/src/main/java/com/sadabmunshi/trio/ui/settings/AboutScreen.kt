@@ -100,6 +100,22 @@ fun AboutScreen(onBack: () -> Unit, onOpenSourceLicenses: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
             }
+            val authBackendStatus = when {
+                BuildConfig.SUPABASE_URL.isNotBlank() &&
+                    BuildConfig.SUPABASE_PUBLISHABLE_KEY.isNotBlank() ->
+                    R.string.about_auth_backend_configured
+                BuildConfig.SUPABASE_URL.isBlank() &&
+                    BuildConfig.SUPABASE_PUBLISHABLE_KEY.isBlank() ->
+                    R.string.about_auth_backend_not_configured
+                else -> R.string.about_auth_backend_incomplete
+            }
+            Text(
+                stringResource(authBackendStatus),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
             Text(
                 stringResource(R.string.about_trio_tagline),
                 style = MaterialTheme.typography.bodyMedium,

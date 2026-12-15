@@ -30,9 +30,12 @@ fun customizationValue(key: String): String =
 // service-role secrets; a missing value leaves sign-in disabled without
 // affecting the normal app entry point.
 fun supabaseBuildValue(name: String): String =
-    ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
-        .trim().replace("\\", "\\\\").replace("\"", "\\\"")
-        .replace("\n", "\\n").replace("\r", "\\r")
+    (providers.gradleProperty(name).orNull ?: System.getenv(name).orEmpty())
+        .trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
 
 android {
     namespace = "com.sadabmunshi.trio"

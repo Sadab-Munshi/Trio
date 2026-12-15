@@ -432,6 +432,9 @@
     <string name="about_github_repository">GitHub Repository</string>
     <string name="about_version_format">Version %1$s (build %2$s)</string>
     <string name="about_built_format">Built %1$s</string>
+    <string name="about_auth_backend_configured">Auth backend: configured</string>
+    <string name="about_auth_backend_not_configured">Auth backend: not configured (both build variables blank)</string>
+    <string name="about_auth_backend_incomplete">Auth backend: incomplete build configuration</string>
     <string name="about_original_project_attribution">Based on OpenMinis (GPL-3.0)</string>
     <string name="about_open_source_licenses">Open-source licenses</string>
     <string name="open_source_third_party_heading">Third-party notices</string>
