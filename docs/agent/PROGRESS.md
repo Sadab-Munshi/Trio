@@ -40,3 +40,8 @@
   resend cooldown with server-throttling feedback, and kept Auth optional only
   when both public config values are blank. Next: app_config fetch/cache and
   launch checks.
+- 2026-12-15 — Supabase BuildConfig wiring diagnostic (88b05b2): verified
+  debug/release Actions env mappings and the MainActivity → Auth gate → app
+  navigation order; About now reports config presence state using booleans only.
+  GitHub variable metadata was inaccessible (403); next: confirm the repo vars
+  and install a rebuilt debug APK.
