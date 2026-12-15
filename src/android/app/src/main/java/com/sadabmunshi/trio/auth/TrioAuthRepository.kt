@@ -63,20 +63,26 @@ class TrioAuthRepository internal constructor(
         supabase.auth.signOut()
     }
 
-    suspend fun acceptPrivacyConsent() {
+    /** The current consent checkbox explicitly covers both Terms and Privacy. */
+    suspend fun acceptPrivacyAndTerms(): String {
+        val acceptedAt = java.time.Instant.now().toString()
         supabase.auth.updateUser {
             data {
                 put("trio_privacy_consent_version", PRIVACY_CONSENT_VERSION)
-                put("trio_privacy_consent_at", java.time.Instant.now().toString())
+                put("trio_privacy_consent_at", acceptedAt)
+                put("trio_terms_consent_version", TERMS_CONSENT_VERSION)
+                put("trio_terms_consent_at", acceptedAt)
             }
         }
+        return acceptedAt
     }
 
-    suspend fun saveDisplayName(rawName: String) {
+    suspend fun saveDisplayName(rawName: String): String {
         val name = normalizeDisplayName(rawName)
         supabase.auth.updateUser {
             data { put("full_name", name) }
         }
+        return name
     }
 
     /**
@@ -118,6 +124,7 @@ class TrioAuthRepository internal constructor(
         const val CALLBACK_URI = "trio://oauth/callback"
         const val GOOGLE_SIGN_IN_ERROR = "Google sign-in could not be completed. Please try again."
         const val PRIVACY_CONSENT_VERSION = "trio-privacy-v1"
+        const val TERMS_CONSENT_VERSION = "trio-terms-v1"
 
         private val instanceLock = Any()
 

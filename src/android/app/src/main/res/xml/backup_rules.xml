@@ -23,6 +23,8 @@
     <exclude domain="sharedpref" path="trio_network_secrets_plain_fallback.xml" />
     <exclude domain="sharedpref" path="supabase_auth_secrets.xml" />
     <exclude domain="sharedpref" path="supabase_auth_secrets_plain_fallback.xml" />
+    <exclude domain="sharedpref" path="supabase_profile_config_cache.xml" />
+    <exclude domain="sharedpref" path="supabase_profile_config_cache_plain_fallback.xml" />
     <!-- [FIX-261031-12] proot_compat.xml (ProotCompatMode): whether THIS
          device's kernel needs proot's compatibility mode. A decision about
          one kernel, wrong on another device after a restore or a transfer. -->

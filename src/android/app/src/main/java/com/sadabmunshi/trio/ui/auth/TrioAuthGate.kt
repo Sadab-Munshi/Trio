@@ -43,7 +43,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.sadabmunshi.trio.R
+import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
+import com.sadabmunshi.trio.auth.ProfileFetchResult
 import com.sadabmunshi.trio.auth.TrioAuthRepository
+import com.sadabmunshi.trio.auth.UserProfileRecord
 import com.sadabmunshi.trio.ui.components.openExternalUrl
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.exceptions.HttpRequestException
@@ -58,7 +61,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-private const val PRIVACY_POLICY_URL = "https://openminis.github.io/privacy-policy.html"
+private const val PRIVACY_POLICY_URL = "https://sadab-munshi.github.io/Trio/privacy-policy.html"
 private const val RESEND_COOLDOWN_MILLIS = 30_000L
 
 /**
@@ -117,18 +120,138 @@ private fun AuthenticatedGate(repository: TrioAuthRepository, content: @Composab
             showProgress = true,
         )
         is SessionStatus.Authenticated -> {
-            val metadata = current.session.user?.userMetadata
-            val consentVersion = metadata.stringValue("trio_privacy_consent_version")
-            val displayName = metadata.stringValue("full_name") ?: metadata.stringValue("name")
-            when {
-                consentVersion != TrioAuthRepository.PRIVACY_CONSENT_VERSION ->
-                    PrivacyConsentScreen(repository)
-                displayName.isNullOrBlank() -> DisplayNameScreen(repository)
-                else -> content()
-            }
+            val user = current.session.user
+            val metadata = user?.userMetadata
+            AuthenticatedProfileGate(
+                authRepository = repository,
+                userId = user?.id.orEmpty(),
+                email = user?.email,
+                accessToken = current.session.accessToken,
+                metadataDisplayName = metadata.stringValue("full_name") ?: metadata.stringValue("name"),
+                content = content,
+            )
         }
         is SessionStatus.NotAuthenticated,
         is SessionStatus.RefreshFailure -> SignInScreen(repository, callbackError)
+    }
+}
+
+private sealed interface ProfileGateUiState {
+    data object Loading : ProfileGateUiState
+    data class Loaded(val result: ProfileFetchResult) : ProfileGateUiState
+    data object Failed : ProfileGateUiState
+}
+
+@Composable
+private fun AuthenticatedProfileGate(
+    authRepository: TrioAuthRepository,
+    userId: String,
+    email: String?,
+    accessToken: String,
+    metadataDisplayName: String?,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current.applicationContext
+    var profileRepository by remember(context) { mutableStateOf<ProfileAndConfigRepository?>(null) }
+    var initializationFinished by remember(context) { mutableStateOf(false) }
+    var initializationFailed by remember(context) { mutableStateOf(false) }
+    var retryNumber by remember(userId) { mutableIntStateOf(0) }
+    var profileState by remember(userId) { mutableStateOf<ProfileGateUiState>(ProfileGateUiState.Loading) }
+
+    LaunchedEffect(context, retryNumber) {
+        profileRepository = null
+        initializationFinished = false
+        initializationFailed = false
+        profileState = ProfileGateUiState.Loading
+        try {
+            profileRepository = withContext(Dispatchers.IO) { ProfileAndConfigRepository(context) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            initializationFailed = true
+        } finally {
+            initializationFinished = true
+        }
+    }
+
+    LaunchedEffect(profileRepository, userId, accessToken) {
+        val dataRepository = profileRepository ?: return@LaunchedEffect
+        profileState = ProfileGateUiState.Loading
+        launch {
+            profileState = try {
+                ProfileGateUiState.Loaded(dataRepository.fetchProfile(userId, accessToken))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ProfileGateUiState.Failed
+            }
+        }
+    }
+
+    val retry: () -> Unit = { retryNumber++ }
+    when {
+        !initializationFinished -> AuthMessageScreen(
+            title = stringResource(R.string.trio_profile_checking),
+            showProgress = true,
+        )
+        initializationFailed || profileRepository == null -> AuthMessageScreen(
+            title = stringResource(R.string.trio_profile_check_failed_title),
+            body = stringResource(R.string.trio_profile_check_failed_body),
+            action = retry,
+            actionLabel = stringResource(R.string.trio_auth_retry),
+        )
+        profileState is ProfileGateUiState.Loading -> AuthMessageScreen(
+            title = stringResource(R.string.trio_profile_checking),
+            showProgress = true,
+        )
+        profileState is ProfileGateUiState.Failed -> AuthMessageScreen(
+            title = stringResource(R.string.trio_profile_check_failed_title),
+            body = stringResource(R.string.trio_profile_check_failed_body),
+            action = retry,
+            actionLabel = stringResource(R.string.trio_auth_retry),
+        )
+        else -> {
+            val dataRepository = requireNotNull(profileRepository)
+            when (val profileResult = (profileState as ProfileGateUiState.Loaded).result) {
+                is ProfileFetchResult.Remote -> {
+                    val profile = profileResult.profile
+                    when {
+                        profile?.hasCompletedOnboarding() == true -> content()
+                        profile?.hasRecordedConsents() != true -> PrivacyConsentScreen(
+                            authRepository = authRepository,
+                            profileRepository = dataRepository,
+                            profile = profile,
+                            userId = userId,
+                            email = email,
+                            accessToken = accessToken,
+                            metadataDisplayName = metadataDisplayName,
+                            onProfileSynced = { synced ->
+                                profileState = ProfileGateUiState.Loaded(ProfileFetchResult.Remote(synced))
+                            },
+                        )
+                        else -> DisplayNameScreen(
+                            authRepository = authRepository,
+                            profileRepository = dataRepository,
+                            profile = requireNotNull(profile),
+                            userId = userId,
+                            email = email,
+                            accessToken = accessToken,
+                            metadataDisplayName = metadataDisplayName,
+                            onProfileSynced = { synced ->
+                                profileState = ProfileGateUiState.Loaded(ProfileFetchResult.Remote(synced))
+                            },
+                        )
+                    }
+                }
+                ProfileFetchResult.CachedComplete -> content()
+                ProfileFetchResult.Offline -> AuthMessageScreen(
+                    title = stringResource(R.string.trio_profile_offline_title),
+                    body = stringResource(R.string.trio_profile_offline_body),
+                    action = retry,
+                    actionLabel = stringResource(R.string.trio_auth_retry),
+                )
+            }
+        }
     }
 }
 
@@ -375,7 +498,16 @@ private fun SignInScreen(repository: TrioAuthRepository, callbackError: String?)
 }
 
 @Composable
-private fun PrivacyConsentScreen(repository: TrioAuthRepository) {
+private fun PrivacyConsentScreen(
+    authRepository: TrioAuthRepository,
+    profileRepository: ProfileAndConfigRepository,
+    profile: UserProfileRecord?,
+    userId: String,
+    email: String?,
+    accessToken: String,
+    metadataDisplayName: String?,
+    onProfileSynced: (UserProfileRecord) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var agreed by remember { mutableStateOf(false) }
@@ -404,7 +536,22 @@ private fun PrivacyConsentScreen(repository: TrioAuthRepository) {
                     busy = true
                     errorMessage = null
                     try {
-                        repository.acceptPrivacyConsent()
+                        val acceptedAt = authRepository.acceptPrivacyAndTerms()
+                        val existingName = profile?.displayName?.takeIf(String::isNotBlank)
+                            ?: metadataDisplayName?.takeIf { candidate ->
+                                runCatching { TrioAuthRepository.normalizeDisplayName(candidate) }.isSuccess
+                            }
+                        val synced = profileRepository.upsertProfile(
+                            userId = userId,
+                            email = email ?: profile?.email,
+                            displayName = existingName,
+                            termsAcceptedAt = acceptedAt,
+                            privacyAcceptedAt = acceptedAt,
+                            marketingOptIn = profile?.marketingOptIn ?: false,
+                            cloudSyncEnabled = profile?.cloudSyncEnabled ?: false,
+                            accessToken = accessToken,
+                        )
+                        onProfileSynced(synced)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
@@ -424,10 +571,21 @@ private fun PrivacyConsentScreen(repository: TrioAuthRepository) {
 }
 
 @Composable
-private fun DisplayNameScreen(repository: TrioAuthRepository) {
+private fun DisplayNameScreen(
+    authRepository: TrioAuthRepository,
+    profileRepository: ProfileAndConfigRepository,
+    profile: UserProfileRecord,
+    userId: String,
+    email: String?,
+    accessToken: String,
+    metadataDisplayName: String?,
+    onProfileSynced: (UserProfileRecord) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var name by remember { mutableStateOf("") }
+    var name by remember(profile.userId, profile.displayName, metadataDisplayName) {
+        mutableStateOf(profile.displayName?.takeIf(String::isNotBlank) ?: metadataDisplayName.orEmpty())
+    }
     var busy by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -462,7 +620,18 @@ private fun DisplayNameScreen(repository: TrioAuthRepository) {
                         busy = true
                         errorMessage = null
                         try {
-                            repository.saveDisplayName(name)
+                            val savedName = authRepository.saveDisplayName(name)
+                            val synced = profileRepository.upsertProfile(
+                                userId = userId,
+                                email = email ?: profile.email,
+                                displayName = savedName,
+                                termsAcceptedAt = profile.termsAcceptedAt,
+                                privacyAcceptedAt = profile.privacyAcceptedAt,
+                                marketingOptIn = profile.marketingOptIn,
+                                cloudSyncEnabled = profile.cloudSyncEnabled,
+                                accessToken = accessToken,
+                            )
+                            onProfileSynced(synced)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (failure: Exception) {

@@ -25,9 +25,9 @@
     <string name="trio_auth_storage_error_title">Secure sign-in is unavailable</string>
     <string name="trio_auth_storage_error_body">Trio could not initialize secure sign-in. Check the Auth configuration and encrypted account storage. Sign-in is paused to protect your credentials. Try again; if the problem continues, contact support.</string>
     <string name="trio_auth_retry">Try again</string>
-    <string name="trio_auth_consent_title">Your privacy matters</string>
-    <string name="trio_auth_consent_body">Please review our Privacy Policy. If you continue, Trio will process your account information as described there to provide your account and features.</string>
-    <string name="trio_auth_consent_checkbox">I agree to the Privacy Policy.</string>
+    <string name="trio_auth_consent_title">Terms and privacy</string>
+    <string name="trio_auth_consent_body">Please review our Privacy Policy. By checking the box, you agree to the Privacy Policy and Trio\'s Terms of Service. Trio will process your account information as described in the Privacy Policy to provide your account and features.</string>
+    <string name="trio_auth_consent_checkbox">I agree to the Privacy Policy and Terms of Service.</string>
     <string name="trio_auth_consent_continue">Agree and continue</string>
     <string name="trio_auth_name_title">What should Trio call you?</string>
     <string name="trio_auth_name_body">Choose a display name for your Trio account.</string>
@@ -41,4 +41,9 @@
     <string name="trio_auth_sign_out_confirm_body">You can sign back in any time with Google or email.</string>
     <string name="trio_auth_cancel">Cancel</string>
     <string name="trio_auth_sign_out_error">Could not sign out right now. Please try again.</string>
+    <string name="trio_profile_checking">Checking your Trio account…</string>
+    <string name="trio_profile_check_failed_title">Your account could not be verified</string>
+    <string name="trio_profile_check_failed_body">Trio could not safely verify your profile. Check your connection and try again.</string>
+    <string name="trio_profile_offline_title">Connect to finish account setup</string>
+    <string name="trio_profile_offline_body">This account has not completed onboarding on this device yet. Connect to the internet and try again.</string>
 </resources>
