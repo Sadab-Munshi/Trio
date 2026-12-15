@@ -450,7 +450,10 @@ def routes_page():
         only = sorted({names[0] for names, _ in andr[2]} - ios_names)
         hosts_a = ", ".join(" / ".join(n) for n, _ in andr[1]
                             if not n[0].startswith("/") and n[0] not in actions)
-        out += f"\n## Android\n\nHosts: {hosts_a}.\n\nSettings paths only on Android: {', '.join(only) or 'none'}.\n"
+        out += f"\n## Android\n\nHosts: {hosts_a}.\n"
+        if any(names[0] == "oauth" for names, _ in andr[1]):
+            out += "\n`trio://oauth/callback?code=…&state=…` (or `?error=…`) returns OAuth results to Android; the code, state, and error are held in memory for the auth flow to consume.\n"
+        out += f"\nSettings paths only on Android: {', '.join(only) or 'none'}.\n"
     out += ("\n## 常见问法\n- 有没有打开某个设置页的链接 / is there a link to open a settings page\n"
             "- trio:// 支持哪些路径 / which trio:// paths exist\n- 怎么用链接新建对话 / link that starts a new chat\n")
     return out
@@ -951,7 +954,7 @@ def platform_routes_page(platform):
             if names[0].startswith("/") or names[0] in actions:
                 continue
             sub = {"action": "/<name>: " + ", ".join(actions), "session": "/<id>, /<id>/<resource path>",
-                   "views": "/alarm"}.get(names[0], "/<path>" if names[0] == "settings" else "")
+                   "views": "/alarm", "oauth": "/callback"}.get(names[0], "/<path>" if names[0] == "settings" else "")
             out += f"| {', '.join(names)} | {sub} | {', '.join(q)} |\n"
         out += ("\n## Settings paths `trio://settings/<path>`\n\nFirst name is canonical, the rest are aliases. "
                 "`/<id>` = takes a second path segment. Unknown paths open Settings home.\n\n"

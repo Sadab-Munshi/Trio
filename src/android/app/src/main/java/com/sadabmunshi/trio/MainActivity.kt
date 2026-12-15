@@ -11,6 +11,7 @@ import android.provider.Settings
 import androidx.lifecycle.withStarted
 import com.sadabmunshi.trio.accessibility.AccessibilityRecoveryManager
 import com.sadabmunshi.trio.accessibility.KeepOnlineNotifier
+import com.sadabmunshi.trio.auth.OAuthCallbackHolder
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -505,7 +506,7 @@ class MainActivity : ComponentActivity() {
         // while inside a chat, synthesise an OpenSession deep-link so
         // the navigation stack lands on that chat instead of the
         // sessions list. T166.
-        val explicitDeepLink = DeepLinkHandler.parse(intent?.data)
+        val explicitDeepLink = parseAndPublishDeepLink(intent?.data)
         // [FIX-261126-03] A cold start from a link to a chat that is not
         // stored still lands on that (empty) chat - the start destination is
         // decided before the database can be asked - but says why it is empty.
@@ -909,8 +910,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun handleDeepLink(uri: Uri?) {
+    private fun parseAndPublishDeepLink(uri: Uri?): DeepLinkAction {
         val action = DeepLinkHandler.parse(uri)
+        if (action is DeepLinkAction.OAuthCallback) {
+            OAuthCallbackHolder.publish(action.callback)
+            return DeepLinkAction.Unknown
+        }
+        return action
+    }
+
+    private fun handleDeepLink(uri: Uri?) {
+        val action = parseAndPublishDeepLink(uri)
         val nav = navController ?: run {
             // [FIX-261114-49] No nav host yet. This is the activity being
             // re-created for a task that outlived its process: the system

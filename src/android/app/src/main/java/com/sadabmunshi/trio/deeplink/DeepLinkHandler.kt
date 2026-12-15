@@ -1,17 +1,19 @@
 package com.sadabmunshi.trio.deeplink
 
 import android.net.Uri
+import com.sadabmunshi.trio.auth.OAuthCallbackPayload
 import com.sadabmunshi.trio.ui.navigation.Routes
 
 /**
  * Parses trio:// deep link URIs into navigation actions.
  *
- * Supported routes (matching iOS):
+ * Common routes match iOS; `trio://oauth/callback` is an Android return route.
  *   trio://share                              → open share flow
  *   trio://views/alarm                        → open alarm list
  *   trio://open_terminal?init_command=...      → open terminal with command
  *   trio://session/<id>                        → open specific session
  *   trio://sessions/<id>                       → the same (what iOS and trio-sessions-cli print)
+ *   trio://oauth/callback?code=…&state=…       → publish OAuth callback result in memory
  *   trio://settings                            → Settings home
  *   trio://settings/providers                  → Provider list
  *   trio://settings/providers/<instanceId>     → Provider detail
@@ -50,6 +52,7 @@ sealed class DeepLinkAction {
     data object OpenShare : DeepLinkAction()
     data object OpenAlarmList : DeepLinkAction()
     data class OpenTerminal(val initCommand: String?) : DeepLinkAction()
+    data class OAuthCallback(val callback: OAuthCallbackPayload) : DeepLinkAction()
     data class CreateEnvironmentVariable(val key: String, val value: String, val note: String) : DeepLinkAction()
     data object OpenPermissionSettings : DeepLinkAction()
     data class OpenSession(val sessionId: String) : DeepLinkAction()
@@ -113,6 +116,17 @@ object DeepLinkHandler {
             "open_terminal" -> DeepLinkAction.OpenTerminal(
                 initCommand = uri.getQueryParameter("init_command")
             )
+            "oauth" -> if (path == "/callback") {
+                DeepLinkAction.OAuthCallback(
+                    OAuthCallbackPayload(
+                        code = uri.getQueryParameter("code"),
+                        state = uri.getQueryParameter("state"),
+                        error = uri.getQueryParameter("error"),
+                    ),
+                )
+            } else {
+                DeepLinkAction.Unknown
+            }
             // Quick-actions surface (app-icon long-press). Path drives which
             // pending action ChatScreen consumes on first compose. Mirrors iOS
             // QuickActionRouter.swift action ids 1:1.

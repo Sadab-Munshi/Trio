@@ -246,6 +246,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="trio" />
             </intent-filter>
+            <!-- Explicit OAuth callback route. Keep the generic trio:// filter above
+                 for the app's existing navigation/resource routes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="trio"
+                    android:host="oauth"
+                    android:path="/callback" />
+            </intent-filter>
         </activity>
 
         <!-- T-android-dynamic-app-icon: launcher-icon aliases. Exactly

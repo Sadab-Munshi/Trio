@@ -54,7 +54,9 @@ Notes:
 
 ## Android
 
-Hosts: share, views, open_terminal, action, settings, session.
+Hosts: share, views, open_terminal, action, settings, session, sessions, oauth.
+
+- `trio://oauth/callback?code=…&state=…` (or `?error=…`) returns OAuth results to Android; code, state, and error are held in process memory for the auth flow to consume.
 
 Settings paths only on Android: agents, scheduled, system-permissions.
 

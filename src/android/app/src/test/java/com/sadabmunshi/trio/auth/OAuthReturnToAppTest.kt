@@ -52,8 +52,9 @@ class OAuthReturnToAppTest {
         assertTrue(page.contains("Return to Trio to finish signing in."))
         assertTrue("Content-Length is String.length", page.all { it.code < 128 })
         assertFalse("no auto-redirect", page.contains("location.href") || page.contains("http-equiv=\"refresh\""))
-        // The deep link lands on nothing: trio://oauth is not a route.
-        assertFalse(ProductionSources.read("deeplink/DeepLinkHandler.kt").contains("\"oauth\" ->"))
+        // The page's legacy `trio://oauth/return` handoff still just brings
+        // MainActivity forward; credential callbacks use the separate
+        // `trio://oauth/callback` route (covered by OAuthCallbackDeepLinkTest).
     }
 
     @Test

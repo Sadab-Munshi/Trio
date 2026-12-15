@@ -14,6 +14,7 @@ see_also: deeplinks/writing-rules.md, concepts/trio-url-scheme.md
 | share |  |  |
 | views | /alarm |  |
 | open_terminal |  | init_command |
+| oauth | /callback | code, error, state |
 | action | /<name>: new_chat, voice_chat, camera_chat |  |
 | settings | /<path> |  |
 | session, sessions | /<id>, /<id>/<resource path> | title |
