@@ -49,6 +49,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +63,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +78,10 @@ import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.R
 import com.sadabmunshi.trio.ui.components.openExternalUrl
 import com.sadabmunshi.trio.i18n.uppercaseForDisplay
+import com.sadabmunshi.trio.auth.TrioAuthRepository
+import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,6 +158,8 @@ fun SettingsScreen(
     ) { padding ->
         // [UI-261113-16] The page runs behind the see-through top bar.
         com.sadabmunshi.trio.ui.components.GlassBarScrollColumn(padding = padding) {
+            TrioAuthAccountSection()
+
             // -- LLM Providers --
             SettingsSection(
                 title = stringResource(R.string.settings_section_llm_providers),
@@ -549,6 +557,85 @@ private fun FeedbackSheetItem(
             text = title,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun TrioAuthAccountSection() {
+    if (!TrioAuthRepository.isConfigured()) return
+    val context = LocalContext.current
+    val repository = remember(context) {
+        runCatching { TrioAuthRepository.get(context.applicationContext) }.getOrNull()
+    } ?: return
+    val status by repository.sessionStatus.collectAsState()
+    val session = (status as? SessionStatus.Authenticated)?.session ?: return
+    val email = session.user?.email.orEmpty()
+    var showSignOut by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var signOutFailed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    SettingsSection(title = stringResource(R.string.trio_auth_account_section)) {
+        SettingsItem(
+            icon = Icons.Outlined.Lock,
+            iconColor = Color(0xFF4F46E5),
+            title = stringResource(R.string.trio_auth_account_section),
+            subtitle = if (email.isBlank()) null else stringResource(R.string.trio_auth_signed_in_as, email),
+            onClick = {
+                signOutFailed = false
+                showSignOut = true
+            },
+            showDivider = false,
+        )
+    }
+
+    if (showSignOut) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { if (!busy) showSignOut = false },
+            title = { Text(stringResource(R.string.trio_auth_sign_out_confirm_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.trio_auth_sign_out_confirm_body))
+                    if (signOutFailed) {
+                        Text(
+                            stringResource(R.string.trio_auth_sign_out_error),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            signOutFailed = false
+                            try {
+                                repository.signOut()
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                signOutFailed = true
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                ) {
+                    if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text(stringResource(R.string.trio_auth_sign_out))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = { showSignOut = false },
+                    enabled = !busy,
+                ) {
+                    Text(stringResource(R.string.trio_auth_cancel))
+                }
+            },
         )
     }
 }

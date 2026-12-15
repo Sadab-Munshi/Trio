@@ -18,10 +18,13 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.createSupabaseClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.put
 
 /** Supabase Auth endpoints and the Android callback registered for this app. */
 class TrioAuthRepository internal constructor(
@@ -58,6 +61,22 @@ class TrioAuthRepository internal constructor(
 
     suspend fun signOut() {
         supabase.auth.signOut()
+    }
+
+    suspend fun acceptPrivacyConsent() {
+        supabase.auth.updateUser {
+            data {
+                put("trio_privacy_consent_version", PRIVACY_CONSENT_VERSION)
+                put("trio_privacy_consent_at", java.time.Instant.now().toString())
+            }
+        }
+    }
+
+    suspend fun saveDisplayName(rawName: String) {
+        val name = normalizeDisplayName(rawName)
+        supabase.auth.updateUser {
+            data { put("full_name", name) }
+        }
     }
 
     /**
@@ -98,13 +117,17 @@ class TrioAuthRepository internal constructor(
         const val CALLBACK_PATH = "/callback"
         const val CALLBACK_URI = "trio://oauth/callback"
         const val GOOGLE_SIGN_IN_ERROR = "Google sign-in could not be completed. Please try again."
+        const val PRIVACY_CONSENT_VERSION = "trio-privacy-v1"
 
         private val instanceLock = Any()
 
         @Volatile
         private var instance: TrioAuthRepository? = null
 
-        fun isConfigured(): Boolean = configuredSupabaseUrl() != null &&
+        // No credentials at all keeps Auth opt-in for local/public builds. A
+        // partial or invalid configuration still enters the gate and fails
+        // closed instead of silently allowing the app shell to bypass sign-in.
+        fun isConfigured(): Boolean = BuildConfig.SUPABASE_URL.isNotBlank() ||
             BuildConfig.SUPABASE_PUBLISHABLE_KEY.isNotBlank()
 
         fun get(context: Context): TrioAuthRepository? {
@@ -130,6 +153,14 @@ class TrioAuthRepository internal constructor(
 
         internal fun isSixDigitCode(code: String): Boolean =
             code.length == 6 && code.all { it in '0'..'9' }
+
+        internal fun normalizeDisplayName(rawName: String): String {
+            val name = rawName.trim()
+            require(name.isNotEmpty() && name.length <= 60 && name.none { java.lang.Character.isISOControl(it) }) {
+                "Enter a display name between 1 and 60 characters."
+            }
+            return name
+        }
 
         private fun configuredSupabaseUrl(): String? {
             val raw = BuildConfig.SUPABASE_URL.trim().trimEnd('/')
@@ -171,17 +202,21 @@ class TrioAuthRepository internal constructor(
 internal fun handleTrioAuthCallback(activity: ComponentActivity, intent: Intent): Boolean {
     val uri = intent.data ?: return false
     if (!TrioAuthRepository.isCallbackUri(uri)) return false
-    val repository = try {
-        TrioAuthRepository.get(activity.applicationContext)
-    } catch (failure: Exception) {
-        AppLogger.info("TrioAuth", "secure Auth initialization failed (${failure.javaClass.simpleName})")
-        null
-    }
-    if (repository == null) {
-        AppLogger.info("TrioAuth", "OAuth callback ignored because Auth is not configured")
-        return true
-    }
     activity.lifecycleScope.launch {
+        val repository = try {
+            withContext(Dispatchers.IO) {
+                TrioAuthRepository.get(activity.applicationContext)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            AppLogger.info("TrioAuth", "secure Auth initialization failed (${failure.javaClass.simpleName})")
+            null
+        }
+        if (repository == null) {
+            AppLogger.info("TrioAuth", "OAuth callback ignored because Auth is not configured")
+            return@launch
+        }
         repository.handleAuthCallback(uri)
     }
     return true

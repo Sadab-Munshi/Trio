@@ -7,6 +7,8 @@ import io.github.jan.supabase.auth.CodeVerifierCache
 import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.auth.user.UserSession
 import kotlinx.serialization.decodeFromString
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -25,16 +27,16 @@ class EncryptedAuthStorage internal constructor(
         EncryptedPrefsFactory.secureCreate(context.applicationContext, PREFS_FILE),
     )
 
-    override suspend fun saveSession(session: UserSession) {
+    override suspend fun saveSession(session: UserSession) = withContext(Dispatchers.IO) {
         val encoded = json.encodeToString(UserSession.serializer(), session)
         check(preferences.edit().putString(SESSION_KEY, encoded).commit()) {
             "Could not persist the encrypted Supabase session"
         }
     }
 
-    override suspend fun loadSession(): UserSession? {
-        val encoded = preferences.getString(SESSION_KEY, null) ?: return null
-        return try {
+    override suspend fun loadSession(): UserSession? = withContext(Dispatchers.IO) {
+        val encoded = preferences.getString(SESSION_KEY, null) ?: return@withContext null
+        try {
             json.decodeFromString(UserSession.serializer(), encoded)
         } catch (_: Exception) {
             // A malformed credential must never be imported as an authenticated
@@ -47,22 +49,23 @@ class EncryptedAuthStorage internal constructor(
         }
     }
 
-    override suspend fun deleteSession() {
+    override suspend fun deleteSession() = withContext(Dispatchers.IO) {
         check(preferences.edit().remove(SESSION_KEY).commit()) {
             "Could not remove the encrypted Supabase session"
         }
     }
 
-    override suspend fun saveCodeVerifier(codeVerifier: String) {
+    override suspend fun saveCodeVerifier(codeVerifier: String) = withContext(Dispatchers.IO) {
         check(preferences.edit().putString(CODE_VERIFIER_KEY, codeVerifier).commit()) {
             "Could not persist the encrypted Supabase PKCE verifier"
         }
     }
 
-    override suspend fun loadCodeVerifier(): String? =
+    override suspend fun loadCodeVerifier(): String? = withContext(Dispatchers.IO) {
         preferences.getString(CODE_VERIFIER_KEY, null)
+    }
 
-    override suspend fun deleteCodeVerifier() {
+    override suspend fun deleteCodeVerifier() = withContext(Dispatchers.IO) {
         check(preferences.edit().remove(CODE_VERIFIER_KEY).commit()) {
             "Could not remove the encrypted Supabase PKCE verifier"
         }

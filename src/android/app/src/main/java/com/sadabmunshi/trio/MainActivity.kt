@@ -583,7 +583,11 @@ class MainActivity : ComponentActivity() {
             }
 
             TrioTheme(darkTheme = darkTheme, fontScale = fontScale) {
-                val navController = rememberNavController().also { this.navController = it }
+                // Supabase Auth is optional in local/public builds. Configured
+                // builds gate the existing app shell on a stored or new session;
+                // unconfigured builds continue to use the current launch flow.
+                com.sadabmunshi.trio.ui.auth.TrioAuthGate {
+                    val navController = rememberNavController().also { this.navController = it }
 
                 // T166: drive `SessionActivityTracker.setPresent` /
                 // `setAbsent` from the nav back-stack so the foreground
@@ -694,6 +698,7 @@ class MainActivity : ComponentActivity() {
                 // start (com.sadabmunshi.trio.ext.StartupNotices). None in this
                 // repository: draws nothing.
                 com.sadabmunshi.trio.ui.ext.StartupNoticeHost()
+                }
             }
         }
     }

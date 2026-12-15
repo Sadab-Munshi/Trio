@@ -35,6 +35,7 @@ variables with these names:
 
 For a local build, pass `-PSUPABASE_URL=... -PSUPABASE_PUBLISHABLE_KEY=...` to
 Gradle, or export the matching environment variables. Do **not** put a
-service-role key in the Android app or in either build variable. When either
-value is absent, the Auth entry flow stays disabled and the existing app launch
-flow remains available.
+service-role key in the Android app or in either build variable. When both
+values are absent, the Auth entry flow stays disabled and the existing app launch
+flow remains available. A partial or invalid configuration stays gated and shows
+a secure Auth initialization error rather than bypassing sign-in.

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trio_auth_title">Welcome to Trio</string>
+    <string name="trio_auth_subtitle">Sign in to continue. Your session is stored securely on this device.</string>
+    <string name="trio_auth_google">Continue with Google</string>
+    <string name="trio_auth_email_prompt">Or continue with email</string>
+    <string name="trio_auth_email_label">Email address</string>
+    <string name="trio_auth_send_code">Send a one-time code</string>
+    <string name="trio_auth_code_title">Check your email</string>
+    <string name="trio_auth_code_sent">We sent a six-digit code to %1$s.</string>
+    <string name="trio_auth_code_label">Six-digit code</string>
+    <string name="trio_auth_verify_code">Verify and continue</string>
+    <string name="trio_auth_resend_code">Resend code</string>
+    <string name="trio_auth_resend_countdown">Resend code in %1$d s</string>
+    <string name="trio_auth_change_email">Use a different email</string>
+    <string name="trio_auth_invalid_email">Enter a valid email address.</string>
+    <string name="trio_auth_invalid_code">Enter the six-digit code from your email.</string>
+    <string name="trio_auth_rate_limited">Too many code requests. Your email provider may require up to 60 seconds between messages. Please wait and try again.</string>
+    <string name="trio_auth_network_error">Could not reach the sign-in service. Check your connection and try again.</string>
+    <string name="trio_auth_generic_error">We could not complete sign-in. Please try again.</string>
+    <string name="trio_auth_google_error">Google sign-in could not be completed. Please try again.</string>
+    <string name="trio_auth_privacy_intro">Review how Trio handles account information:</string>
+    <string name="trio_auth_privacy_policy">Privacy Policy</string>
+    <string name="trio_auth_loading">Checking your secure sign-in…</string>
+    <string name="trio_auth_storage_error_title">Secure sign-in is unavailable</string>
+    <string name="trio_auth_storage_error_body">Trio could not initialize secure sign-in. Check the Auth configuration and encrypted account storage. Sign-in is paused to protect your credentials. Try again; if the problem continues, contact support.</string>
+    <string name="trio_auth_retry">Try again</string>
+    <string name="trio_auth_consent_title">Your privacy matters</string>
+    <string name="trio_auth_consent_body">Please review our Privacy Policy. If you continue, Trio will process your account information as described there to provide your account and features.</string>
+    <string name="trio_auth_consent_checkbox">I agree to the Privacy Policy.</string>
+    <string name="trio_auth_consent_continue">Agree and continue</string>
+    <string name="trio_auth_name_title">What should Trio call you?</string>
+    <string name="trio_auth_name_body">Choose a display name for your Trio account.</string>
+    <string name="trio_auth_name_label">Display name</string>
+    <string name="trio_auth_name_continue">Save and continue</string>
+    <string name="trio_auth_name_invalid">Enter a name between 1 and 60 characters.</string>
+    <string name="trio_auth_account_section">Trio account</string>
+    <string name="trio_auth_signed_in_as">Signed in as %1$s</string>
+    <string name="trio_auth_sign_out">Sign out</string>
+    <string name="trio_auth_sign_out_confirm_title">Sign out of Trio?</string>
+    <string name="trio_auth_sign_out_confirm_body">You can sign back in any time with Google or email.</string>
+    <string name="trio_auth_cancel">Cancel</string>
+    <string name="trio_auth_sign_out_error">Could not sign out right now. Please try again.</string>
+</resources>
