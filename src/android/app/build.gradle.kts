@@ -26,15 +26,6 @@ val appCustomization = Properties().apply {
 fun customizationValue(key: String): String =
     (appCustomization.getProperty(key) ?: "").replace("\"", "\\\"")
 
-// [FEAT-261115-06] Usage statistics are configured at build time only: the
-// endpoint and this version's signing key come from the Gradle property or the
-// environment variable of the same name, and both default to "". With either
-// one empty the statistics client does nothing at all (see
-// com.openminis.app.stats.StatsSettings). Neither value is ever in the source.
-fun statsBuildValue(name: String): String =
-    ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
-        .trim().replace("\\", "\\\\").replace("\"", "\\\"")
-
 android {
     namespace = "com.openminis.app"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
@@ -79,20 +70,6 @@ android {
         // install starts on; the user can switch to beta in About.
         buildConfigField("String", "RELEASE_REPO", "\"OpenMinis/OpenMinis\"")
         buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
-
-        // [FEAT-261115-06] Usage statistics; empty unless the build injects them.
-        buildConfigField("String", "STATS_ENDPOINT", "\"${statsBuildValue("MINIS_STATS_ENDPOINT")}\"")
-        buildConfigField("String", "STATS_VERSION_KEY", "\"${statsBuildValue("MINIS_STATS_VERSION_KEY")}\"")
-        // [FEAT-261115-11] The privacy policy page "Learn more" links to (https
-        // only); empty shows a "link to come" line instead.
-        // [FEAT-261115-12] Dev builds only: a shorter round interval in seconds
-        // for verification (min 60). Ignored unless the channel is dev, and
-        // forced empty for release builds below.
-        buildConfigField("String", "STATS_NEXT_AFTER", "\"${statsBuildValue("MINIS_STATS_NEXT_AFTER")}\"")
-        buildConfigField("String", "STATS_PRIVACY_URL", "\"${statsBuildValue("MINIS_STATS_PRIVACY_URL")}\"")
-        // The channel the statistics report: dev for debug / perf, release or
-        // beta (a -beta versionName) for release builds; set per build type below.
-        buildConfigField("String", "STATS_CHANNEL", "\"dev\"")
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -195,11 +172,6 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = releaseSigning
-            // [FEAT-261115-06] Statistics channel of a release build.
-            val statsChannel = if (defaultConfig.versionName.orEmpty().contains("-beta")) "beta" else "release"
-            buildConfigField("String", "STATS_CHANNEL", "\"$statsChannel\"")
-            // [FEAT-261115-12] The dev-only short interval never reaches a release build.
-            buildConfigField("String", "STATS_NEXT_AFTER", "\"\"")
         }
     }
 

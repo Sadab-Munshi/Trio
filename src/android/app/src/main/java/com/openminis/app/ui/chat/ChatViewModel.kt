@@ -6957,9 +6957,6 @@ class ChatViewModel(
         realSessionId = session.id
         followStoredTitle(session.id)
         AppLogger.info(TAG, "ensureSession CREATED reason=$reason session=${session.id.take(8)}")
-        // [FEAT-261115-06] A new chat; a turn counted under the draft id follows it.
-        com.openminis.app.stats.StatsRecorder.onChatCreated()
-        if (isDraft) com.openminis.app.stats.StatsRecorder.onChatRenamed(sessionId, session.id)
         // [T-android-opencode-session-header] Hand the just-minted real id to
         // the provider built while this chat was still a draft. Without it the
         // FIRST turn of every new conversation would reach OpenCode Go with no
@@ -10207,11 +10204,6 @@ class ChatViewModel(
         // stop: delegations from here on may drive the turn again.
         com.openminis.app.agent.jobs.AgentJobRegistry.clearDelegationMute(activeSessionId)
         val outcome = sendMessage(text, skipContextCheck = false, headless = false)
-        // [FEAT-261115-06] One chat turn by the user (not a scheduled or CLI
-        // prompt), unless the send was refused. A no-op without statistics.
-        if (outcome !is SubmitOutcome.Rejected) {
-            com.openminis.app.stats.StatsRecorder.onChatTurn(realSessionId.ifEmpty { sessionId })
-        }
     }
 
     /**

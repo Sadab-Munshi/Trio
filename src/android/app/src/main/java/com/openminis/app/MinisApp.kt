@@ -787,10 +787,6 @@ class MinisApp : Application(), ImageLoaderFactory {
                     com.openminis.app.ext.AppEvents.background()
             }
         )
-        // [FEAT-261115-06] Usage statistics. Returns at once, doing nothing at
-        // all, unless the build injected an endpoint and a version key.
-        com.openminis.app.stats.StatsModule.install(this)
-
         // Register global /var/minis/{memory,skills,shared} bind mounts up-front
         // so direct file I/O tools (file_read) resolve these paths even before
         // PRoot has booted or any shell has started.
