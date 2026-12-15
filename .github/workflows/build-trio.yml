@@ -19,6 +19,12 @@ on:
       - arena/ec84650f-trio
     tags:
       - "v*"
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'supabase/**'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
 
 permissions:
   contents: read

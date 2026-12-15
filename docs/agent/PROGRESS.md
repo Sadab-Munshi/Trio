@@ -7,9 +7,9 @@
   Sadab-Munshi/Trio, version 0.1.0 (code 49); GitHub Actions builds a
   working debug APK (installed and tested on a phone).
 - Phase 2, part 1: Supabase schema, RLS, admin/model/connector catalogs,
-  usage quotas, storage bucket, retention. The prior SQL Editor run rolled
-  back with 42501 on storage.objects; the corrected apply_all.sql needs a
-  fresh run.
+  usage quotas, storage bucket, retention. The first SQL Editor run rolled
+  back with 42501 on storage.objects; after that fix, the corrected
+  apply_all.sql was run in the SQL Editor and completed successfully.
 
 ## Next (in order)
 1. Supabase Auth setup and Android sign-in: Google OAuth + Email OTP (6 digits,

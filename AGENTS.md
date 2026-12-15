@@ -48,6 +48,7 @@ approval cards. Details in docs/agent/PROGRESS.md.
   pushes to arena/ec84650f-trio, and v* tags. Debug APK unless all four signing
   secrets (TRIO_KEYSTORE_BASE64, TRIO_KEYSTORE_PASSWORD, TRIO_KEY_ALIAS,
   TRIO_KEY_PASSWORD) exist. Output artifact: trio-apk.
+- docs-only and supabase-only pushes do not trigger APK builds.
 - Unit tests are manual only (workflow_dispatch, run_unit_tests input);
   many inherited tests fail and are not yet fixed. They must never block
   the APK build.
@@ -68,9 +69,9 @@ approval cards. Details in docs/agent/PROGRESS.md.
 
 ## Supabase (folder: supabase/)
 - supabase/migrations/*.sql are the source; supabase/apply_all.sql is the
-  concatenation and must stay identical. The prior SQL Editor run rolled
-  back with 42501 on storage.objects; the corrected apply_all.sql needs a
-  fresh run.
+  concatenation and must stay identical. The first SQL Editor run rolled
+  back with 42501 on storage.objects; after that fix, the corrected
+  apply_all.sql was run and completed successfully.
 - The SQL Editor role does not own storage.objects: never ALTER storage
   tables; creating storage policies is fine. Never alter auth.* objects.
 - RLS on every table. oauth_connections has no client policies (service
