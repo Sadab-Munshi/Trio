@@ -138,7 +138,10 @@ function nullableLimit(
   maximum = Number.MAX_SAFE_INTEGER,
 ): number | null {
   if (value === null) return null;
-  const number = typeof value === "number" ? value : Number(value);
+  if (typeof value !== "number") {
+    throw fail(400, "invalid_quota", `${field} must be a non-negative integer or null.`);
+  }
+  const number = value;
   if (!Number.isSafeInteger(number) || number < 0 || number > maximum) {
     throw fail(400, "invalid_quota", `${field} must be a non-negative integer or null.`);
   }
@@ -190,15 +193,18 @@ async function updateUserState(ctx: AdminContext, body: JsonObject): Promise<Res
     .single();
   if (stateError) throw fail(503, "user_state_update_failed", "The user's administrative settings could not be updated.");
 
-  const changedFields = Object.keys(body).filter((field) =>
-    ["status", "reason", "daily_request_limit", "daily_token_limit", ...MODEL_FIELDS].includes(field)
-  );
+  const changes: JsonObject = {};
+  for (const [field, value] of Object.entries(patch)) {
+    if (field !== "user_id" && field !== "updated_by" && field !== "updated_at") {
+      changes[field] = value;
+    }
+  }
   const { error: auditError } = await ctx.userClient.from("admin_audit_log").insert({
     admin_id: ctx.user.id,
     action: status === "suspended" ? "user.suspend" : "user.activate",
     target_type: "user",
     target_id: userId,
-    details: { status, changed_fields: changedFields },
+    details: { status, changed_fields: Object.keys(changes), changes },
   });
   if (auditError) throw fail(503, "audit_log_failed", "The settings changed, but the audit event could not be recorded.");
   return jsonResponse({ user_admin_state: state });
