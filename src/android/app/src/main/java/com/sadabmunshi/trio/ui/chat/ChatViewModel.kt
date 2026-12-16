@@ -69,6 +69,8 @@ import com.sadabmunshi.trio.tools.MemoryTools
 import com.sadabmunshi.trio.tools.BatchToolOrder
 import com.sadabmunshi.trio.tools.ReadImageTool
 import com.sadabmunshi.trio.tools.ToolExecutionResult
+import com.sadabmunshi.trio.mcp.McpBrokerToolBridge
+import com.sadabmunshi.trio.mcp.McpApprovalCard
 import com.sadabmunshi.trio.offload.OffloadPermissionManager
 import com.sadabmunshi.trio.service.SessionActivityTracker
 import com.sadabmunshi.trio.service.SessionConcurrencyManager
@@ -997,6 +999,9 @@ class ChatViewModel(
 
     /** [T-user-ask-deferred] A deferred card was shown in this run (its silent end is right). */
     @Volatile private var userAskAskedThisRun = false
+
+    /** MCP writes need a visible chat approval surface; headless/helper runs never receive these tools. */
+    @Volatile private var mcpToolsAllowedThisRun = false
 
     /**
      * [T-port-user-ask-recovery] The current tool batch's assistant row (parts
@@ -2760,6 +2765,17 @@ class ChatViewModel(
     /** Structured agent history for the agent loop (contentParts-based). */
     private val agentHistory = mutableListOf<LLMMessage>()
 
+    /** Authenticated bridge for broker-backed builtin and remote MCP connectors. */
+    private val mcpBroker = McpBrokerToolBridge(context.applicationContext)
+
+    /** UI observes this to render approval cards inline without persisting credentials. */
+    val mcpApprovalCards: kotlinx.coroutines.flow.StateFlow<Map<String, McpApprovalCard>> =
+        mcpBroker.approvalCards
+
+    fun resolveMcpApproval(toolCallId: String, approve: Boolean) {
+        mcpBroker.resolveApproval(toolCallId, approve)
+    }
+
     /**
      * All agent tool definitions, recomputed on each read so the memory
      * toggle gate (see [_memoryEnabled]) takes effect immediately when
@@ -2768,30 +2784,35 @@ class ChatViewModel(
      * fixed list of definition objects, no I/O.
      */
     private val agentTools: List<AgentToolDefinition>
-        get() = AgentTools.makeAgentTools(
-            // [T-android-vision-group / GH#182] The main model's own vision
-            // capability. When false but a Vision Group is configured, read_image
-            // is still exposed and routes through the group (see
-            // executeReadImageTool). Note pre-vision-group Android always passed
-            // the default `true` here, so read_image was already always exposed;
-            // threading the real flag lets a text-only model without a Vision
-            // Group correctly LOSE the tool (iOS parity), while a configured
-            // Vision Group keeps it.
-            supportsImageInput = currentModelHasNativeVision,
-            visionGroupConfigured = com.sadabmunshi.trio.tools.VisionGroupResolver.isConfigured(
-                providerRepository, context,
-            ),
-            memoryEnabled = _memoryEnabled.value,
-            isHelper = isHelper,
-            delegateEnabled = com.sadabmunshi.trio.tools.AgentToolSwitch.AGENTS.isEnabled(context),
-            browserEnabled = com.sadabmunshi.trio.tools.AgentToolSwitch.BROWSER.isEnabled(context),
-            // [T-sub-agents-v1] Rebuilt on every schema build (this property is
-            // not cached), so renaming a sub agent takes effect on the next
-            // request and the enum can never advertise a name the resolver
-            // would reject.
-            rosterNames = providerRepository.subAgents.map { it.name },
-            userAskExposed = userAskExposedThisRun,
-        )
+        get() {
+            val localTools = AgentTools.makeAgentTools(
+                // [T-android-vision-group / GH#182] The main model's own vision
+                // capability. When false but a Vision Group is configured, read_image
+                // is still exposed and routes through the group (see
+                // executeReadImageTool). Note pre-vision-group Android always passed
+                // the default `true` here, so read_image was already always exposed;
+                // threading the real flag lets a text-only model without a Vision
+                // Group correctly LOSE the tool (iOS parity), while a configured
+                // Vision Group keeps it.
+                supportsImageInput = currentModelHasNativeVision,
+                visionGroupConfigured = com.sadabmunshi.trio.tools.VisionGroupResolver.isConfigured(
+                    providerRepository, context,
+                ),
+                memoryEnabled = _memoryEnabled.value,
+                isHelper = isHelper,
+                delegateEnabled = com.sadabmunshi.trio.tools.AgentToolSwitch.AGENTS.isEnabled(context),
+                browserEnabled = com.sadabmunshi.trio.tools.AgentToolSwitch.BROWSER.isEnabled(context),
+                // [T-sub-agents-v1] Rebuilt on every schema build (this property is
+                // not cached), so renaming a sub agent takes effect on the next
+                // request and the enum can never advertise a name the resolver
+                // would reject.
+                rosterNames = providerRepository.subAgents.map { it.name },
+                userAskExposed = userAskExposedThisRun,
+            )
+            // MCP write calls need a visible approval card. Do not expose these
+            // tools to headless jobs or helper agents that have no chat surface.
+            return if (!mcpToolsAllowedThisRun || isHelper) localTools else localTools + mcpBroker.toolDefinitions()
+        }
 
     /**
      * [T-sub-agents-resume] Restart sub agent runs the app lost when it was
@@ -9439,6 +9460,7 @@ class ChatViewModel(
                         systemPrompt = systemPrompt,
                         fallbackProviders = fallbackProviders,
                         fallbackStrategy = activeFallbackStrategy,
+                        allowMcpTools = true,
                     )
                     AppLogger.info(TAG_STREAM, "$label runAgentLoop RETURN normal")
                 } catch (e: CancellationException) {
@@ -10160,6 +10182,7 @@ class ChatViewModel(
                     // [T-scheduled-tool-prefill] A queued scheduled prompt keeps
                     // its prefilled calls: they run as this loop's first turn.
                     prefill = queued.flatMap { it.prefill },
+                    allowMcpTools = queued.any { it.origin == QueuedPromptOrigin.USER },
                 )
             } catch (e: CancellationException) {
                 Log.d(TAG, "Agent loop (queued-drain) cancelled")
@@ -10769,6 +10792,7 @@ class ChatViewModel(
                             fallbackProviders = fallbackProviders,
                             fallbackStrategy = activeFallbackStrategy,
                             prefill = prefill,
+                            allowMcpTools = !headless,
                         )
                         AppLogger.info(TAG_STREAM, "send runAgentLoop RETURN normal")
                         // Drain any prompts the user queued while this loop was running.
@@ -11207,6 +11231,7 @@ class ChatViewModel(
                             systemPrompt = systemPrompt,
                             fallbackProviders = fallbackProviders,
                             fallbackStrategy = activeFallbackStrategy,
+                            allowMcpTools = true,
                         )
                         AppLogger.info(TAG_STREAM, "retryLast runAgentLoop RETURN normal")
                         drainQueuedPrompts(provider, systemPrompt, fallbackProviders, activeFallbackStrategy)
@@ -11907,7 +11932,12 @@ class ChatViewModel(
         // [T-scheduled-tool-prefill] Tool calls already decided for this
         // loop's first turn. See [pendingScriptedTurn] below.
         prefill: List<com.sadabmunshi.trio.scheduled.PrefilledToolCall> = emptyList(),
+        allowMcpTools: Boolean = false,
     ) {
+        // MCP tools are available only to runs that have an interactive approval
+        // surface. Set this for every loop, including queued-turn drains, rather
+        // than carrying mutable permission over from the previous turn.
+        mcpToolsAllowedThisRun = allowMcpTools && !isHelper
         // [T-android-stop-late-write] Bracket the loop with its turn token.
         // Stop bumps the token (cancelStream -> liveTurn.cancel), and the end
         // here clears it only while it is still this loop's own, so a resume
@@ -11924,6 +11954,7 @@ class ChatViewModel(
             throw t
         } finally {
             liveTurn.end(turnGen)
+            mcpToolsAllowedThisRun = false
             // [T-user-ask-deferred-live-batch] A batch this run never stored
             // (stopped, failed) no longer holds back its deferred asks.
             com.sadabmunshi.trio.agent.userask.UserAskCenter.releaseUnstoredDeferred(activeSessionId)
@@ -12233,6 +12264,16 @@ class ChatViewModel(
             // [stop-diag] Every iteration is one model request; turn>0 means the
             // previous turn's tool results were judged worth sending on.
             AppLogger.info(TAG_STREAM, "[stop-diag] turn=$turn START sid=$activeSessionId — requesting the model")
+            if (mcpToolsAllowedThisRun && !isHelper) {
+                try {
+                    mcpBroker.prepareForTurn()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Connector discovery is best-effort; normal local chat
+                    // tools remain usable when the broker is unavailable.
+                }
+            }
             // [T-android-switch-model-next-request] The user picked another
             // model while this turn ran. Apply it HERE, before the next
             // request: the request or tool call that was in flight when they
@@ -15573,6 +15614,19 @@ class ChatViewModel(
         // task or a question to the user.
         ContextOffload.placeholderGate(name, toolId, argsJson)?.let {
             return ToolExecutionResult(it, false, toolTitle = toolTitle)
+        }
+
+        if (name.startsWith(McpBrokerToolBridge.TOOL_NAME_PREFIX)) {
+            if (!mcpToolsAllowedThisRun || isHelper) {
+                return ToolExecutionResult(
+                    output = "MCP connector tools require an interactive chat and were not executed.",
+                    success = false,
+                    toolTitle = toolTitle,
+                )
+            }
+            val arguments = runCatching { JSONObject(argsJson) }
+                .getOrElse { JSONObject() }
+            return mcpBroker.execute(name, arguments, toolId)
         }
 
         return when (name) {
@@ -20201,6 +20255,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                             systemPrompt = systemPrompt,
                             fallbackProviders = fallbackProviders,
                             fallbackStrategy = activeFallbackStrategy,
+                            allowMcpTools = _promptQueue.value.any { it.origin == QueuedPromptOrigin.USER },
                         )
                         AppLogger.info(TAG_STREAM, "resume runAgentLoop RETURN normal")
                         drainQueuedPrompts(provider, systemPrompt, fallbackProviders, activeFallbackStrategy)

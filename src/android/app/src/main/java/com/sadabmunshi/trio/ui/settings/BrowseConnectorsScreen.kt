@@ -77,7 +77,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun BrowseConnectorsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val repository = remember(context) { ConnectorsRepository(context.applicationContext) }
+    val repository = remember(context) { ConnectorsRepository.get(context.applicationContext) }
     val uiState by repository.state.collectAsState()
     val authRepository = remember(context) {
         runCatching { TrioAuthRepository.get(context.applicationContext) }.getOrNull()

@@ -102,6 +102,8 @@ data class ConnectorsUiState(
     /** Only explicit user_connector rows are stored; absent rows default to enabled. */
     val enabledByConnectorId: Map<String, Boolean> = emptyMap(),
     val oauthStatus: Map<ConnectorOAuthProvider, ConnectorOAuthStatus> = emptyMap(),
+    /** Changes when local header credentials change, without exposing their values in state. */
+    val credentialRevision: Long = 0L,
     val loading: Boolean = false,
     val offline: Boolean = false,
     val togglingConnectorIds: Set<String> = emptySet(),
@@ -160,6 +162,7 @@ class ConnectorsRepository(context: Context) {
                 catalog = cachedCatalog,
                 enabledByConnectorId = cachedRows.associate { row -> row.connectorId to row.enabled },
                 oauthStatus = cachedOAuth,
+                credentialRevision = 0L,
                 loading = false,
                 offline = false,
                 togglingConnectorIds = emptySet(),
@@ -386,15 +389,43 @@ class ConnectorsRepository(context: Context) {
         }
     }
 
+    /**
+     * Read only the catalog-declared header fields from fail-closed encrypted
+     * preferences. The returned values are transient and are never put in
+     * repository state, logs, or a persisted Supabase row.
+     */
+    fun headerCredentials(slug: String, headerNames: Collection<String>): Map<String, String> {
+        requireValidSlug(slug)
+        val prefs = preferences
+        return headerNames.mapNotNull { name ->
+            requireValidHeaderName(name)
+            prefs.getString(headerPreferenceKey(slug, name), null)
+                ?.takeIf(String::isNotBlank)
+                ?.let { name to it }
+        }.toMap()
+    }
+
+    /** A non-secret local generation used to invalidate cached MCP tool schemas. */
+    fun headerCredentialRevision(slug: String): Long {
+        requireValidSlug(slug)
+        return runCatching { preferences.getLong(headerRevisionKey(slug), 0L) }
+            .getOrDefault(0L)
+    }
+
     /** Persist custom MCP header values on-device only. This method makes no network request. */
     fun saveHeaderCredentials(slug: String, valuesByHeader: Map<String, String>) {
         requireValidSlug(slug)
-        val editor = preferences.edit()
+        val prefs = preferences
+        val editor = prefs.edit()
         valuesByHeader.forEach { (name, value) ->
             requireValidHeaderName(name)
             if (value.isNotBlank()) editor.putString(headerPreferenceKey(slug, name), value)
         }
+        val nextRevision = runCatching { prefs.getLong(headerRevisionKey(slug), 0L) }
+            .getOrDefault(0L) + 1L
+        editor.putLong(headerRevisionKey(slug), nextRevision)
         check(editor.commit()) { "Encrypted connector credentials could not be saved" }
+        mutableState.update { it.copy(credentialRevision = nextRevision) }
     }
 
     /** Delete all locally saved custom headers for one connector slug. */
@@ -404,7 +435,11 @@ class ConnectorsRepository(context: Context) {
         val prefix = "$HEADER_CREDENTIAL_PREFIX$slug:"
         val editor = prefs.edit()
         prefs.all.keys.filter { it.startsWith(prefix) }.forEach(editor::remove)
+        val nextRevision = runCatching { prefs.getLong(headerRevisionKey(slug), 0L) }
+            .getOrDefault(0L) + 1L
+        editor.putLong(headerRevisionKey(slug), nextRevision)
         check(editor.commit()) { "Encrypted connector credentials could not be cleared" }
+        mutableState.update { it.copy(credentialRevision = nextRevision) }
     }
 
     private fun restoreToggle(connectorId: String, previous: Boolean?) {
@@ -621,6 +656,8 @@ class ConnectorsRepository(context: Context) {
     private fun headerPreferenceKey(slug: String, name: String): String =
         "$HEADER_CREDENTIAL_PREFIX$slug:${name.lowercase(Locale.ROOT)}"
 
+    private fun headerRevisionKey(slug: String): String = "$HEADER_REVISION_PREFIX$slug"
+
     private data class PendingOAuth(
         val provider: String,
         val state: String,
@@ -660,6 +697,19 @@ class ConnectorsRepository(context: Context) {
     companion object {
         private const val PREFS_FILE = "trio_connector_secrets"
         private const val REDIRECT_URI = "trio://oauth/callback"
+        private const val HEADER_REVISION_PREFIX = "header_revision:"
+        private val instanceLock = Any()
+
+        @Volatile
+        private var instance: ConnectorsRepository? = null
+
+        /** Shared state so chat tool discovery observes connector settings and OAuth changes. */
+        fun get(context: Context): ConnectorsRepository {
+            instance?.let { return it }
+            return synchronized(instanceLock) {
+                instance ?: ConnectorsRepository(context.applicationContext).also { instance = it }
+            }
+        }
         private const val DEFAULT_OAUTH_TTL_SECONDS = 600
         private const val MAX_OAUTH_TTL_SECONDS = 600
         private const val KEY_CATALOG_CACHE = "catalog_cache"

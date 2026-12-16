@@ -146,6 +146,7 @@ import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.R
 import com.sadabmunshi.trio.data.FileMentionIndex
 import com.sadabmunshi.trio.logging.AppLogger
+import com.sadabmunshi.trio.mcp.McpBrokerToolBridge
 import com.sadabmunshi.trio.ui.components.TrioAlertDialog
 import com.sadabmunshi.trio.ui.components.TrioMenu
 import com.sadabmunshi.trio.ui.components.chatPanelSurface
@@ -640,6 +641,7 @@ fun ChatScreen(
     // Callers needing the full history (compact / fork / regenerate / send)
     // continue to read viewModel.messages directly inside the VM.
     val messages by viewModel.uiMessages.collectAsState()
+    val mcpApprovalCards by viewModel.mcpApprovalCards.collectAsState()
     // [T-android-usage-capsule-style] Which replies currently show their usage
     // capsule. Empty by default — it is revealed by tapping the reply's tail.
     val revealedUsageIds by viewModel.revealedUsageIds.collectAsState()
@@ -5435,6 +5437,22 @@ fun ChatScreen(
                                     UserAskBlock(item.block) {
                                         ToolCallPill(item.block, allToolBlocks = item.allToolBlocks, onOpenDetail = { viewModel.openToolDetail(it) })
                                     }
+                                }
+                            } else if (item.block.toolName.startsWith(McpBrokerToolBridge.TOOL_NAME_PREFIX)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    mcpApprovalCards[item.block.id]?.let { card ->
+                                        McpApprovalPrompt(
+                                            card = card,
+                                            onApprove = { viewModel.resolveMcpApproval(item.block.id, approve = true) },
+                                            onCancel = { viewModel.resolveMcpApproval(item.block.id, approve = false) },
+                                        )
+                                    }
+                                    ToolCallPill(
+                                        block = item.block,
+                                        allToolBlocks = item.allToolBlocks,
+                                        onStop = { viewModel.stopTool(item.block.id) },
+                                        onOpenDetail = { viewModel.openToolDetail(it) },
+                                    )
                                 }
                             } else if (
                                 com.sadabmunshi.trio.agent.jobs.HelperRunner.isSubAgentToolName(item.block.toolName) &&

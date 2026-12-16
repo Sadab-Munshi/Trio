@@ -151,6 +151,7 @@ sealed class AgentSchemaNode {
 
     data class Str(override val description: String? = null, val enumValues: List<String>? = null) : AgentSchemaNode()
     data class Integer(override val description: String? = null) : AgentSchemaNode()
+    data class Number(override val description: String? = null) : AgentSchemaNode()
     data class Bool(override val description: String? = null) : AgentSchemaNode()
     data class Arr(
         override val description: String? = null,
@@ -185,6 +186,10 @@ sealed class AgentSchemaNode {
             }
             is Integer -> {
                 o.put("type", t("integer"))
+                description?.let { o.put("description", it) }
+            }
+            is Number -> {
+                o.put("type", t("number"))
                 description?.let { o.put("description", it) }
             }
             is Bool -> {
@@ -270,6 +275,7 @@ sealed class AgentSchemaNode {
         get() = when (this) {
             is Str -> listOfNotNull(description, enumValues?.joinToString(" ")).joinToString(" ")
             is Integer -> description ?: ""
+            is Number -> description ?: ""
             is Bool -> description ?: ""
             is Arr -> (description ?: "") + " " + items.estimationText
             is Obj -> (description ?: "") + " " +

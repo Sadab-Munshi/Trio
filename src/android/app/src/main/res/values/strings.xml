@@ -3100,7 +3100,7 @@
     <string name="connectors_empty_title">No connectors available</string>
     <string name="connectors_empty_message">The catalog is empty or could not be loaded. Try refreshing later.</string>
     <string name="connectors_credentials_title">Credentials for %1$s</string>
-    <string name="connectors_credentials_notice">Values are stored only on this device in encrypted storage. They are never sent to Trio servers.</string>
+    <string name="connectors_credentials_notice">Values are stored encrypted on this device. When you use this connector, Trio forwards them securely through its broker to the connector endpoint; Trio does not store them.</string>
     <string name="connectors_credentials_required">Required</string>
     <string name="connectors_credentials_optional">Optional</string>
     <string name="connectors_credentials_saved">Saved securely</string>
@@ -3109,6 +3109,13 @@
     <string name="connectors_credentials_save">Save securely</string>
     <string name="connectors_credentials_clear">Clear saved</string>
     <string name="connectors_credentials_clear_done">Saved credentials cleared</string>
+    <string name="mcp_approval_title">Review external action: %1$s · %2$s</string>
+    <string name="mcp_approval_notice">This connector may change data outside Trio. Review the arguments before allowing. No tool action is executed until you approve.</string>
+    <string name="mcp_approval_allow">Allow</string>
+    <string name="mcp_approval_cancel">Cancel</string>
+    <string name="mcp_approval_approved">Approved. Sending request…</string>
+    <string name="mcp_approval_cancelled">Cancelled. No external action was executed.</string>
+    <string name="mcp_approval_timed_out">Approval expired. No external action was executed.</string>
     <string name="connectors_oauth_connected">Account connected.</string>
     <string name="connectors_oauth_error">Could not complete the account connection. Try again.</string>
     <string name="connectors_oauth_disconnected">Account disconnected.</string>
