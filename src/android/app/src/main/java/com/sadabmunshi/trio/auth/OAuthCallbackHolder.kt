@@ -1,6 +1,8 @@
 package com.sadabmunshi.trio.auth
 
-import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** OAuth data received from a `trio://oauth/callback` deep link. */
 data class OAuthCallbackPayload(
@@ -10,17 +12,33 @@ data class OAuthCallbackPayload(
 )
 
 /**
- * Process-local handoff for the callback route. OAuth/login code can consume
- * the latest result when it is ready; no callback values are persisted.
+ * Process-local handoff for the callback route. The callback is deliberately
+ * not persisted here; connector OAuth keeps only its signed, expiring state in
+ * fail-closed encrypted preferences and consumes this payload in the UI.
  */
 object OAuthCallbackHolder {
-    private val pending = AtomicReference<OAuthCallbackPayload?>(null)
+    private val pending = MutableStateFlow<OAuthCallbackPayload?>(null)
+    val callbacks: StateFlow<OAuthCallbackPayload?> = pending.asStateFlow()
 
+    @Synchronized
     fun publish(callback: OAuthCallbackPayload) {
-        pending.set(callback)
+        pending.value = callback
     }
 
-    fun peek(): OAuthCallbackPayload? = pending.get()
+    fun peek(): OAuthCallbackPayload? = pending.value
 
-    fun consume(): OAuthCallbackPayload? = pending.getAndSet(null)
+    @Synchronized
+    fun consume(): OAuthCallbackPayload? {
+        val callback = pending.value ?: return null
+        pending.value = null
+        return callback
+    }
+
+    /** Consume only if the event is still current, so collectors cannot eat a newer callback. */
+    @Synchronized
+    fun consumeIfCurrent(callback: OAuthCallbackPayload): Boolean {
+        if (pending.value != callback) return false
+        pending.value = null
+        return true
+    }
 }

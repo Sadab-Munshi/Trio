@@ -7,6 +7,7 @@ import android.util.Patterns
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.sadabmunshi.trio.BuildConfig
+import com.sadabmunshi.trio.connectors.ConnectorsRepository
 import com.sadabmunshi.trio.logging.AppLogger
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.FlowType
@@ -210,12 +211,31 @@ class TrioAuthRepository internal constructor(
 }
 
 /**
- * Dispatch only Trio's exact OAuth callback URI to auth-kt; unrelated Minis
- * deep links continue through the app's existing navigation parser.
+ * Route Trio's exact OAuth callback URI to either the signed connector Edge
+ * Function exchange or auth-kt. Unrelated Trio deep links use the existing
+ * navigation parser.
  */
 internal fun handleTrioAuthCallback(activity: ComponentActivity, intent: Intent): Boolean {
     val uri = intent.data ?: return false
     if (!TrioAuthRepository.isCallbackUri(uri)) return false
+
+    // Publish synchronously so an already-composed Connectors screen can
+    // consume a warm-start callback. The state/code stay process-local here;
+    // the signed, expiring start state is stored separately in encrypted prefs.
+    val callback = OAuthCallbackPayload(
+        code = uri.getQueryParameter("code"),
+        state = uri.getQueryParameter("state"),
+        error = uri.getQueryParameter("error"),
+    )
+    val connectorCallback = ConnectorsRepository.isPendingOAuthCallback(
+        activity.applicationContext,
+        callback.state,
+    )
+    OAuthCallbackHolder.publish(callback)
+    // OAuth codes from the catalog's direct provider flow belong to its Edge
+    // Function, not auth-kt's Supabase PKCE session exchange.
+    if (connectorCallback) return true
+
     activity.lifecycleScope.launch {
         val repository = try {
             withContext(Dispatchers.IO) {
