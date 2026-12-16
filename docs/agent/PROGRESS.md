@@ -95,3 +95,12 @@
   callback exchange, local encrypted header credential editing, and SemVer
   gating. XML/source checks passed; Gradle and device verification remain
   unavailable here per AGENTS.md. Next: Phase 4 unified MCP tools and sync.
+- 2026-12-15 — HTTPS Google/Microsoft OAuth callback fix (code commit
+  a0f80b7): each `start` action now uses its HTTPS Edge Function URI; signed
+  state carries the app redirect, user ID, nonce, and expiry. GET callbacks
+  verify state, exchange and encrypt provider tokens, upsert the connection,
+  handle provider errors, and return `already_exchanged` to the app. Node syntax,
+  strict TypeScript with Deno/Supabase ambient shims, no-relative-import, and
+  whitespace checks passed; no live provider/Dashboard flow was exercised.
+  Next: disable gateway JWT verification for these two callbacks (POST still
+  checks the user JWT), register the HTTPS provider redirects, and deploy/test.
