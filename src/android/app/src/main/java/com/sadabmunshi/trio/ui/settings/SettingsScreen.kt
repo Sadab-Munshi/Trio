@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.VpnLock
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
@@ -107,6 +108,7 @@ fun SettingsScreen(
     // [T-mcp-integration-android] MCP Integrations page, listed directly below
     // Memory. Default no-op for callers that haven't wired the route yet.
     onMcpClick: () -> Unit = {},
+    onConnectorsClick: () -> Unit = {},
     // [T-soul-md] Soul settings page lives between Skills and Memory in the
     // Agent Runtime section; default no-op for callers that haven't wired
     // the route yet.
@@ -289,6 +291,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_mcp_subtitle),
                     onClick = onMcpClick,
                     selected = selectedRow == "Mcp",
+                )
+                SettingsItem(
+                    icon = Icons.Outlined.Cloud,
+                    iconColor = Color(0xFF0D9488),
+                    title = stringResource(R.string.connectors_title),
+                    subtitle = stringResource(R.string.connectors_settings_subtitle),
+                    onClick = onConnectorsClick,
+                    selected = selectedRow == "Connectors",
                 )
                 SettingsItem(
                     icon = Icons.Outlined.Terminal,

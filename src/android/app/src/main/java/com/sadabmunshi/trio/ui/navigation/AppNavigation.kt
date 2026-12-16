@@ -197,6 +197,8 @@ object Routes {
     const val AGENT_TOOLS = "agent_tools"
     /** [T-mcp-integration-android] MCP Integrations management screen. */
     const val MCP = "mcp"
+    /** Catalog and per-account controls for Trio cloud connectors. */
+    const val CONNECTORS = "browse_connectors"
     /** [T-soul-md] SOUL.md editor. */
     const val SOUL = "soul"
     const val MEMORY_FILE_EDIT = "memory_file/{fileName}/{isGlobal}"
@@ -1507,6 +1509,12 @@ fun AppNavigation(
                     envVarRepository = envVarRepository,
                 )
             }
+        }
+
+        composable(Routes.CONNECTORS) {
+            com.sadabmunshi.trio.ui.settings.BrowseConnectorsScreen(
+                onBack = { navController.safePopBackStack() },
+            )
         }
 
         // [T-soul-md] SOUL.md editor.

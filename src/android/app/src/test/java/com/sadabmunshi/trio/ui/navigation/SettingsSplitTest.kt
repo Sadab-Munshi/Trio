@@ -39,6 +39,11 @@ class SettingsSplitTest {
     }
 
     @Test
+    fun `Connectors is a selectable Settings page`() {
+        assertEquals("Connectors", SettingsSplit.selectedRow(base + Routes.SETTINGS + Routes.CONNECTORS))
+    }
+
+    @Test
     fun `every row the list draws opens a page the split knows`() {
         val screen = ProductionSources.read("ui/settings/SettingsScreen.kt")
         val rows = Regex("""selected = selectedRow == "([A-Za-z]+)"""").findAll(screen).map { it.groupValues[1] }.toSet()

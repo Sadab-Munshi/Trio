@@ -3072,4 +3072,47 @@
     <string name="empty_chat_hint_per_chat">Each chat gets its own **workspace**, **attachments**, **offloads**, and **browser** folders — wiped when the session ends.</string>
     <string name="empty_chat_hint_shared">All chats share **shared**, **skills**, **memory**, and **mounts** — persistent across sessions.</string>
     <string name="chat_link_session_missing">This chat no longer exists</string>
+
+
+    <!-- Cloud Connectors -->
+    <string name="connectors_title">Browse Connectors</string>
+    <string name="connectors_settings_subtitle">Connect accounts and manage cloud tools available to your agents.</string>
+    <string name="connectors_refresh">Refresh connector catalog</string>
+    <string name="connectors_local_mode">Cloud connector browsing is not configured. Local MCP integrations in Settings remain available.</string>
+    <string name="connectors_configuration_incomplete">The cloud connector service is only partially configured. Add both the Supabase project URL and publishable key to the app build settings.</string>
+    <string name="connectors_sign_in_required">Sign in to your Trio account to browse, connect, and manage cloud connectors.</string>
+    <string name="connectors_offline">Some connector details could not be refreshed. Showing the last cached results where available.</string>
+    <string name="connectors_loading">Loading connectors…</string>
+    <string name="connectors_featured">Featured</string>
+    <string name="connectors_all">All connectors</string>
+    <string name="connectors_category">Category: %1$s</string>
+    <string name="connectors_enabled">Enabled</string>
+    <string name="connectors_disabled">Disabled</string>
+    <string name="connectors_requires_version">Requires Trio %1$s or later. Update Trio to enable this connector.</string>
+    <string name="connectors_minimum_version">Minimum supported app version: %1$s</string>
+    <string name="connectors_connected_as">Connected as %1$s</string>
+    <string name="connectors_connected">Connected</string>
+    <string name="connectors_not_connected">Not connected</string>
+    <string name="connectors_connect">Connect</string>
+    <string name="connectors_disconnect">Disconnect</string>
+    <string name="connectors_available">Available in this workspace</string>
+    <string name="connectors_configure_headers">Configure credentials</string>
+    <string name="connectors_empty_title">No connectors available</string>
+    <string name="connectors_empty_message">The catalog is empty or could not be loaded. Try refreshing later.</string>
+    <string name="connectors_credentials_title">Credentials for %1$s</string>
+    <string name="connectors_credentials_notice">Values are stored only on this device in encrypted storage. They are never sent to Trio servers.</string>
+    <string name="connectors_credentials_required">Required</string>
+    <string name="connectors_credentials_optional">Optional</string>
+    <string name="connectors_credentials_saved">Saved securely</string>
+    <string name="connectors_credentials_keep_blank">Leave a saved field blank to keep its current value. Use Clear to remove all saved values for this connector.</string>
+    <string name="connectors_credentials_error">Could not access encrypted storage. Check device security settings and try again.</string>
+    <string name="connectors_credentials_save">Save securely</string>
+    <string name="connectors_credentials_clear">Clear saved</string>
+    <string name="connectors_credentials_clear_done">Saved credentials cleared</string>
+    <string name="connectors_oauth_connected">Account connected.</string>
+    <string name="connectors_oauth_error">Could not complete the account connection. Try again.</string>
+    <string name="connectors_oauth_disconnected">Account disconnected.</string>
+    <string name="connectors_browser_error">No browser app is available to continue.</string>
+    <string name="connectors_toggle_error">Could not update this connector. Check your connection and try again.</string>
+
 </resources>

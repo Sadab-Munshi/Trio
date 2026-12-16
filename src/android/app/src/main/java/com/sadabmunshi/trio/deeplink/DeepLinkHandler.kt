@@ -199,6 +199,8 @@ object DeepLinkHandler {
             // path the system prompt names. `mcp-servers/<name>` lands on the
             // same list: the screen has no per-server route yet.
             "mcp-servers", "mcp_servers", "mcp" -> DeepLinkAction.OpenSettingsScreen(Routes.MCP)
+            "connectors", "browse-connectors", "browse_connectors" ->
+                DeepLinkAction.OpenSettingsScreen(Routes.CONNECTORS)
             // [PAR-261116-01] Settings > Soul, as on iOS; the user's picture in a chat leads here.
             "soul" -> DeepLinkAction.OpenSettingsScreen(Routes.SOUL)
             "system-permissions" -> DeepLinkAction.OpenSettingsScreen(Routes.SYSTEM_PERMISSIONS)

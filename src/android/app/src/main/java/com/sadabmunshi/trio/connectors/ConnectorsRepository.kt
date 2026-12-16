@@ -223,7 +223,7 @@ class ConnectorsRepository(context: Context) {
         val connector = mutableState.value.catalog.firstOrNull { it.id == connectorId }
             ?: throw IllegalArgumentException("Connector is no longer in the catalog")
         val minimumVersion = connector.minAppVersion?.takeIf(String::isNotBlank)
-        if (minimumVersion != null &&
+        if (enabled && minimumVersion != null &&
             com.sadabmunshi.trio.auth.NumericSemVer.isBelowMinimum(BuildConfig.VERSION_NAME, minimumVersion)
         ) {
             throw IllegalStateException("This connector requires a newer app version")

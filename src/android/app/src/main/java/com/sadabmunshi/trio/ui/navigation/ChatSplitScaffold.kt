@@ -1176,6 +1176,7 @@ fun ChatSplitScaffoldRoute(
                     onSessionClick = onSessionSelected,
                     onNewChat = onSessionSelected,
                     onSettingsClick = { navController.safeNavigate(Routes.SETTINGS) },
+                    onConnectorsClick = { navController.safeNavigate(Routes.CONNECTORS) },
                     onAddProviderClick = { navController.safeNavigate(Routes.ADD_PROVIDER) },
                     onSelectModelsClick = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
                     onRestoreBackupClick = {
@@ -1269,6 +1270,7 @@ fun ChatSplitScaffoldRoute(
                     },
                     onModelGroupsClick = { navController.safeNavigate(Routes.MODEL_GROUPS) },
                     onEditProviderClick = { id -> navController.safeNavigate(Routes.providerDetail(id)) },
+                    onBrowseConnectors = { navController.safeNavigate(Routes.CONNECTORS) },
                 )
             },
         )

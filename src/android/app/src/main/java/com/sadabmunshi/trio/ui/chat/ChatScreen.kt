@@ -154,6 +154,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Folder
@@ -588,6 +589,8 @@ fun ChatScreen(
     /** [T-android-picker-provider-edit] Open one provider instance's settings —
      *  wired to the edit button on each provider section of the model picker. */
     onEditProviderClick: (instanceId: String) -> Unit = {},
+    /** Browse Trio cloud connectors from the chat/workspace overflow menu. */
+    onBrowseConnectors: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -3715,6 +3718,16 @@ fun ChatScreen(
                                     },
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.connectors_title)) },
+                                onClick = {
+                                    showChatMenu = false
+                                    onBrowseConnectors()
+                                },
+                                leadingIcon = {
+                                    MenuItemIcon(Icons.Outlined.Cloud)
+                                },
+                            )
                             // Session Memory (iOS parity)
                             if (memoryRepository != null && menuMemoryEnabled) {
                                 DropdownMenuItem(

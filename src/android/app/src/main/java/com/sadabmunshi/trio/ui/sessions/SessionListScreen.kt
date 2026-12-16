@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -695,6 +696,7 @@ fun SessionListScreen(
     onSessionClick: (String) -> Unit,
     onNewChat: (String) -> Unit,
     onSettingsClick: () -> Unit,
+    onConnectorsClick: () -> Unit = {},
     onAddProviderClick: () -> Unit = {},
     onSelectModelsClick: () -> Unit = {},
     onRestoreBackupClick: () -> Unit = {},
@@ -1416,6 +1418,16 @@ fun SessionListScreen(
                                     },
                                     leadingIcon = {
                                         MenuItemIcon(MenuSymbols.Settings)
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.connectors_title)) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onConnectorsClick()
+                                    },
+                                    leadingIcon = {
+                                        MenuItemIcon(Icons.Outlined.Cloud)
                                     },
                                 )
                                 TrioMenuDivider()
