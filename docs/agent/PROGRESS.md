@@ -19,18 +19,21 @@
   last-seen update.
 - Phase 2, Part 2 launch checks: cached app_config with a numeric minimum-version
   gate, parallel quota RPC, and suspension screen with optional reason/sign-out.
+- Phase 3 Android Connectors + Trio palette: browsable cached connector catalog,
+  enablement and Google/Microsoft OAuth controls, local encrypted header
+  credentials, state-checked OAuth callback handling, and Settings/home/chat
+  entry points. The indigo/teal/amber palette is applied across Compose,
+  platform, and widget resources.
 
 ## Next (in order)
-1. Phase 3 Android UI: Browse Connectors from `connector_catalog` + apply the
-   Trio palette.
-2. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
+1. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
    approval cards for write actions, opt-in chat sync, remote error logs.
-3. Separate static admin website (users, models, connector marketplace).
+2. Separate static admin website (users, models, connector marketplace).
 
 ## Known open items
-- Palette: accent colors are still close to the original app; the intended
-  Trio palette (indigo #4F46E5 / teal #0D9488 / amber #D97706) is not yet
-  applied.
+- Android build and device verification for the latest Connectors UI remains
+  for a JDK-enabled CI/device environment; `AGENTS.md` says Gradle cannot run
+  in this workspace.
 - THIRD_PARTY_LICENSES.md still lists stale iOS/iSH entries (review later).
 - Hundreds of inherited unit tests fail; fix later.
 
@@ -85,3 +88,10 @@
   shims, no-relative-import, and generated SQL checks passed; no live provider or
   Dashboard deployment was exercised. Next: Phase 3 Android UI — Browse
   Connectors + Trio palette.
+- 2026-12-15 — Phase 3 Android Connectors UI and palette complete (palette
+  commit 100ab62; repository/OAuth groundwork ef58422; UI/navigation commit
+  efccf1e): added Settings, home, and chat/workspace entry points, catalog and
+  enablement controls, OAuth status/connect/disconnect with state-matched
+  callback exchange, local encrypted header credential editing, and SemVer
+  gating. XML/source checks passed; Gradle and device verification remain
+  unavailable here per AGENTS.md. Next: Phase 4 unified MCP tools and sync.
