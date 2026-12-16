@@ -4,7 +4,8 @@ const PROVIDER = "google" as const;
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
-const REDIRECT_URI = "trio://oauth/callback";
+const DEFAULT_APP_REDIRECT = "trio://oauth/callback";
+const OAUTH_FUNCTION_NAME = "oauth-google";
 const STATE_TTL_SECONDS = 600;
 const MAX_REQUEST_BYTES = 32_768;
 const MAX_UPSTREAM_BYTES = 1_000_000;
@@ -24,7 +25,7 @@ const corsHeaders: Readonly<Record<string, string>> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -36,10 +37,10 @@ interface AuthContext {
   user: User;
 }
 
-interface SignedState extends JsonObject {
-  sub: string;
+interface SignedState {
+  user_id: string;
   provider: string;
-  redirect_uri: string;
+  app_redirect: string;
   iat: number;
   exp: number;
   nonce: string;
@@ -194,11 +195,7 @@ async function signState(payload: SignedState): Promise<string> {
   return `${base64UrlEncode(bytes)}.${base64UrlEncode(signature)}`;
 }
 
-async function verifyState(
-  value: unknown,
-  userId: string,
-  redirectUri: string,
-): Promise<void> {
+async function verifyState(value: unknown, expectedUserId?: string): Promise<SignedState> {
   if (typeof value !== "string" || value.length > 4096) {
     throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
   }
@@ -227,23 +224,55 @@ async function verifyState(
   } catch {
     throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
   }
+  if (!isRecord(payload)) {
+    throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
+  }
   const now = Math.floor(Date.now() / 1000);
+  const issuedAt = typeof payload.iat === "number" ? payload.iat : NaN;
+  const expiresAt = typeof payload.exp === "number" ? payload.exp : NaN;
   if (
-    !isRecord(payload) || payload.sub !== userId || payload.provider !== PROVIDER ||
-    payload.redirect_uri !== redirectUri || typeof payload.exp !== "number" ||
-    typeof payload.iat !== "number" || payload.exp < now || payload.iat > now + 60 ||
-    typeof payload.nonce !== "string"
+    typeof payload.user_id !== "string" || !payload.user_id || payload.provider !== PROVIDER ||
+    payload.app_redirect !== DEFAULT_APP_REDIRECT ||
+    !Number.isSafeInteger(expiresAt) || !Number.isSafeInteger(issuedAt) ||
+    expiresAt <= now || issuedAt > now + 60 || expiresAt <= issuedAt ||
+    expiresAt - issuedAt > STATE_TTL_SECONDS ||
+    typeof payload.nonce !== "string" || !/^[A-Za-z0-9_-]{24}$/.test(payload.nonce) ||
+    (expectedUserId !== undefined && payload.user_id !== expectedUserId)
   ) {
     throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
   }
+  return {
+    user_id: payload.user_id as string,
+    provider: PROVIDER,
+    app_redirect: DEFAULT_APP_REDIRECT,
+    iat: issuedAt,
+    exp: expiresAt,
+    nonce: payload.nonce as string,
+  };
 }
 
-function redirectUri(value: unknown): string {
-  const requested = text(value) || REDIRECT_URI;
-  if (requested !== REDIRECT_URI) {
-    throw fail(400, "invalid_redirect_uri", "redirect_uri must be trio://oauth/callback.");
+function requestedAppRedirect(body: JsonObject): string {
+  const explicit = text(body.app_redirect);
+  const legacy = text(body.redirect_uri);
+  if (explicit && legacy && explicit !== legacy) {
+    throw fail(400, "invalid_redirect_uri", "app_redirect and redirect_uri must match.");
+  }
+  const requested = explicit || legacy || DEFAULT_APP_REDIRECT;
+  if (requested !== DEFAULT_APP_REDIRECT) {
+    throw fail(400, "invalid_redirect_uri", "app_redirect must be trio://oauth/callback.");
   }
   return requested;
+}
+
+function edgeRedirectUri(): string {
+  const projectUrl = new URL(requiredEnv("SUPABASE_URL"));
+  if (
+    projectUrl.protocol !== "https:" || projectUrl.pathname !== "/" ||
+    projectUrl.search || projectUrl.hash
+  ) {
+    throw new Error("SUPABASE_URL must be an HTTPS origin");
+  }
+  return `${projectUrl.origin}/functions/v1/${OAUTH_FUNCTION_NAME}`;
 }
 
 async function encryptToken(value: string, key: CryptoKey): Promise<string> {
@@ -311,47 +340,41 @@ async function providerEmail(accessToken: string): Promise<string | null> {
   }
 }
 
-function startResponse(userId: string, uri: string): Promise<Response> {
+async function startResponse(userId: string, appRedirect: string): Promise<Response> {
   const now = Math.floor(Date.now() / 1000);
-  return (async () => {
-    const state = await signState({
-      sub: userId,
-      provider: PROVIDER,
-      redirect_uri: uri,
-      iat: now,
-      exp: now + STATE_TTL_SECONDS,
-      nonce: base64UrlEncode(crypto.getRandomValues(new Uint8Array(18))),
-    });
-    const authorizationUrl = new URL(GOOGLE_AUTH_URL);
-    authorizationUrl.search = new URLSearchParams({
-      client_id: requiredEnv("GOOGLE_OAUTH_CLIENT_ID"),
-      redirect_uri: uri,
-      response_type: "code",
-      scope: GOOGLE_SCOPES.join(" "),
-      access_type: "offline",
-      prompt: "consent",
-      include_granted_scopes: "true",
-      state,
-    }).toString();
-    return jsonResponse({ authorization_url: authorizationUrl.toString(), state, expires_in: STATE_TTL_SECONDS });
-  })();
+  const state = await signState({
+    user_id: userId,
+    provider: PROVIDER,
+    app_redirect: appRedirect,
+    iat: now,
+    exp: now + STATE_TTL_SECONDS,
+    nonce: base64UrlEncode(crypto.getRandomValues(new Uint8Array(18))),
+  });
+  const authorizationUrl = new URL(GOOGLE_AUTH_URL);
+  authorizationUrl.search = new URLSearchParams({
+    client_id: requiredEnv("GOOGLE_OAUTH_CLIENT_ID"),
+    redirect_uri: edgeRedirectUri(),
+    response_type: "code",
+    scope: GOOGLE_SCOPES.join(" "),
+    access_type: "offline",
+    prompt: "consent",
+    include_granted_scopes: "true",
+    state,
+  }).toString();
+  return jsonResponse({ authorization_url: authorizationUrl.toString(), state, expires_in: STATE_TTL_SECONDS });
 }
 
-async function exchangeCode(
-  user: User,
-  body: JsonObject,
-  uri: string,
-): Promise<Response> {
-  const code = text(body.code);
-  if (!code || code.length > 4096) {
-    throw fail(400, "invalid_code", "An authorization code is required.");
-  }
-  await verifyState(body.state, user.id, uri);
+interface OAuthConnectionSummary {
+  provider_email: string | null;
+  expires_at: string | null;
+}
+
+async function exchangeProviderCode(code: string, userId: string): Promise<OAuthConnectionSummary> {
   const form = new URLSearchParams({
     client_id: requiredEnv("GOOGLE_OAUTH_CLIENT_ID"),
     client_secret: requiredEnv("GOOGLE_OAUTH_CLIENT_SECRET"),
     code,
-    redirect_uri: uri,
+    redirect_uri: edgeRedirectUri(),
     grant_type: "authorization_code",
   });
   const { response, body: tokenValue } = await fetchJson(GOOGLE_TOKEN_URL, {
@@ -367,7 +390,7 @@ async function exchangeCode(
   const { data: previous, error: previousError } = await service
     .from("oauth_connections")
     .select("encrypted_refresh_token,provider_email")
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .eq("provider", PROVIDER)
     .maybeSingle();
   if (previousError) throw fail(503, "oauth_storage_unavailable", "The connection could not be saved.");
@@ -388,7 +411,7 @@ async function exchangeCode(
   const email = (await providerEmail(accessToken)) ?? (text(previous?.provider_email) || null);
   const scopes = text(tokenValue.scope) || GOOGLE_SCOPES.join(" ");
   const { error: saveError } = await service.from("oauth_connections").upsert({
-    user_id: user.id,
+    user_id: userId,
     provider: PROVIDER,
     provider_email: email,
     encrypted_refresh_token: await encryptToken(refreshToken, key),
@@ -398,7 +421,39 @@ async function exchangeCode(
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,provider" });
   if (saveError) throw fail(503, "oauth_storage_unavailable", "The connection could not be saved.");
-  return jsonResponse({ connected: true, provider_email: email, expires_at: expiresAt });
+  return { provider_email: email, expires_at: expiresAt };
+}
+
+async function storedProviderEmail(userId: string): Promise<string | null> {
+  const { data, error } = await serviceClient().from("oauth_connections")
+    .select("provider_email")
+    .eq("user_id", userId)
+    .eq("provider", PROVIDER)
+    .maybeSingle();
+  if (error) throw fail(503, "oauth_storage_unavailable", "The saved connection is unavailable.");
+  if (!data) throw fail(409, "oauth_connection_missing", "The OAuth callback has not saved a connection.");
+  return typeof data.provider_email === "string" ? data.provider_email : null;
+}
+
+async function exchangeCode(
+  user: User,
+  body: JsonObject,
+  appRedirect: string,
+): Promise<Response> {
+  const code = text(body.code);
+  const signedState = await verifyState(body.state, user.id);
+  if (signedState.app_redirect !== appRedirect) {
+    throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
+  }
+  if (code === "already_exchanged") {
+    const providerEmail = await storedProviderEmail(user.id);
+    return jsonResponse({ connected: true, provider_email: providerEmail });
+  }
+  if (!code || code.length > 4096) {
+    throw fail(400, "invalid_code", "An authorization code is required.");
+  }
+  const connection = await exchangeProviderCode(code, user.id);
+  return jsonResponse({ connected: true, ...connection });
 }
 
 async function status(user: User): Promise<Response> {
@@ -423,10 +478,74 @@ async function disconnect(user: User): Promise<Response> {
   return jsonResponse({ connected: false });
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function callbackRedirect(
+  stateToken: string,
+  state: SignedState,
+  error: string | null,
+): Response {
+  const destination = new URL(state.app_redirect);
+  if (error) destination.searchParams.set("error", error);
+  else destination.searchParams.set("code", "already_exchanged");
+  destination.searchParams.set("state", stateToken);
+  const location = destination.toString();
+  const headers = new Headers(corsHeaders);
+  headers.set("Location", location);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "no-store, max-age=0");
+  headers.set("Pragma", "no-cache");
+  headers.set("Referrer-Policy", "no-referrer");
+  headers.set("X-Content-Type-Options", "nosniff");
+  const safeLocation = escapeHtml(location);
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Continue to Trio</title><p><a href="${safeLocation}">Continue to Trio</a></p></html>`;
+  return new Response(html, { status: 302, headers });
+}
+
+async function providerCallback(req: Request): Promise<Response> {
+  const callbackUrl = new URL(req.url);
+  const stateToken = callbackUrl.searchParams.get("state");
+  if (!stateToken) throw fail(400, "invalid_state", "The OAuth state is invalid or expired.");
+  const signedState = await verifyState(stateToken);
+  const providerError = callbackUrl.searchParams.get("error");
+  if (providerError !== null) {
+    const normalizedError = text(providerError);
+    const safeError = /^[A-Za-z0-9._-]{1,100}$/.test(normalizedError)
+      ? normalizedError
+      : "oauth_error";
+    return callbackRedirect(stateToken, signedState, safeError);
+  }
+  const code = text(callbackUrl.searchParams.get("code"));
+  if (!code || code.length > 4096) {
+    return callbackRedirect(stateToken, signedState, "invalid_callback");
+  }
+  try {
+    await exchangeProviderCode(code, signedState.user_id);
+    return callbackRedirect(stateToken, signedState, null);
+  } catch {
+    return callbackRedirect(stateToken, signedState, "oauth_callback_failed");
+  }
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
-  if (req.method.toUpperCase() === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
-  if (req.method.toUpperCase() !== "POST") {
-    return errorResponse(fail(405, "method_not_allowed", "Only POST requests are supported."));
+  const method = req.method.toUpperCase();
+  if (method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
+  if (method === "GET") {
+    try {
+      return await providerCallback(req);
+    } catch (error) {
+      if (error instanceof HttpFailure) return errorResponse(error);
+      return errorResponse(fail(500, "internal_error", "The Google callback could not be completed."));
+    }
+  }
+  if (method !== "POST") {
+    return errorResponse(fail(405, "method_not_allowed", "Only GET and POST requests are supported."));
   }
   try {
     const auth = await authenticate(req);
@@ -435,10 +554,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!isRecord(body)) throw fail(400, "invalid_request", "A JSON object is required.");
     const action = text(body.action);
     if (action === "start") {
-      return await startResponse(auth.user.id, redirectUri(body.redirect_uri));
+      return await startResponse(auth.user.id, requestedAppRedirect(body));
     }
     if (action === "exchange") {
-      return await exchangeCode(auth.user, body, redirectUri(body.redirect_uri));
+      return await exchangeCode(auth.user, body, requestedAppRedirect(body));
     }
     if (action === "status") return await status(auth.user);
     if (action === "disconnect") return await disconnect(auth.user);
