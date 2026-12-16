@@ -2,7 +2,7 @@ package com.sadabmunshi.trio.data.sync
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.room.createFlow
+import androidx.room.InvalidationTracker
 import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
 import com.sadabmunshi.trio.data.db.AppDatabase
@@ -22,10 +22,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
@@ -113,10 +115,18 @@ class ChatCloudSyncRepository private constructor(context: Context) {
                 syncNow(userId, accessToken)
                 if (!mutableState.value.enabled) return@launch
                 var lastAttemptAt = System.currentTimeMillis()
-                AppDatabase.getInstance(appContext).invalidationTracker
-                    .createFlow("sessions", "messages", emitInitialState = false)
+                callbackFlow<Set<String>> {
+                    val invalidationTracker = AppDatabase.getInstance(appContext).invalidationTracker
+                    val observer = object : InvalidationTracker.Observer("sessions", "messages") {
+                        override fun onInvalidated(tables: Set<String>) {
+                            trySend(tables)
+                        }
+                    }
+                    invalidationTracker.addObserver(observer)
+                    awaitClose { invalidationTracker.removeObserver(observer) }
+                }
                     .debounce(AUTO_SYNC_DEBOUNCE_MS)
-                    .collect {
+                    .collect { _: Set<String> ->
                         val waitMs = (AUTO_SYNC_MIN_INTERVAL_MS - (System.currentTimeMillis() - lastAttemptAt))
                             .coerceAtLeast(0L)
                         if (waitMs > 0L) delay(waitMs)
