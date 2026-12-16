@@ -37,8 +37,9 @@
 - Migrations 0006/0007 and the changed Edge Functions have not been applied or
   deployed in Supabase. No live provider, admin, or remote MCP request was tested.
 - The follow-up Android CI run for `b6f8b78` (run 49848266539) also failed at
-  `Assemble debug APK`. Its detailed error is still unknown; inspect that run's
-  log before making further compile changes. Gradle cannot run here.
+  `Assemble debug APK`. `gh run view 49848266539 --log-failed` returned EOF, so
+  the detailed error remains unknown and needs investigation in GitHub CI.
+  Gradle cannot run here.
 - Device verification for Phase 4 and the latest Connectors UI remains
   outstanding.
 - The standalone static admin panel passed syntax/boot checks but has not been
@@ -134,5 +135,17 @@
   build log for run 49844742700 showed unresolved `createFlow` and two
   unqualified `JSON_MEDIA_TYPE` references in chat sync. Added the Room flow
   import and qualified both constants through `ProfileAndConfigRepository`.
-  Follow-up run 49848266539 still failed at `Assemble debug APK`; its log is
-  needed to identify any remaining issue. Android source is not yet build-verified.
+  Follow-up run 49848266539 still failed at `Assemble debug APK`; fetching its
+  failed-step log with `gh run view --log-failed` returned EOF, so the cause is
+  unknown. Android source is not yet build-verified.
+- 2026-12-15 — Phase 4 Android Kotlin/Compose static audit: reviewed all 24
+  changed Android main/test/resource files in `ef58422..HEAD`; `c00b5cd` itself
+  changes only this progress document. Rechecked imports, package names, real
+  declarations/signatures/visibility, Room and Compose/Material 3 calls, icon
+  dependency availability, string references, and changed tests against source.
+  Added Robolectric to the new connector deep-link test so `Uri.parse` runs in
+  the local Android test environment. XML parsing (942 resource XML files),
+  duplicate resource-name checks, all 400 changed-file `R.string` references,
+  and `git diff --check` passed. No additional Kotlin/Compose compiler error
+  was established. Gradle and Android tests were not run because no JDK is
+  available; the follow-up CI failure remains unverified.
