@@ -2,6 +2,7 @@ package com.sadabmunshi.trio.data.sync
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.room.createFlow
 import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
 import com.sadabmunshi.trio.data.db.AppDatabase
@@ -552,9 +553,10 @@ class ChatCloudSyncRepository private constructor(context: Context) {
             val url = restUrl(table).newBuilder()
                 .addQueryParameter("on_conflict", "user_id,local_id")
                 .build()
-            val body = JSONArray(batch).toString().toRequestBody(JSON_MEDIA_TYPE)
+            val body = JSONArray(batch).toString()
+                .toRequestBody(ProfileAndConfigRepository.JSON_MEDIA_TYPE)
             val request = authorizedRequest(url, accessToken)
-                .header("Content-Type", JSON_MEDIA_TYPE.toString())
+                .header("Content-Type", ProfileAndConfigRepository.JSON_MEDIA_TYPE.toString())
                 .header("Prefer", "resolution=merge-duplicates,return=minimal")
                 .post(body)
                 .build()
