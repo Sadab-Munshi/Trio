@@ -109,8 +109,9 @@ private data class QuotaFetchResult(
     val reportedRemotely: Boolean,
 )
 
-// Deliberately excludes `chat_sync_enabled`: onboarding/profile upserts must
-// preserve the separate chat-transcript consent instead of resetting it.
+// Deliberately excludes `chat_sync_enabled`: PostgREST's merge-duplicates
+// updates only the JSON columns supplied here, preserving existing transcript
+// consent on conflict while new profiles take the database's default of false.
 @Serializable
 private data class UserProfileUpsert(
     @SerialName("user_id") val userId: String,

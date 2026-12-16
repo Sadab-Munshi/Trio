@@ -2,8 +2,15 @@ package com.sadabmunshi.trio.auth
 
 import android.content.Context
 import com.sadabmunshi.trio.ProductionSources
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -13,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
 class ProfileAndConfigRepositoryTest {
@@ -126,6 +134,65 @@ class ProfileAndConfigRepositoryTest {
         assertFalse(completed.copy(termsAcceptedAt = null).hasCompletedOnboarding())
         assertFalse(completed.copy(privacyAcceptedAt = " ").hasCompletedOnboarding())
         assertFalse(completed.copy(displayName = "  ").hasCompletedOnboarding())
+    }
+
+    @Test
+    fun `onboarding profile upsert does not overwrite dedicated chat sync consent`() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val preferences = context.getSharedPreferences("profile-upsert-consent-test", Context.MODE_PRIVATE)
+        preferences.edit().clear().commit()
+        val requestJson = AtomicReference<String?>()
+        val preferHeader = AtomicReference<String?>()
+        val httpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                val body = Buffer()
+                request.body?.writeTo(body)
+                requestJson.set(body.readUtf8())
+                preferHeader.set(request.header("Prefer"))
+                Response.Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(201)
+                    .message("Created")
+                    .body(
+                        """[{"user_id":"profile-user","chat_sync_enabled":true}]"""
+                            .toResponseBody(ProfileAndConfigRepository.JSON_MEDIA_TYPE),
+                    )
+                    .build()
+            }
+            .build()
+        val repository = ProfileAndConfigRepository(
+            projectUrl = "https://project.supabase.co",
+            publishableKey = "test-publishable-key",
+            httpClient = httpClient,
+            preferences = preferences,
+        )
+
+        val profile = repository.upsertProfile(
+            userId = "profile-user",
+            email = "user@example.test",
+            displayName = "Trio User",
+            termsAcceptedAt = "2026-12-15T00:00:00Z",
+            privacyAcceptedAt = "2026-12-15T00:00:00Z",
+            marketingOptIn = false,
+            cloudSyncEnabled = false,
+            accessToken = "test-user-token",
+        )
+
+        assertFalse(JSONObject(checkNotNull(requestJson.get())).has("chat_sync_enabled"))
+        assertEquals("resolution=merge-duplicates,return=representation", preferHeader.get())
+        assertTrue(profile.chatSyncEnabled)
+        preferences.edit().clear().commit()
+    }
+
+    @Test
+    fun `profile rows without dedicated consent default chat sync to off`() {
+        val profiles = ProfileAndConfigRepository.json.decodeFromString<List<UserProfileRecord>>(
+            """[{"user_id":"older-schema-user"}]""",
+        )
+
+        assertFalse(profiles.single().chatSyncEnabled)
     }
 
     @Test
