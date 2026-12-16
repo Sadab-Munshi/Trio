@@ -16,6 +16,7 @@ import com.sadabmunshi.trio.data.session.SessionDeleter
 import com.sadabmunshi.trio.data.repository.ProviderRepository
 import com.sadabmunshi.trio.logging.AppLogger
 import com.sadabmunshi.trio.provider.ProviderFactory
+import com.sadabmunshi.trio.provider.TrioCloudProvider
 import com.sadabmunshi.trio.ui.chat.ChatViewModelStore
 import com.sadabmunshi.trio.ui.chat.FolderOfferFormat
 import kotlinx.coroutines.Dispatchers
@@ -1131,7 +1132,9 @@ class SessionListViewModel(
                 uris.mapNotNull(::stageDroppedFile)
             }
             onCopied()
-            val sessionId = if (names.isEmpty() || providerRepository.allVisibleEntries().isEmpty()) {
+            val sessionId = if (names.isEmpty() ||
+                (providerRepository.allVisibleEntries().isEmpty() && !TrioCloudProvider.isAvailable(context))
+            ) {
                 null
             } else {
                 com.sadabmunshi.trio.ui.chat.ChatViewModelStore.newChatDraftId(folderId = folderId, resume = false)
@@ -1170,7 +1173,7 @@ class SessionListViewModel(
      *   iOS defers the same way via pendingFolderDraft).
      */
     fun createNewSession(groupId: String? = null, folderId: String? = null): String? {
-        if (providerRepository.allVisibleEntries().isEmpty()) return null
+        if (providerRepository.allVisibleEntries().isEmpty() && !TrioCloudProvider.isAvailable(context)) return null
         // [Trio#433] Reopen the new chat the user left with unsent text
         // for this model group and folder, if any, before minting a fresh id.
         return com.sadabmunshi.trio.ui.chat.ChatViewModelStore.newChatDraftId(groupId, folderId)
@@ -1196,7 +1199,8 @@ class SessionListViewModel(
         if (isNewTop) newTopSessionEvent.tryEmit(Unit)
     }
 
-    fun hasProviders(): Boolean = providerRepository.instances.isNotEmpty()
+    fun hasProviders(): Boolean =
+        providerRepository.instances.isNotEmpty() || TrioCloudProvider.isAvailable(context)
 }
 
 /** [FIX-261025-07] Whether "Select All" should read "Deselect All". */

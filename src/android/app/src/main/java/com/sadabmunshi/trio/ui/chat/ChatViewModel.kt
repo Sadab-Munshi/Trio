@@ -50,6 +50,7 @@ import com.sadabmunshi.trio.provider.DsmlLeak
 import com.sadabmunshi.trio.provider.ImageBudget
 import com.sadabmunshi.trio.provider.LLMProvider
 import com.sadabmunshi.trio.provider.ProviderFactory
+import com.sadabmunshi.trio.provider.TrioCloudProvider
 import com.sadabmunshi.trio.provider.catalogMaxThinkingLevel
 import com.sadabmunshi.trio.provider.withIdleTimeout
 import com.sadabmunshi.trio.provider.effectiveMaxThinkingLevel
@@ -319,6 +320,8 @@ class ChatViewModel(
                     //  - NetworkError: never reached a model, size is irrelevant.
                     //  - RateLimited (429): refusing on quota, not length —
                     //    halving just doubles the rejected calls under backoff.
+                    //  - CloudPolicyError: quota/auth/suspension/configuration;
+                    //    more calls cannot fix the policy and must not hide it.
                     //  - TransientError (5xx): server-side fault, payload
                     //    independent; retrying smaller multiplies the outage.
                     //  - InvalidApiKey: auth, not size.
@@ -327,6 +330,7 @@ class ChatViewModel(
                     is LLMError.Cancelled,
                     is LLMError.NetworkError,
                     is LLMError.CertificateError,
+                    is LLMError.CloudPolicyError,
                     is LLMError.RateLimited,
                     is LLMError.TransientError,
                     is LLMError.InvalidApiKey,
@@ -1713,6 +1717,13 @@ class ChatViewModel(
 
     private val _activeEntryId = MutableStateFlow<String?>(null)
     val activeEntryId: StateFlow<String?> = _activeEntryId.asStateFlow()
+
+    /** Cloud is a virtual picker item, not a persisted local ProviderRepository entry. */
+    val isTrioCloudSelected: Boolean
+        get() = (currentProvider as? com.sadabmunshi.trio.provider.openai.OpenAIProvider)
+            ?.isTrioCloudProxy == true
+
+    fun canUseTrioCloud(): Boolean = TrioCloudProvider.isAvailable(context)
 
     // [T-p1-delegate-task] Set by the parent's executeDelegateTask on a CHILD
     // vm before its first turn. Its presence is what every helper-specific
@@ -4926,10 +4937,12 @@ class ChatViewModel(
                         } catch (e: Exception) {
                             val actual = unwrapFlowException(e)
                             val err = actual as? com.sadabmunshi.trio.data.model.LLMError
-                            val worthSwitching = err?.isFallbackable == true ||
-                                err?.isHttpServerError == true ||
-                                actual is com.sadabmunshi.trio.data.model.LLMError.RateLimited ||
-                                strategy == com.sadabmunshi.trio.data.model.FallbackStrategy.always
+                            val worthSwitching = err?.isCloudPolicyError != true && (
+                                err?.isFallbackable == true ||
+                                    err?.isHttpServerError == true ||
+                                    actual is com.sadabmunshi.trio.data.model.LLMError.RateLimited ||
+                                    strategy == com.sadabmunshi.trio.data.model.FallbackStrategy.always
+                                )
                             val next = if (!worthSwitching) null else {
                                 buildFallbackProviders(
                                     currentProvider ?: throw e,
@@ -7014,6 +7027,7 @@ class ChatViewModel(
             groupId != null && entryId != null -> """{"type":"group","groupId":"$groupId","lastEntryId":"$entryId"}"""
             groupId != null -> """{"type":"group","groupId":"$groupId"}"""
             entryId != null -> """{"type":"entry","entryId":"$entryId"}"""
+            isTrioCloudSelected -> """{"type":"cloud"}"""
             else -> null
         }
         if (binding != null) {
@@ -7141,9 +7155,11 @@ class ChatViewModel(
             _availableGroups.value = config.modelGroups
 
             if (isDraft) {
-                // Draft session: just set up provider using default group or first entry
+                // Draft session: signed-in users default to Trio Cloud unless
+                // this draft was explicitly created for a local model group.
                 _sessionTitle.value = UNTITLED_SESSION_TITLE
                 _sessionCategory.value = null
+                if (initialGroupId == null && applyTrioCloudDefault()) return@launch
                 val effectiveGroupId = initialGroupId ?: providerRepository.defaultPrimaryGroupId
                 var resolved = false
                 if (effectiveGroupId != null) {
@@ -7886,6 +7902,7 @@ class ChatViewModel(
         return try {
             val obj = org.json.JSONObject(bindingJson)
             when (obj.optString("type")) {
+                "cloud" -> applyTrioCloudDefault()
                 "group" -> {
                     val groupId = obj.optString("groupId").takeIf { it.isNotEmpty() } ?: return false
                     val lastEntryId = obj.optString("lastEntryId").takeIf { it.isNotEmpty() }
@@ -8270,7 +8287,22 @@ class ChatViewModel(
      * behaviour here was `allVisibleEntries().firstOrNull()` (the FIRST entry),
      * which ignored both last-used and add-order — replaced by this chain.
      */
+    private fun applyTrioCloudDefault(): Boolean {
+        val provider = TrioCloudProvider.create(context, activeSessionId) ?: return false
+        currentProvider = provider
+        currentModel = provider.model
+        _modelName.value = provider.model.displayName
+        _providerName.value = TrioCloudProvider.DISPLAY_NAME
+        _selectedGroupId.value = null
+        _selectedGroupName.value = ""
+        _activeEntryId.value = null
+        return true
+    }
+
     private fun applyNewChatDefaultModel(): Boolean {
+        // Explicitly grouped drafts keep their chosen local route; otherwise
+        // signed-in users start on Trio Cloud before local last-used/default models.
+        if (initialGroupId == null && applyTrioCloudDefault()) return true
         val entry = providerRepository.lastUsedVisibleEntry()
             ?: providerRepository.newestProviderNewestTextEntry()
             ?: return false
@@ -8287,6 +8319,20 @@ class ChatViewModel(
             currentProvider = ProviderFactory.create(instance, apiKey, entry.model, context, sessionId = activeSessionId, overrides = entry.overrides)
         }
         return true
+    }
+
+    /** Select Trio Cloud without changing the local custom-provider configuration. */
+    fun selectTrioCloud() {
+        val provider = TrioCloudProvider.create(context, activeSessionId) ?: return
+        cancelWorkBoundToPreviousModel("selectTrioCloud")
+        currentProvider = provider
+        currentModel = provider.model
+        _modelName.value = provider.model.displayName
+        _providerName.value = TrioCloudProvider.DISPLAY_NAME
+        _selectedGroupId.value = null
+        _selectedGroupName.value = ""
+        _activeEntryId.value = null
+        persistBinding("""{"type":"cloud"}""")
     }
 
     /** Select a specific model entry (bypasses group selection). */
@@ -13796,6 +13842,8 @@ class ChatViewModel(
                         )
                         // Fall through: the user still gets the real reason.
                     }
+                    val cloudPolicyError =
+                        (actual as? com.sadabmunshi.trio.data.model.LLMError)?.isCloudPolicyError == true
                     val isFallbackableError =
                         (actual as? com.sadabmunshi.trio.data.model.LLMError)?.isFallbackable == true
                     // [T-ctx-overflow-no-cross-fallback] A context-length rejection
@@ -13811,8 +13859,9 @@ class ChatViewModel(
                     // group, as on iOS; other errors are unaffected.
                     val isDirectEntryOverflow = _selectedGroupId.value == null &&
                         ContextOverflowGuard.isContextOverflow(overflowErr?.httpStatus, overflowErr?.detail)
-                    val shouldFallback = !isDirectEntryOverflow && (isRateLimit || is5xx || isFallbackableError ||
-                        loopFallbackStrategy == com.sadabmunshi.trio.data.model.FallbackStrategy.always)
+                    val shouldFallback = !cloudPolicyError && !isDirectEntryOverflow &&
+                        (isRateLimit || is5xx || isFallbackableError ||
+                            loopFallbackStrategy == com.sadabmunshi.trio.data.model.FallbackStrategy.always)
                     // [T-android-fallback-chain-refill] Rebuild from the live
                     // group, excluding everything already tried in this streak,
                     // instead of popping a queue that can only shrink. The

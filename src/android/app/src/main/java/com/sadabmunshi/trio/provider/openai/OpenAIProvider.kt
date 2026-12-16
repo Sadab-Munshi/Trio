@@ -105,7 +105,8 @@ class OpenAIProvider private constructor(
      */
     private val azureBase: String? = null,
 ) : LLMProvider, com.sadabmunshi.trio.network.NetworkTagged {
-    override val name = "OpenAI"
+    override val name: String
+        get() = if (isTrioCloudProxy) model.provider.ifBlank { "Trio Cloud" } else "OpenAI"
 
     /**
      * [T-quota-codex-subscription] The instance this provider serves, set by
@@ -562,6 +563,34 @@ class OpenAIProvider private constructor(
          */
         private const val STREAM_UPLOAD_CAP_MS = 120_000L
 
+        /** Build the OpenAI-compatible client for the authenticated Trio Cloud Edge Function. */
+        fun trioCloudProxy(
+            oauthTokenProvider: suspend () -> String,
+            model: LLMModel,
+            projectUrl: String,
+            publishableKey: String,
+        ): OpenAIProvider {
+            val origin = projectUrl.trim().trimEnd('/').toHttpUrlOrNull()
+                ?: throw IllegalArgumentException("A valid Trio Cloud project URL is required")
+            require(
+                origin.isHttps && origin.username.isEmpty() && origin.password.isEmpty() &&
+                    origin.encodedPath == "/" && origin.query == null && origin.fragment == null,
+            ) {
+                "Trio Cloud project URL must be a credential-free, path-free HTTPS origin"
+            }
+            val key = publishableKey.trim()
+            require(key.isNotEmpty()) { "Trio Cloud publishable key is not configured" }
+            return oauthOpenAICompat(
+                oauthTokenProvider = oauthTokenProvider,
+                model = model,
+                basePath = "${origin.toString().trimEnd('/')}/v1",
+                extraHeaders = mapOf("apikey" to key),
+            ).also { provider ->
+                provider.absoluteEndpointOverride = "/functions/v1/llm-proxy"
+                provider.isTrioCloudProxy = true
+            }
+        }
+
         /**
          * Factory for OAuth-bearer OpenAI-compatible providers that aren't
          * Codex (e.g. xAI Grok). Same dynamic bearer plumbing, but the
@@ -734,6 +763,9 @@ class OpenAIProvider private constructor(
      * persisted. Mirrors iOS OpenAIProvider.absoluteEndpointOverride.
      */
     var absoluteEndpointOverride: String? = null
+
+    /** True only for Trio Cloud routing; scopes policy errors and request metadata to that endpoint. */
+    internal var isTrioCloudProxy: Boolean = false
 
     /**
      * [T-android-model-use-passthrough-mode] Build a URL from the provider's
@@ -2924,13 +2956,22 @@ class OpenAIProvider private constructor(
         // and the pixels below were swapped for a text placeholder.
         val supportsImages = model.hasImageInput
         val body = JSONObject()
-        body.put("model", model.id)
-        if (isOpenRouter) {
+        // The proxy owns the authoritative model route. Omitting `model` lets
+        // llm-proxy resolve its configured chat/agent target (or its server
+        // default) without validating a stale client-side catalog value.
+        if (!isTrioCloudProxy) body.put("model", model.id)
+        if (isOpenRouter || isTrioCloudProxy) {
             body.put("max_tokens", maxTokens)
         } else {
             body.put("max_completion_tokens", maxTokens)
         }
         body.put("stream", stream)
+        if (isTrioCloudProxy) {
+            // Trio's UI has no separate Chat/Agent mode toggle. Tool-enabled
+            // requests select the configured agent route; tool-less requests
+            // use the configured chat route.
+            body.put("mode", if (tools.isNotEmpty()) "agent" else "chat")
+        }
 
         // [T-android-xai-priority] xAI Priority Processing, driven by the same
         // app-level Fast Mode toggle as Codex (FastModePrefs), read here at
@@ -4787,7 +4828,17 @@ class OpenAIProvider private constructor(
             }
         }
 
-    private fun mapHttpError(statusCode: Int, body: String, retryAfter: String? = null): LLMError {
+    internal fun mapHttpError(statusCode: Int, body: String, retryAfter: String? = null): LLMError {
+        if (isTrioCloudProxy && statusCode in setOf(401, 403, 429, 503)) {
+            val cloudError = runCatching {
+                JSONObject(body).optJSONObject("error")
+            }.getOrNull()
+            val code = cloudError?.optString("code")?.takeIf(String::isNotBlank)
+                ?: "http_$statusCode"
+            val detail = cloudError?.optString("message")?.takeIf(String::isNotBlank)
+                ?: "Trio Cloud request was rejected (HTTP $statusCode)."
+            return LLMError.CloudPolicyError(statusCode, code, detail)
+        }
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
         if (statusCode == 429) return LLMError.RateLimited.fromResponse(retryAfter, body)
 

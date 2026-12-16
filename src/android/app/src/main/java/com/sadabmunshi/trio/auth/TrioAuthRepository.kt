@@ -35,6 +35,13 @@ class TrioAuthRepository internal constructor(
     val sessionStatus: StateFlow<SessionStatus>
         get() = supabase.auth.sessionStatus
 
+    fun hasAuthenticatedSession(): Boolean =
+        sessionStatus.value is SessionStatus.Authenticated
+
+    /** Read the SDK's latest session bearer for each proxy request; never cache it in a provider. */
+    fun currentAccessTokenOrNull(): String? =
+        (sessionStatus.value as? SessionStatus.Authenticated)?.session?.accessToken
+
     suspend fun sendEmailCode(rawEmail: String) {
         val email = requireEmail(rawEmail)
         mutableCallbackError.value = null

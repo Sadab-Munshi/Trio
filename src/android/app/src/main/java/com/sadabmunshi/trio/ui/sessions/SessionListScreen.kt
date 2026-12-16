@@ -792,6 +792,10 @@ fun SessionListScreen(
     val regeneratingIds by viewModel.regeneratingIds.collectAsState()
     val providerConfig by providerRepository.config.collectAsState()
     val hasProviders = providerConfig.instances.isNotEmpty()
+    val cloudAvailable = remember(context) {
+        com.sadabmunshi.trio.provider.TrioCloudProvider.isAvailable(context)
+    }
+    val canStartChat = hasProviders || cloudAvailable
     val hasGroups = providerConfig.modelGroups.isNotEmpty()
     // [T-android-startup-config-stall] Provider config now loads off-thread, so
     // for a brief startup window `providerConfig` is the empty placeholder.
@@ -1493,6 +1497,7 @@ fun SessionListScreen(
                         // it immediately without waiting on the config decode.
                         OnboardingLanding(
                             hasProviders = hasProviders,
+                            cloudAvailable = cloudAvailable,
                             hasGroups = hasGroups,
                             onAddProvider = onAddProviderClick,
                             onSelectModels = onSelectModelsClick,
@@ -2039,7 +2044,7 @@ fun SessionListScreen(
                     onDelete = { showBulkDeleteDialog = true },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
-            } else if (hasProviders && (sessions.isNotEmpty() || isSearchActive)) {
+            } else if (canStartChat && (sessions.isNotEmpty() || isSearchActive)) {
                 // Dual FAB row (matching iOS: New Chat left + Search right, or vice versa).
                 // Hidden while the onboarding landing is showing — Step 3 provides the CTA.
                 // T46: stay visible while search is active even when the result
@@ -4711,6 +4716,7 @@ private fun SessionBadgeOverlay(
 @Composable
 private fun OnboardingLanding(
     hasProviders: Boolean,
+    cloudAvailable: Boolean,
     hasGroups: Boolean,
     onAddProvider: () -> Unit,
     onSelectModels: () -> Unit,
@@ -4750,7 +4756,11 @@ private fun OnboardingLanding(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.sessionlist_welcome_subtitle),
+                text = if (cloudAvailable) {
+                    stringResource(R.string.sessionlist_cloud_welcome_subtitle)
+                } else {
+                    stringResource(R.string.sessionlist_welcome_subtitle)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -4764,15 +4774,19 @@ private fun OnboardingLanding(
             ) {
                 SetupStepCard(
                     number = 1,
-                    title = stringResource(R.string.sessionlist_welcome_step1_title),
-                    subtitle = if (hasProviders) {
-                        stringResource(R.string.sessionlist_welcome_step_done)
+                    title = if (cloudAvailable) {
+                        stringResource(R.string.sessionlist_cloud_ready_title)
                     } else {
-                        stringResource(R.string.sessionlist_welcome_step1_subtitle)
+                        stringResource(R.string.sessionlist_welcome_step1_title)
                     },
-                    isDone = hasProviders,
+                    subtitle = when {
+                        cloudAvailable -> stringResource(R.string.sessionlist_cloud_ready_detail)
+                        hasProviders -> stringResource(R.string.sessionlist_welcome_step_done)
+                        else -> stringResource(R.string.sessionlist_welcome_step1_subtitle)
+                    },
+                    isDone = hasProviders || cloudAvailable,
                     isLocked = false,
-                    onClick = { if (!hasProviders) onAddProvider() },
+                    onClick = { if (!hasProviders && !cloudAvailable) onAddProvider() },
                 )
 
                 SetupStepCard(
@@ -4781,6 +4795,7 @@ private fun OnboardingLanding(
                     subtitle = when {
                         hasGroups -> stringResource(R.string.sessionlist_welcome_step_done)
                         hasProviders -> stringResource(R.string.sessionlist_welcome_step2_subtitle)
+                        cloudAvailable -> stringResource(R.string.sessionlist_cloud_custom_models_optional)
                         else -> stringResource(R.string.sessionlist_welcome_step2_locked)
                     },
                     isDone = hasGroups,
@@ -4791,14 +4806,14 @@ private fun OnboardingLanding(
                 SetupStepCard(
                     number = 3,
                     title = stringResource(R.string.sessionlist_welcome_step3_title),
-                    subtitle = if (hasGroups) {
+                    subtitle = if (hasGroups || cloudAvailable) {
                         stringResource(R.string.sessionlist_welcome_step3_subtitle)
                     } else {
                         stringResource(R.string.sessionlist_welcome_step3_locked)
                     },
                     isDone = false,
-                    isLocked = !hasGroups,
-                    onClick = { if (hasGroups) onStartConversation() },
+                    isLocked = !hasGroups && !cloudAvailable,
+                    onClick = { if (hasGroups || cloudAvailable) onStartConversation() },
                 )
             }
 

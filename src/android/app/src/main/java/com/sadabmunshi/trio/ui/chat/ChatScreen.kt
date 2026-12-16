@@ -8573,6 +8573,8 @@ fun ChatScreen(
     if (showModelPicker) {
         val config by providerRepository.config.collectAsState()
         val activeEntryId by viewModel.activeEntryId.collectAsState()
+        val cloudAvailable = remember(viewModel) { viewModel.canUseTrioCloud() }
+        val cloudSelected = viewModel.isTrioCloudSelected
 
         // When the user picks a model whose output is image/audio/video, defer
         // the actual binding behind a confirmation dialog — those models can't
@@ -8609,6 +8611,12 @@ fun ChatScreen(
             defaultPrimaryGroupId = config.defaultPrimaryGroupId,
             config = config,
             providerRepository = providerRepository,
+            cloudAvailable = cloudAvailable,
+            cloudSelected = cloudSelected,
+            onSelectCloud = {
+                viewModel.selectTrioCloud()
+                showModelPicker = false
+            },
             onSelectGroup = { groupId ->
                 val group = availableGroups.firstOrNull { it.id == groupId }
                 val firstEntry = group?.memberEntryIds?.firstNotNullOfOrNull(::entryById)

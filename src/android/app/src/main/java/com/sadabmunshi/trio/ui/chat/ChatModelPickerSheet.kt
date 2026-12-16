@@ -39,6 +39,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Layers
@@ -304,6 +305,10 @@ internal fun ModelPickerSheet(
     /** [T-android-picker-provider-edit] Edit button on each provider section
      *  header — opens that provider instance's settings. Null hides it. */
     onEditProvider: ((instanceId: String) -> Unit)? = null,
+    /** Signed-in managed route. Local providers remain available below as custom models. */
+    cloudAvailable: Boolean = false,
+    cloudSelected: Boolean = false,
+    onSelectCloud: (() -> Unit)? = null,
     /** [FEAT-261125-40] The user's recent manual picks, already resolved
      *  against [config] (RecentModels.resolve), newest first. Empty hides the
      *  "Recent Used" section; a tap on its rows goes to [onSelectEntry]. */
@@ -544,11 +549,13 @@ internal fun ModelPickerSheet(
             val pickerScope = rememberCoroutineScope()
             var selectedGroupRowTop by remember { mutableStateOf(0) }
             var selectedGroupRowOnScreen by remember { mutableStateOf(false) }
+            val cloudRowVisible = cloudAvailable && onSelectCloud != null && searchText.isEmpty()
             val pickerJumpTarget: Pair<Int, Int>? = run {
-                var index = 0
+                if (cloudRowVisible && cloudSelected) return@run 0 to 0
+                var index = if (cloudRowVisible) 1 else 0
                 if (filteredGroups.isNotEmpty()) {
                     if (selectedGroupId != null) {
-                        return@run if (filteredGroups.any { it.id == selectedGroupId }) 0 to selectedGroupRowTop else null
+                        return@run if (filteredGroups.any { it.id == selectedGroupId }) index to selectedGroupRowTop else null
                     }
                     index += if (searchText.isEmpty()) 2 else 1
                 }
@@ -583,6 +590,49 @@ internal fun ModelPickerSheet(
                     .fillMaxWidth()
                     .nestedScroll(pickerScrollGuard),
             ) {
+                if (cloudRowVisible) {
+                    item(key = "trio-cloud") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    RoundedCornerShape(14.dp),
+                                )
+                                .clickable(onClick = requireNotNull(onSelectCloud))
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Default.Cloud,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(21.dp),
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.model_picker_trio_cloud),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    stringResource(R.string.model_picker_trio_cloud_detail),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                if (cloudSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                contentDescription = null,
+                                tint = if (cloudSelected) Color(0xFF34C759)
+                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                                modifier = Modifier.size(21.dp),
+                            )
+                        }
+                    }
+                }
                 // ── Model Groups (grouped section card with embedded header) ──
                 if (filteredGroups.isNotEmpty()) {
                     // Section card: header + rows live in the same surface so

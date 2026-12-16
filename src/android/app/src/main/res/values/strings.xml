@@ -2084,6 +2084,8 @@
     <string name="thinking_level_sheet_title">Thinking Intensity</string>
     <string name="model_picker_title">Choose Model</string>
     <string name="model_picker_done">Done</string>
+    <string name="model_picker_trio_cloud">Trio Cloud</string>
+    <string name="model_picker_trio_cloud_detail">Managed routing; custom models remain available below.</string>
     <string name="model_picker_search_placeholder">Search models</string>
     <string name="model_picker_search_clear">Clear</string>
     <string name="model_picker_groups_section">Model Groups</string>
@@ -2221,6 +2223,7 @@
     <!-- Welcome / onboarding (T332) -->
     <string name="sessionlist_welcome_title">Welcome to Trio</string>
     <string name="sessionlist_welcome_subtitle">Your first On-Device Agent is almost ready.</string>
+    <string name="sessionlist_cloud_welcome_subtitle">Start your first conversation with Trio Cloud, or add custom models in Settings.</string>
     <string name="sessionlist_welcome_step1_title">Add a Provider</string>
     <string name="sessionlist_welcome_step1_subtitle">Configure an API key or sign in with OAuth</string>
     <string name="sessionlist_welcome_step2_title">Select Models</string>
@@ -2229,6 +2232,9 @@
     <string name="sessionlist_welcome_step3_title">Start a Conversation</string>
     <string name="sessionlist_welcome_step3_subtitle">Tap to begin</string>
     <string name="sessionlist_welcome_step3_locked">Complete step 2 first</string>
+    <string name="sessionlist_cloud_ready_title">Trio Cloud is ready</string>
+    <string name="sessionlist_cloud_ready_detail">Start with Trio Cloud now; add custom models in Settings anytime.</string>
+    <string name="sessionlist_cloud_custom_models_optional">Optional: configure custom models in Settings</string>
     <string name="sessionlist_welcome_restore_backup">Have a backup? Restore from it</string>
     <string name="sessionlist_welcome_step_done">Done</string>
 

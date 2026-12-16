@@ -1,7 +1,9 @@
 package com.sadabmunshi.trio.ui.chat
 
 import com.sadabmunshi.trio.ProductionSources
+import com.sadabmunshi.trio.data.model.LLMError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +18,11 @@ class CompactEmptyOutputTest {
 
     @Test fun `an empty summary is split and retried like any unclassified failure`() {
         assertTrue(ChatViewModel.shouldSplitOnError(ChatViewModel.Companion.CompactEmptyOutputException("x")))
+    }
+
+    @Test fun `cloud quota and policy errors fail compaction without splitting into more requests`() {
+        val error = LLMError.CloudPolicyError(429, "daily_request_limit", "Daily limit reached")
+        assertFalse(ChatViewModel.shouldSplitOnError(error))
     }
 
     @Test fun `the reason names the stop reason and reasoning-only output`() {

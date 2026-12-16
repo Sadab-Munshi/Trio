@@ -16,6 +16,21 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
     class ProviderError(val detail: String, val httpStatus: Int? = null) :
         LLMError("Provider error: $detail")
     class DecodingError(cause: Throwable) : LLMError("Decoding error: ${cause.message}", cause)
+
+    /**
+     * A policy/configuration response from Trio Cloud. These errors must stay
+     * visible to the signed-in user: routing them to a local provider would
+     * bypass Cloud quota, suspension, or the server-side kill switch.
+     */
+    class CloudPolicyError(
+        val httpStatus: Int,
+        val code: String,
+        val detail: String,
+    ) : LLMError(detail)
+
+    /** True for Trio Cloud policy failures that must never auto-fallback locally. */
+    val isCloudPolicyError: Boolean get() = this is CloudPolicyError
+
     /**
      * [FIX-261029-08] HTTP 429, with what the server said ([retryAfterSec] from
      * Retry-After, [detail] a redacted one-line summary of the body) and, when
@@ -156,6 +171,7 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
             is NetworkError -> "Network error"
             is CertificateError -> "Certificate not trusted ($host)"
             is DecodingError -> "Decoding error"
+            is CloudPolicyError -> "Trio Cloud policy error"
             is Cancelled -> "Cancelled"
             is Unknown -> "Unknown error"
         }
