@@ -394,6 +394,10 @@ function base64UrlDecode(value: string): Uint8Array {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
+function cryptoBuffer(bytes: Uint8Array): ArrayBuffer {
+  return new Uint8Array(bytes).buffer as ArrayBuffer;
+}
+
 async function deriveAesKey(): Promise<CryptoKey> {
   const secret = encoder.encode(requiredEnv("OAUTH_ENCRYPTION_KEY"));
   if (secret.byteLength < 32) throw new Error("OAUTH_ENCRYPTION_KEY is too short");
@@ -421,7 +425,7 @@ function base64UrlEncode(bytes: Uint8Array): string {
 async function encryptToken(value: string, key: CryptoKey): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode(value)),
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv: cryptoBuffer(iv) }, key, cryptoBuffer(encoder.encode(value))),
   );
   return `v1.${base64UrlEncode(iv)}.${base64UrlEncode(ciphertext)}`;
 }
@@ -432,9 +436,9 @@ async function decryptToken(value: string, key: CryptoKey): Promise<string> {
     throw new Error("Stored OAuth token has an unsupported format");
   }
   const plaintext = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: base64UrlDecode(encodedIv) },
+    { name: "AES-GCM", iv: cryptoBuffer(base64UrlDecode(encodedIv)) },
     key,
-    base64UrlDecode(encodedCiphertext),
+    cryptoBuffer(base64UrlDecode(encodedCiphertext)),
   );
   return decoder.decode(plaintext);
 }
