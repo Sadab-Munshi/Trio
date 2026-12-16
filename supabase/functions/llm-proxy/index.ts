@@ -100,6 +100,9 @@ interface ModelReference {
   provider: ProviderName;
   route: ProviderRoute;
   modelId: string;
+  /** Admin-controlled endpoint and secret name; never accepted from request JSON. */
+  baseUrl?: string;
+  apiKeySecret?: string;
 }
 
 interface ChatMessage extends JsonObject {
@@ -126,7 +129,11 @@ interface ChatRequest {
 
 interface AppConfigRow extends JsonObject {
   chat_model: string;
+  chat_base_url: string;
+  chat_api_key_secret: string;
   agent_model: string;
+  agent_base_url: string;
+  agent_api_key_secret: string;
   fallback_models: unknown;
   proxy_enabled: boolean;
   default_daily_request_limit: number;
@@ -507,6 +514,70 @@ function providerRoute(value: string): ProviderRoute | null {
   }
 }
 
+function settingText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeCustomBaseUrl(value: unknown): string {
+  const baseUrl = settingText(value);
+  let parsed: URL;
+  try {
+    parsed = new URL(baseUrl);
+  } catch {
+    throw failure(
+      503,
+      "custom_endpoint_invalid",
+      "The configured custom model endpoint is unavailable.",
+      "Custom endpoint URL is invalid.",
+    );
+  }
+  if (
+    !/^https:\/\//i.test(baseUrl) || parsed.protocol !== "https:" ||
+    !parsed.hostname || parsed.username || parsed.password || parsed.search ||
+    parsed.hash || baseUrl.includes("?") || baseUrl.includes("#")
+  ) {
+    throw failure(
+      503,
+      "custom_endpoint_invalid",
+      "The configured custom model endpoint is unavailable.",
+      "Custom endpoint URL must be a credential-free HTTPS base URL without query or fragment.",
+    );
+  }
+  return baseUrl.replace(/\/+$/, "");
+}
+
+function customModelReference(
+  modelIdValue: unknown,
+  baseUrlValue: unknown,
+  apiKeySecretValue: unknown,
+): ModelReference {
+  const modelId = settingText(modelIdValue);
+  if (!modelId || modelId.length > 256 || /[\u0000-\u001f\u007f]/.test(modelId)) {
+    throw failure(
+      503,
+      "model_configuration_invalid",
+      "The configured model is unavailable.",
+      "Custom model ID is invalid.",
+    );
+  }
+  const baseUrl = normalizeCustomBaseUrl(baseUrlValue);
+  if (!baseUrl) {
+    throw failure(
+      503,
+      "custom_endpoint_invalid",
+      "The configured custom model endpoint is unavailable.",
+      "Custom endpoint URL is empty.",
+    );
+  }
+  return {
+    provider: "openai",
+    route: "openai",
+    modelId,
+    baseUrl,
+    apiKeySecret: settingText(apiKeySecretValue) || undefined,
+  };
+}
+
 function parseModelReference(value: unknown): ModelReference | null {
   if (typeof value !== "string") return null;
   const separator = value.indexOf(":");
@@ -521,11 +592,12 @@ function parseModelReference(value: unknown): ModelReference | null {
 }
 
 function modelLabel(model: ModelReference): string {
-  return `${model.provider}:${model.modelId}`;
+  return model.baseUrl ? model.modelId : `${model.provider}:${model.modelId}`;
 }
 
 function sameModel(left: ModelReference, right: ModelReference): boolean {
-  return left.route === right.route && left.modelId === right.modelId;
+  return left.route === right.route && left.modelId === right.modelId &&
+    (left.baseUrl ?? "") === (right.baseUrl ?? "");
 }
 
 async function permittedRequestModel(
@@ -535,7 +607,7 @@ async function permittedRequestModel(
 ): Promise<ModelReference> {
   const { data, error } = await service
     .from("model_catalog")
-    .select("provider,model_id")
+    .select("provider,model_id,base_url,api_key_secret")
     .eq("enabled", true)
     .in("role", [mode, "both"]);
   if (error || !Array.isArray(data)) {
@@ -550,19 +622,32 @@ async function permittedRequestModel(
   const fullReference = parseModelReference(requested);
   const matches: ModelReference[] = [];
   for (const row of data) {
-    if (
-      !isRecord(row) || typeof row.provider !== "string" ||
-      typeof row.model_id !== "string"
-    ) continue;
+    if (!isRecord(row) || typeof row.model_id !== "string") continue;
+    const modelId = row.model_id.trim();
+    const customBaseUrl = settingText(row.base_url);
+    if (customBaseUrl) {
+      // Custom catalog endpoints are admin-managed database values. A client
+      // can select an enabled model ID but cannot supply or alter its URL.
+      if (modelId === requested) {
+        matches.push(
+          customModelReference(modelId, customBaseUrl, row.api_key_secret),
+        );
+      }
+      continue;
+    }
+    if (typeof row.provider !== "string") continue;
     const provider = row.provider.trim().toLowerCase();
     const route = providerRoute(provider);
-    if (!route || !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,254}$/.test(row.model_id)) {
+    if (!route || !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,254}$/.test(modelId)) {
       continue;
     }
     const candidate: ModelReference = {
       provider: provider as ProviderName,
       route,
-      modelId: row.model_id,
+      modelId,
+      ...(settingText(row.api_key_secret)
+        ? { apiKeySecret: settingText(row.api_key_secret) }
+        : {}),
     };
     if (fullReference) {
       if (sameModel(candidate, fullReference)) matches.push(candidate);
@@ -585,12 +670,48 @@ async function permittedRequestModel(
 async function resolveModel(
   service: ReturnType<typeof getServiceClient>,
   config: AppConfigRow,
+  userState: JsonObject,
   request: ChatRequest,
 ): Promise<ModelReference> {
-  const configured = request.mode === "chat"
-    ? config.chat_model
-    : config.agent_model;
-  if (typeof configured === "string" && configured.trim()) {
+  // Endpoint URLs and secret names come only from admin-managed database
+  // settings/catalog rows; request JSON never supplies a base_url.
+  const isChat = request.mode === "chat";
+  const configured = settingText(
+    userState[isChat ? "override_chat_model" : "override_agent_model"],
+  ) || settingText(isChat ? config.chat_model : config.agent_model);
+  const baseUrl = settingText(
+    userState[isChat ? "override_chat_base_url" : "override_agent_base_url"],
+  ) || settingText(isChat ? config.chat_base_url : config.agent_base_url);
+  const apiKeySecret = settingText(
+    userState[
+      isChat ? "override_chat_api_key_secret" : "override_agent_api_key_secret"
+    ],
+  ) || settingText(
+    isChat ? config.chat_api_key_secret : config.agent_api_key_secret,
+  );
+
+  if (baseUrl) {
+    let modelId = configured;
+    if (!modelId && request.model) {
+      const selected = await permittedRequestModel(
+        service,
+        request.model,
+        request.mode,
+      );
+      modelId = selected.modelId;
+    }
+    if (!modelId) {
+      throw failure(
+        503,
+        "model_configuration_invalid",
+        "The configured custom model is unavailable.",
+        "Custom endpoint has no configured model ID.",
+      );
+    }
+    return customModelReference(modelId, baseUrl, apiKeySecret);
+  }
+
+  if (configured) {
     const model = parseModelReference(configured);
     if (!model) {
       throw failure(
@@ -600,10 +721,17 @@ async function resolveModel(
         "Mode model configuration is invalid.",
       );
     }
-    return model;
+    return apiKeySecret ? { ...model, apiKeySecret } : model;
   }
   if (request.model) {
-    return await permittedRequestModel(service, request.model, request.mode);
+    const selected = await permittedRequestModel(
+      service,
+      request.model,
+      request.mode,
+    );
+    return apiKeySecret
+      ? { ...selected, apiKeySecret }
+      : selected;
   }
   const fallback = parseModelReference(DEFAULT_MODEL_TEXT);
   if (!fallback) {
@@ -614,7 +742,7 @@ async function resolveModel(
       "Default model configuration is invalid.",
     );
   }
-  return fallback;
+  return apiKeySecret ? { ...fallback, apiKeySecret } : fallback;
 }
 
 function configuredFallbacks(
@@ -634,13 +762,18 @@ function configuredFallbacks(
   return candidates;
 }
 
-function providerSecret(route: ProviderRoute): string | null {
-  const secretName = {
+function providerSecret(
+  route: ProviderRoute,
+  secretNameOverride?: string,
+): string | null {
+  const defaultSecretName = {
     gemini: "GEMINI_API_KEY",
     openai: "OPENAI_API_KEY",
     anthropic: "ANTHROPIC_API_KEY",
     openrouter: "OPENROUTER_API_KEY",
   }[route];
+  const secretName = settingText(secretNameOverride) || defaultSecretName;
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(secretName)) return null;
   const value = Deno.env.get(secretName)?.trim();
   return value || null;
 }
@@ -947,7 +1080,7 @@ function buildProviderRequest(
   request: ChatRequest,
   outputLimit: number,
 ): ProviderRequest {
-  const apiKey = providerSecret(model.route);
+  const apiKey = providerSecret(model.route, model.apiKeySecret);
   if (!apiKey) {
     throw failure(
       503,
@@ -957,8 +1090,12 @@ function buildProviderRequest(
     );
   }
 
-  if (model.route === "openai" || model.route === "openrouter") {
-    const url = model.route === "openai"
+  if (
+    model.baseUrl || model.route === "openai" || model.route === "openrouter"
+  ) {
+    const url = model.baseUrl
+      ? `${normalizeCustomBaseUrl(model.baseUrl)}/chat/completions`
+      : model.route === "openai"
       ? "https://api.openai.com/v1/chat/completions"
       : "https://openrouter.ai/api/v1/chat/completions";
     const body: JsonObject = {
@@ -1477,11 +1614,15 @@ interface QuotaSnapshot {
 async function loadConfigAndQuota(
   service: ReturnType<typeof getServiceClient>,
   userId: string,
-): Promise<{ config: AppConfigRow; quota: QuotaSnapshot }> {
+): Promise<{
+  config: AppConfigRow;
+  userState: JsonObject;
+  quota: QuotaSnapshot;
+}> {
   const { data: configData, error: configError } = await service
     .from("app_config")
     .select(
-      "chat_model,agent_model,fallback_models,proxy_enabled,default_daily_request_limit,default_daily_token_limit",
+      "chat_model,chat_base_url,chat_api_key_secret,agent_model,agent_base_url,agent_api_key_secret,fallback_models,proxy_enabled,default_daily_request_limit,default_daily_token_limit",
     )
     .eq("id", 1)
     .maybeSingle();
@@ -1506,7 +1647,9 @@ async function loadConfigAndQuota(
   const utcDay = new Date().toISOString().slice(0, 10);
   const [stateResult, usageResult] = await Promise.all([
     service.from("user_admin_state")
-      .select("status,daily_request_limit,daily_token_limit")
+      .select(
+        "status,daily_request_limit,daily_token_limit,override_chat_model,override_chat_base_url,override_chat_api_key_secret,override_agent_model,override_agent_base_url,override_agent_api_key_secret",
+      )
       .eq("user_id", userId)
       .maybeSingle(),
     service.from("model_usage_daily")
@@ -1573,6 +1716,7 @@ async function loadConfigAndQuota(
   );
   return {
     config,
+    userState: state,
     quota: {
       requestLimit,
       tokenLimit,
@@ -2319,10 +2463,13 @@ async function handleChatCompletion(
   context: { mode: Mode | null; model: ModelReference | null },
 ): Promise<Response> {
   context.mode = request.mode;
-  const { config, quota } = await loadConfigAndQuota(service, auth.user.id);
+  const { config, userState, quota } = await loadConfigAndQuota(
+    service,
+    auth.user.id,
+  );
   const inputEstimate = estimatePromptTokens(request);
   const outputLimit = allowedOutputTokens(request, quota, inputEstimate);
-  const model = await resolveModel(service, config, request);
+  const model = await resolveModel(service, config, userState, request);
   context.model = model;
   const fallbacks = configuredFallbacks(config.fallback_models, model);
   const upstream = await callProvider(model, fallbacks, request, outputLimit);
