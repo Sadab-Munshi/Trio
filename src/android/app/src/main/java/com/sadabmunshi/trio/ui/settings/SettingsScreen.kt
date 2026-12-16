@@ -60,6 +60,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,10 +80,15 @@ import com.sadabmunshi.trio.BuildConfig
 import com.sadabmunshi.trio.R
 import com.sadabmunshi.trio.ui.components.openExternalUrl
 import com.sadabmunshi.trio.i18n.uppercaseForDisplay
+import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
 import com.sadabmunshi.trio.auth.TrioAuthRepository
+import com.sadabmunshi.trio.auth.chatSyncEnabledOrFalse
+import com.sadabmunshi.trio.data.sync.ChatCloudSyncRepository
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -572,6 +578,52 @@ private fun FeedbackSheetItem(
 }
 
 @Composable
+private fun SettingsSwitchRow(
+    icon: ImageVector,
+    iconColor: Color,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    showDivider: Boolean = true,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(iconColor.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+    if (showDivider) {
+        androidx.compose.material3.HorizontalDivider(
+            modifier = Modifier.padding(start = 66.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+        )
+    }
+}
+
+@Composable
 private fun TrioAuthAccountSection() {
     if (!TrioAuthRepository.isConfigured()) return
     val context = LocalContext.current
@@ -580,13 +632,54 @@ private fun TrioAuthAccountSection() {
     } ?: return
     val status by repository.sessionStatus.collectAsState()
     val session = (status as? SessionStatus.Authenticated)?.session ?: return
+    val userId = session.user?.id?.takeIf(String::isNotBlank) ?: return
+    val accessToken = session.accessToken
     val email = session.user?.email.orEmpty()
+    val profileRepository = remember(context, userId) {
+        runCatching { ProfileAndConfigRepository(context.applicationContext) }.getOrNull()
+    }
+    val chatSyncRepository = remember(context) {
+        runCatching { ChatCloudSyncRepository.get(context.applicationContext) }.getOrNull()
+    }
+    val syncStateHolder = chatSyncRepository?.state?.collectAsState()
+    val syncState = syncStateHolder?.value ?: com.sadabmunshi.trio.data.sync.ChatCloudSyncState()
+    var chatSyncEnabled by remember(userId) { mutableStateOf(false) }
+    var chatSyncLoading by remember(userId) { mutableStateOf(true) }
+    var chatSyncBusy by remember(userId) { mutableStateOf(false) }
+    var chatSyncError by remember(userId) { mutableStateOf(false) }
     var showSignOut by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var signOutFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    SettingsSection(title = stringResource(R.string.trio_auth_account_section)) {
+    LaunchedEffect(userId, accessToken, profileRepository) {
+        chatSyncLoading = true
+        val profileStore = profileRepository
+        if (profileStore == null || chatSyncRepository == null) {
+            chatSyncLoading = false
+            chatSyncError = true
+            return@LaunchedEffect
+        }
+        val cached = withContext(Dispatchers.IO) { profileStore.cachedProfile(userId) }
+        chatSyncEnabled = cached?.chatSyncEnabledOrFalse() == true
+        try {
+            val result = withContext(Dispatchers.IO) { profileStore.fetchProfile(userId, accessToken) }
+            chatSyncEnabled = result.chatSyncEnabledOrFalse()
+            chatSyncRepository?.setConsentState(userId, chatSyncEnabled)
+            chatSyncError = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            chatSyncError = true
+        } finally {
+            chatSyncLoading = false
+        }
+    }
+
+    SettingsSection(
+        title = stringResource(R.string.trio_auth_account_section),
+        footer = stringResource(R.string.trio_chat_sync_footer),
+    ) {
         SettingsItem(
             icon = Icons.Outlined.Lock,
             iconColor = Color(0xFF4F46E5),
@@ -596,6 +689,74 @@ private fun TrioAuthAccountSection() {
                 signOutFailed = false
                 showSignOut = true
             },
+            showDivider = true,
+        )
+        SettingsSwitchRow(
+            icon = Icons.Outlined.Cloud,
+            iconColor = Color(0xFF0B7A75),
+            title = stringResource(R.string.trio_chat_sync_title),
+            subtitle = stringResource(R.string.trio_chat_sync_subtitle),
+            checked = chatSyncEnabled,
+            enabled = !chatSyncLoading && !chatSyncBusy && !chatSyncError &&
+                profileRepository != null && chatSyncRepository != null,
+            onCheckedChange = { enabled ->
+                val profileStore = profileRepository ?: return@SettingsSwitchRow
+                val syncStore = chatSyncRepository ?: return@SettingsSwitchRow
+                scope.launch {
+                    chatSyncBusy = true
+                    chatSyncError = false
+                    try {
+                        val updated = withContext(Dispatchers.IO) {
+                            profileStore.setChatSyncEnabled(userId, enabled, accessToken)
+                        }
+                        chatSyncEnabled = updated.chatSyncEnabled
+                        syncStore.setConsentState(userId, updated.chatSyncEnabled)
+                        if (updated.chatSyncEnabled) syncStore.startAutoSync(userId, accessToken)
+                        else syncStore.stopAutoSync(userId)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        chatSyncError = true
+                    } finally {
+                        chatSyncBusy = false
+                    }
+                }
+            },
+            showDivider = true,
+        )
+        SettingsItem(
+            icon = Icons.Outlined.Cloud,
+            iconColor = Color(0xFF0B7A75),
+            title = stringResource(R.string.trio_chat_sync_now),
+            subtitle = when {
+                chatSyncError || (syncState.userId == userId && syncState.failed) ->
+                    stringResource(R.string.trio_chat_sync_error)
+                chatSyncBusy -> stringResource(R.string.trio_chat_sync_saving)
+                syncState.userId == userId && syncState.syncing -> stringResource(R.string.trio_chat_sync_running)
+                syncState.userId == userId && syncState.lastSyncedAt != null ->
+                    stringResource(
+                        R.string.trio_chat_sync_last_at,
+                        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                            .format(java.util.Date(syncState.lastSyncedAt)),
+                    )
+                chatSyncEnabled -> stringResource(R.string.trio_chat_sync_ready)
+                else -> stringResource(R.string.trio_chat_sync_disabled)
+            },
+            onClick = if (chatSyncEnabled && !chatSyncBusy && chatSyncRepository != null) ({
+                scope.launch {
+                    chatSyncBusy = true
+                    chatSyncError = false
+                    try {
+                        withContext(Dispatchers.IO) { chatSyncRepository.syncNow(userId, accessToken) }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        chatSyncError = true
+                    } finally {
+                        chatSyncBusy = false
+                    }
+                }
+            }) else null,
             showDivider = false,
         )
     }
@@ -754,7 +915,7 @@ private fun SettingsItem(
     iconColor: Color,
     title: String,
     subtitle: String?,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     showDivider: Boolean = true,
     // [T-update-channels] A small dot before the chevron.
     badge: Boolean = false,
@@ -766,7 +927,7 @@ private fun SettingsItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
-                .clickable(onClick = onClick)
+                .clickable(enabled = onClick != null) { onClick?.invoke() }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -814,13 +975,15 @@ private fun SettingsItem(
                 Spacer(Modifier.width(8.dp))
             }
 
-            // Chevron
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp),
-            )
+            // Chevron only when the row is actionable.
+            if (onClick != null) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
 
         // Divider between items (inset to match icon alignment)

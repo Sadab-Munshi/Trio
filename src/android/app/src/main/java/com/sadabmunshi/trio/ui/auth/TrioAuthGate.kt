@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,8 +49,10 @@ import com.sadabmunshi.trio.auth.LaunchCheckResult
 import com.sadabmunshi.trio.auth.NumericSemVer
 import com.sadabmunshi.trio.auth.ProfileAndConfigRepository
 import com.sadabmunshi.trio.auth.ProfileFetchResult
+import com.sadabmunshi.trio.auth.chatSyncEnabledOrFalse
 import com.sadabmunshi.trio.auth.TrioAuthRepository
 import com.sadabmunshi.trio.auth.UserProfileRecord
+import com.sadabmunshi.trio.data.sync.ChatCloudSyncRepository
 import com.sadabmunshi.trio.ui.components.openExternalUrl
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.exceptions.HttpRequestException
@@ -168,6 +171,21 @@ private fun AuthenticatedProfileGate(
     var retryNumber by remember(userId) { mutableIntStateOf(0) }
     var profileState by remember(userId) { mutableStateOf<ProfileGateUiState>(ProfileGateUiState.Loading) }
     var launchState by remember(userId) { mutableStateOf<LaunchGateUiState>(LaunchGateUiState.Loading) }
+    val chatSyncRepository = remember(context) {
+        runCatching { ChatCloudSyncRepository.get(context) }.getOrNull()
+    }
+    val chatSyncEnabled = (profileState as? ProfileGateUiState.Loaded)
+        ?.result
+        ?.chatSyncEnabledOrFalse() == true
+
+    LaunchedEffect(userId, accessToken, chatSyncEnabled, chatSyncRepository) {
+        val syncRepository = chatSyncRepository ?: return@LaunchedEffect
+        if (chatSyncEnabled) syncRepository.startAutoSync(userId, accessToken)
+        else syncRepository.stopAutoSync(userId)
+    }
+    DisposableEffect(chatSyncRepository, userId) {
+        onDispose { chatSyncRepository?.stopAutoSync(userId) }
+    }
 
     LaunchedEffect(context, userId, retryNumber) {
         profileRepository = null

@@ -441,6 +441,9 @@ interface ChatDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMessage(message: MessageEntity)
 
+    @Query("DELETE FROM messages WHERE id = :messageId")
+    suspend fun deleteMessage(messageId: String)
+
     /**
      * [FIX-261105-08] Each message of [sessionId] with the time it last
      * changed (`updated_at`, or `created_at` for rows written before that

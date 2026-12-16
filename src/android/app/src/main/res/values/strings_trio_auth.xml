@@ -41,6 +41,16 @@
     <string name="trio_auth_sign_out_confirm_body">You can sign back in any time with Google or email.</string>
     <string name="trio_auth_cancel">Cancel</string>
     <string name="trio_auth_sign_out_error">Could not sign out right now. Please try again.</string>
+    <string name="trio_chat_sync_title">Sync chats to the cloud</string>
+    <string name="trio_chat_sync_subtitle">Back up chat titles and messages to your Trio account.</string>
+    <string name="trio_chat_sync_footer">This opt-in controls chat transcripts only and is separate from profile sync. Provider API keys remain on this device.</string>
+    <string name="trio_chat_sync_now">Sync chats now</string>
+    <string name="trio_chat_sync_ready">Ready to sync</string>
+    <string name="trio_chat_sync_running">Syncing chats…</string>
+    <string name="trio_chat_sync_saving">Updating chat-sync preference…</string>
+    <string name="trio_chat_sync_last_at">Last synced at %1$s</string>
+    <string name="trio_chat_sync_disabled">Cloud chat sync is off</string>
+    <string name="trio_chat_sync_error">Cloud chat sync could not be updated. Check your connection and try again.</string>
     <string name="trio_profile_checking">Checking your Trio account…</string>
     <string name="trio_profile_check_failed_title">Your account could not be verified</string>
     <string name="trio_profile_check_failed_body">Trio could not safely verify your profile. Check your connection and try again.</string>
