@@ -36,8 +36,12 @@
 ## Known open items
 - Migrations 0006/0007 and the changed Edge Functions have not been applied or
   deployed in Supabase. No live provider, admin, or remote MCP request was tested.
-- Android build/device verification for Phase 4 and the latest Connectors UI
-  remains for a JDK-enabled CI/device environment; Gradle cannot run here.
+- The latest Android CI build on `c00b5cd` (run 49844742700) failed during
+  `Assemble debug APK`; the exact Gradle failure is unknown because raw logs
+  were inaccessible from this workspace. Investigate before treating Android
+  source as build-verified. Gradle cannot run here.
+- Device verification for Phase 4 and the latest Connectors UI remains
+  outstanding.
 - The standalone static admin panel passed syntax/boot checks but has not been
   exercised against a hosted Supabase project.
 - `cloud_sync_status` remains unsupported; spreadsheet synchronization is
@@ -127,3 +131,7 @@
   take the database default of `false`. Added request-payload and older-schema
   decoding regression tests. `git diff --check` and the migration generator
   check passed; Android tests and live PostgREST behavior remain unverified.
+- 2026-12-15 — CI follow-up: Android build run 49844742700 for `c00b5cd`
+  failed at `Assemble debug APK` and produced no APK. The sandbox could read
+  the check status but not the raw workflow logs, so the exact Gradle error is
+  unknown. Diagnose from GitHub Actions before claiming build verification.
