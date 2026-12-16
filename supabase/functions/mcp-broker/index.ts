@@ -13,6 +13,7 @@ const MS_SCOPES = [
 const MAX_REQUEST_BYTES = 1_000_000;
 const MAX_UPSTREAM_BYTES = 2_000_000;
 const UPSTREAM_TIMEOUT_MS = 25_000;
+const REMOTE_MUTATION_HINT = /(^|[^a-z])(write|create|update|delete|remove|send|submit|post|put|patch|modify|edit|move|rename|upload|insert|execute|run|share|publish|forward|invite|archive|restore|cancel)([^a-z]|$)/i;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -33,6 +34,8 @@ interface ConnectorRow extends JsonObject {
   slug: string;
   kind: string;
   mcp_url: string | null;
+  auth_type: string;
+  header_schema: unknown;
   enabled: boolean;
 }
 
@@ -143,6 +146,94 @@ function objectArguments(value: unknown): JsonObject {
   return value;
 }
 
+interface RemoteHeaderField {
+  name: string;
+  required: boolean;
+}
+
+const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const RESERVED_REMOTE_HEADERS = new Set([
+  "accept", "accept-encoding", "connection", "content-length", "content-type",
+  "cookie", "host", "origin", "proxy-authenticate", "proxy-authorization",
+  "referer", "set-cookie", "te", "trailer", "transfer-encoding", "upgrade",
+]);
+
+/** Header values are transient request data, constrained to the admin-declared schema. */
+function remoteHeaderFields(connector: ConnectorRow): RemoteHeaderField[] {
+  if (!Array.isArray(connector.header_schema) || connector.header_schema.length > 32) {
+    throw fail(503, "connector_auth_schema_invalid", "Connector authentication settings are unavailable.");
+  }
+  const fields: RemoteHeaderField[] = [];
+  const seen = new Set<string>();
+  for (const value of connector.header_schema) {
+    const item = isRecord(value) ? value : null;
+    const rawName = item
+      ? text(item.name) || text(item.key) || text(item.header)
+      : text(value);
+    if (!rawName || rawName.length > 128 || !HEADER_NAME_PATTERN.test(rawName) ||
+      RESERVED_REMOTE_HEADERS.has(rawName.toLowerCase()) || rawName.toLowerCase().startsWith("sec-") ||
+      rawName.toLowerCase().startsWith("proxy-") || seen.has(rawName.toLowerCase())) {
+      throw fail(503, "connector_auth_schema_invalid", "Connector authentication settings are unavailable.");
+    }
+    seen.add(rawName.toLowerCase());
+    fields.push({
+      name: rawName,
+      required: item?.required !== false,
+    });
+  }
+  return fields;
+}
+
+function validateRemoteHeaders(connector: ConnectorRow, value: unknown): Record<string, string> {
+  if (connector.kind !== "mcp_remote") {
+    if (value !== undefined) throw fail(400, "invalid_headers", "Custom headers are only supported for remote MCP connectors.");
+    return {};
+  }
+  if (connector.auth_type === "none") {
+    if (value !== undefined && (!isRecord(value) || Object.keys(value).length > 0)) {
+      throw fail(400, "invalid_headers", "This connector does not accept custom headers.");
+    }
+    return {};
+  }
+  if (connector.auth_type !== "header" && connector.auth_type !== "bearer") {
+    throw fail(400, "unsupported_auth_type", "This remote connector authentication type is not supported.");
+  }
+
+  const fields = remoteHeaderFields(connector);
+  if (fields.length === 0) {
+    throw fail(503, "connector_auth_schema_invalid", "Connector authentication settings are unavailable.");
+  }
+  const values = value === undefined ? {} : value;
+  if (!isRecord(values) || Object.keys(values).length > 32) {
+    throw fail(400, "invalid_headers", "headers must contain only declared connector header values.");
+  }
+  const declaredByName = new Map(fields.map((field) => [field.name.toLowerCase(), field]));
+  const validated: Record<string, string> = {};
+  const supplied = new Set<string>();
+  let totalValueLength = 0;
+  for (const [name, rawValue] of Object.entries(values)) {
+    const field = declaredByName.get(name.toLowerCase());
+    if (!field || typeof rawValue !== "string" || rawValue.trim().length === 0 ||
+      rawValue.length > 8192 || /[\u0000-\u001f\u007f]/.test(rawValue)) {
+      throw fail(400, "invalid_headers", "headers must contain only valid values for declared connector fields.");
+    }
+    const normalizedName = field.name.toLowerCase();
+    if (supplied.has(normalizedName)) {
+      throw fail(400, "invalid_headers", "A connector header was supplied more than once.");
+    }
+    supplied.add(normalizedName);
+    totalValueLength += rawValue.length;
+    if (totalValueLength > 16_384) {
+      throw fail(413, "headers_too_large", "Connector header values are too large.");
+    }
+    validated[field.name] = rawValue;
+  }
+  if (fields.some((field) => field.required && !supplied.has(field.name.toLowerCase()))) {
+    throw fail(400, "missing_connector_credentials", "Required connector credentials are not configured on this device.");
+  }
+  return validated;
+}
+
 function requiredString(args: JsonObject, name: string, maxLength = 2048): string {
   const value = text(args[name]);
   if (!value || value.length > maxLength || /[\u0000-\u001f\u007f]/.test(value)) {
@@ -207,7 +298,7 @@ async function loadConnector(
     throw fail(400, "invalid_connector", "connector_slug is invalid.");
   }
   const { data, error } = await service.from("connector_catalog")
-    .select("id,slug,kind,mcp_url,enabled")
+    .select("id,slug,kind,mcp_url,auth_type,header_schema,enabled")
     .eq("slug", slug)
     .eq("enabled", true)
     .maybeSingle();
@@ -878,10 +969,17 @@ function safeMcpUrl(value: unknown): string {
   } catch {
     throw fail(503, "mcp_endpoint_invalid", "The remote connector endpoint is unavailable.");
   }
-  if (url.protocol !== "https:" || !url.hostname || url.username || url.password) {
-    throw fail(503, "mcp_endpoint_invalid", "Remote MCP endpoints must use HTTPS.");
+  const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  const isIpLiteral = hostname.startsWith("[") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
+  const isLocalHost = hostname === "localhost" || hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local") || hostname.endsWith(".internal");
+  if (
+    url.protocol !== "https:" || !hostname || url.username || url.password ||
+    url.search || url.hash || isIpLiteral || isLocalHost
+  ) {
+    throw fail(503, "mcp_endpoint_invalid", "Remote MCP endpoints must use a public HTTPS hostname without URL credentials or query data.");
   }
-  return raw;
+  return url.toString();
 }
 
 async function callRemoteMcp(
@@ -889,6 +987,7 @@ async function callRemoteMcp(
   action: "list_tools" | "call_tool",
   toolName?: string,
   args: JsonObject = {},
+  customHeaders: Record<string, string> = {},
 ): Promise<JsonObject> {
   if (!connector.mcp_url) throw fail(503, "mcp_endpoint_invalid", "The remote connector endpoint is unavailable.");
   const endpoint = safeMcpUrl(connector.mcp_url);
@@ -901,9 +1000,11 @@ async function callRemoteMcp(
   let response: Response;
   let payload: unknown;
   try {
+    const headers = new Headers({ "Content-Type": "application/json", Accept: "application/json" });
+    for (const [name, value] of Object.entries(customHeaders)) headers.set(name, value);
     response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers,
       body: JSON.stringify(rpcRequest),
       redirect: "error",
       signal: controller.signal,
@@ -931,6 +1032,7 @@ async function listTools(
   userId: string,
   connector: ConnectorRow,
   service: ReturnType<typeof serviceClient>,
+  customHeaders: Record<string, string>,
 ): Promise<JsonObject> {
   if (connector.kind === "builtin_google" && connector.slug === "google-workspace") {
     return {
@@ -947,10 +1049,19 @@ async function listTools(
     };
   }
   if (connector.kind === "mcp_remote") {
-    const result = await callRemoteMcp(connector, "list_tools");
+    const result = await callRemoteMcp(connector, "list_tools", undefined, {}, customHeaders);
     return { connector_slug: connector.slug, ...result };
   }
   throw fail(400, "unsupported_connector", "This connector kind is not supported by the MCP broker.");
+}
+
+function remoteToolRequiresApproval(tool: unknown): boolean {
+  if (!isRecord(tool)) return true;
+  const annotations = isRecord(tool.annotations) ? tool.annotations : {};
+  const name = text(tool.name);
+  const description = text(tool.description);
+  return tool.requires_approval === true || annotations.destructiveHint === true ||
+    REMOTE_MUTATION_HINT.test(`${name} ${description}`) || annotations.readOnlyHint !== true;
 }
 
 async function callTool(
@@ -959,15 +1070,27 @@ async function callTool(
   toolName: string,
   args: JsonObject,
   service: ReturnType<typeof serviceClient>,
+  customHeaders: Record<string, string>,
+  confirmed: boolean,
 ): Promise<JsonObject> {
   if (!/^[A-Za-z0-9_.-]{1,128}$/.test(toolName)) {
     throw fail(400, "invalid_tool_name", "tool_name is invalid.");
   }
   if (connector.kind === "mcp_remote") {
+    // Re-read the schema immediately before execution so a stale client cache
+    // cannot classify a newly-mutating tool as read-only. Missing annotations
+    // fail closed and require the same explicit confirmation as write actions.
+    const catalog = await callRemoteMcp(connector, "list_tools", undefined, {}, customHeaders);
+    const tools = Array.isArray(catalog.tools) ? catalog.tools : [];
+    const selectedTool = tools.find((tool) => isRecord(tool) && tool.name === toolName);
+    if (!selectedTool) throw fail(404, "tool_not_found", "The requested remote MCP tool is not available.");
+    if (remoteToolRequiresApproval(selectedTool) && !confirmed) {
+      throw fail(409, "approval_required", "Confirm this external action in the app before calling the tool.");
+    }
     return {
       connector_slug: connector.slug,
       tool_name: toolName,
-      ...(await callRemoteMcp(connector, "call_tool", toolName, args)),
+      ...(await callRemoteMcp(connector, "call_tool", toolName, args, customHeaders)),
     };
   }
   if (connector.kind === "builtin_google" && connector.slug === "google-workspace") {
@@ -1007,13 +1130,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     const slug = text(value.connector_slug);
     const connector = await loadConnector(auth.user.id, slug, service);
+    const customHeaders = validateRemoteHeaders(connector, value.headers);
     if (action === "list_tools") {
-      return jsonResponse(await listTools(auth.user.id, connector, service));
+      return jsonResponse(await listTools(auth.user.id, connector, service, customHeaders));
     }
     const toolName = text(value.tool_name);
     if (!toolName) throw fail(400, "invalid_tool_name", "tool_name is required for call_tool.");
     const args = objectArguments(value.arguments);
-    return jsonResponse(await callTool(auth.user, connector, toolName, args, service));
+    return jsonResponse(await callTool(
+      auth.user,
+      connector,
+      toolName,
+      args,
+      service,
+      customHeaders,
+      value.confirmed === true,
+    ));
   } catch (error) {
     if (error instanceof HttpFailure) return errorResponse(error);
     return errorResponse(fail(500, "internal_error", "The connector request could not be completed."));
