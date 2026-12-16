@@ -37,10 +37,10 @@
 - Migrations 0006/0007 and the changed Edge Functions have not been applied or
   deployed in Supabase. No live provider, admin, or remote MCP request was tested.
 - Android CI runs 49848266539 (`b6f8b78`) and 49854683563 (`f3081d0`) both
-  failed at `Assemble debug APK`. `gh run view --log-failed` and
-  `gh run download --name build-logs` returned EOF, so the detailed error and
-  root cause remain unknown; investigate in a GitHub-enabled environment. The
-  non-blocking unit-test job was skipped. Gradle cannot run here.
+  failed at `Assemble debug APK`; their logs/artifacts could not be retrieved
+  (EOF). The user later supplied the `:app:compileGithubDebugKotlin` detail:
+  unresolved Room `createFlow` plus cascading collector type inference errors.
+  Replaced it in `94a9e26`; run CI again to verify. Gradle cannot run here.
 - Device verification for Phase 4 and the latest Connectors UI remains
   outstanding.
 - The standalone static admin panel passed syntax/boot checks but has not been
@@ -152,3 +152,10 @@
   was established. Gradle and Android tests were not run because no JDK is
   available; CI run 49854683563 still failed at APK assembly and its detailed
   error could not be retrieved.
+- 2026-12-15 — Replace unresolved Room `createFlow` (`94a9e26`): changed
+  chat-sync invalidation watching to a `callbackFlow<Set<String>>` backed by
+  `InvalidationTracker.Observer` and `awaitClose`, with explicit invalidation
+  and collector parameter types. Confirmed callbackFlow/awaitClose usage in
+  `ScheduledTaskStore.kt`; no tests reference `ChatCloudSyncRepository` or
+  `createFlow`. `git diff --check` passed. Gradle/tests were not run; next:
+  verify the CI build.
