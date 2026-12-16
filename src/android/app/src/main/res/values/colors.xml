@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="trio_icon_foreground">#345F93</color>
+    <color name="trio_icon_foreground">#1E1B4B</color>
     <!-- Keep platform-owned accents and first-frame surfaces aligned with TrioTheme. -->
-    <color name="seed">#528AD2</color>
-    <color name="trio_primary">#528AD2</color>
-    <color name="trio_window_background">#F2F2F7</color>
+    <color name="seed">#4F46E5</color>
+    <color name="trio_primary">#4F46E5</color>
+    <color name="trio_window_background">#F8FAFC</color>
     <!--
       T-android-shortcut-icons-blank: foreground glyph color for the
       app-icon shortcut adaptive icons. Dark glyph on the light

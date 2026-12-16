@@ -18,57 +18,55 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Trio's fixed Material 3 brand palette. The Android accent follows the
-// shared widget palette: a restrained Trio blue in light and dark appearances.
-// Keep the neutral grouped surfaces so chat cards and settings retain their
-// established light/dark contrast; only the semantic M3 roles use the blue
-// family. Dynamic color is intentionally not applied here.
-private val TrioLightPrimary = Color(0xFF528AD2)
+// Trio's fixed Material 3 brand palette. Dynamic color is intentionally not
+// applied so the indigo / teal / amber system remains consistent across devices.
+private val TrioLightPrimary = Color(0xFF4F46E5)
 private val TrioLightOnPrimary = Color(0xFFFFFFFF)
-private val TrioLightPrimaryContainer = Color(0xFFD9E8FA)
-private val TrioLightOnPrimaryContainer = Color(0xFF173B61)
-private val TrioLightSecondary = Color(0xFF4F6680)
-private val TrioLightOnSecondary = Color(0xFFFFFFFF)
-private val TrioLightSecondaryContainer = Color(0xFFDEE7F1)
-private val TrioLightOnSecondaryContainer = Color(0xFF1E2D3E)
-private val TrioLightTertiary = Color(0xFF625D88)
-private val TrioLightOnTertiary = Color(0xFFFFFFFF)
-private val TrioLightTertiaryContainer = Color(0xFFE4E0FA)
-private val TrioLightOnTertiaryContainer = Color(0xFF272344)
-private val TrioLightOnBackground = Color(0xFF1D2430)
-private val TrioLightOnSurface = Color(0xFF1D2430)
-private val TrioLightOnSurfaceVariant = Color(0xFF49515D)
+private val TrioLightPrimaryContainer = Color(0xFFE0E7FF)
+private val TrioLightOnPrimaryContainer = Color(0xFF1E1B4B)
+private val TrioLightSecondary = Color(0xFF0D9488)
+private val TrioLightOnSecondary = Color(0xFF00201D)
+private val TrioLightSecondaryContainer = Color(0xFFCCFBF1)
+private val TrioLightOnSecondaryContainer = Color(0xFF042F2E)
+private val TrioLightTertiary = Color(0xFFD97706)
+private val TrioLightOnTertiary = Color(0xFF2C1600)
+private val TrioLightTertiaryContainer = Color(0xFFFEF3C7)
+private val TrioLightOnTertiaryContainer = Color(0xFF451A03)
+private val TrioLightOnBackground = Color(0xFF0F172A)
+private val TrioLightOnSurface = Color(0xFF0F172A)
+private val TrioLightOnSurfaceVariant = Color(0xFF475569)
 
-private val TrioDarkPrimary = Color(0xFF6A94CE)
-private val TrioDarkOnPrimary = Color(0xFF0C2036)
-private val TrioDarkPrimaryContainer = Color(0xFF304F74)
-private val TrioDarkOnPrimaryContainer = Color(0xFFD9E8FA)
-private val TrioDarkSecondary = Color(0xFFBBC9D9)
-private val TrioDarkOnSecondary = Color(0xFF293548)
-private val TrioDarkSecondaryContainer = Color(0xFF3A4C62)
-private val TrioDarkOnSecondaryContainer = Color(0xFFE0E8F2)
-private val TrioDarkTertiary = Color(0xFFC9C4E8)
-private val TrioDarkOnTertiary = Color(0xFF302B4C)
-private val TrioDarkTertiaryContainer = Color(0xFF494364)
-private val TrioDarkOnTertiaryContainer = Color(0xFFE6E1FF)
-private val TrioDarkOnBackground = Color(0xFFE3E5EA)
-private val TrioDarkOnSurface = Color(0xFFE3E5EA)
-private val TrioDarkOnSurfaceVariant = Color(0xFFC5C8CF)
+private val TrioDarkPrimary = Color(0xFF818CF8)
+private val TrioDarkOnPrimary = Color(0xFF1E1B4B)
+private val TrioDarkPrimaryContainer = Color(0xFF3730A3)
+private val TrioDarkOnPrimaryContainer = Color(0xFFE0E7FF)
+private val TrioDarkSecondary = Color(0xFF2DD4BF)
+private val TrioDarkOnSecondary = Color(0xFF00332E)
+private val TrioDarkSecondaryContainer = Color(0xFF134E4A)
+private val TrioDarkOnSecondaryContainer = Color(0xFF99F6E4)
+private val TrioDarkTertiary = Color(0xFFFBBF24)
+private val TrioDarkOnTertiary = Color(0xFF422006)
+private val TrioDarkTertiaryContainer = Color(0xFF78350F)
+private val TrioDarkOnTertiaryContainer = Color(0xFFFEF3C7)
+private val TrioDarkOnBackground = Color(0xFFF8FAFC)
+private val TrioDarkOnSurface = Color(0xFFE2E8F0)
+private val TrioDarkOnSurfaceVariant = Color(0xFFCBD5E1)
 
-// Neutral grouped-card surfaces (iOS-style system-grouped background).
-// Light: page = #F2F2F7 gray, card = white
-// Dark:  page = #000, card = #1C1C1E
-private val NeutralGroupedBg = Color(0xFFF2F2F7)
-private val NeutralGroupedCard = Color(0xFFFFFFFF)
-private val NeutralGroupedCardElevated = Color(0xFFF7F7FA)
-private val NeutralOutline = Color(0xFFD1D1D6)
-private val NeutralOutlineVariant = Color(0xFFC4CAD3)
+// The page, cards and elevated surfaces use the same slate neutrals as the
+// brand palette; outline roles stay distinct without competing with accents.
+private val TrioLightBackground = Color(0xFFF8FAFC)
+private val TrioLightSurface = Color(0xFFFFFFFF)
+private val TrioLightSurfaceVariant = Color(0xFFF1F5F9)
+private val TrioLightSurfaceElevated = Color(0xFFE2E8F0)
+private val TrioLightOutline = Color(0xFF64748B)
+private val TrioLightOutlineVariant = Color(0xFFCBD5E1)
 
-private val NeutralDarkGroupedBg = Color(0xFF000000)
-private val NeutralDarkGroupedCard = Color(0xFF1C1C1E)
-private val NeutralDarkGroupedCardElevated = Color(0xFF2C2C2E)
-private val NeutralDarkOutline = Color(0xFF8B929E)
-private val NeutralDarkOutlineVariant = Color(0xFF454A53)
+private val TrioDarkBackground = Color(0xFF0F172A)
+private val TrioDarkSurface = Color(0xFF1E293B)
+private val TrioDarkSurfaceVariant = Color(0xFF334155)
+private val TrioDarkSurfaceElevated = Color(0xFF253449)
+private val TrioDarkOutline = Color(0xFF94A3B8)
+private val TrioDarkOutlineVariant = Color(0xFF475569)
 
 private val LightColorScheme = lightColorScheme(
     primary = TrioLightPrimary,
@@ -83,19 +81,19 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = TrioLightOnTertiary,
     tertiaryContainer = TrioLightTertiaryContainer,
     onTertiaryContainer = TrioLightOnTertiaryContainer,
-    background = NeutralGroupedBg,
+    background = TrioLightBackground,
     onBackground = TrioLightOnBackground,
-    surface = NeutralGroupedBg,
+    surface = TrioLightSurface,
     onSurface = TrioLightOnSurface,
-    surfaceVariant = NeutralGroupedCard,
+    surfaceVariant = TrioLightSurfaceVariant,
     onSurfaceVariant = TrioLightOnSurfaceVariant,
-    surfaceContainerLowest = NeutralGroupedBg,
-    surfaceContainerLow = NeutralGroupedCard,
-    surfaceContainer = NeutralGroupedCard,
-    surfaceContainerHigh = NeutralGroupedCardElevated,
-    surfaceContainerHighest = NeutralGroupedCardElevated,
-    outline = NeutralOutline,
-    outlineVariant = NeutralOutlineVariant,
+    surfaceContainerLowest = TrioLightSurface,
+    surfaceContainerLow = TrioLightBackground,
+    surfaceContainer = TrioLightSurface,
+    surfaceContainerHigh = TrioLightSurfaceVariant,
+    surfaceContainerHighest = TrioLightSurfaceElevated,
+    outline = TrioLightOutline,
+    outlineVariant = TrioLightOutlineVariant,
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -111,19 +109,19 @@ private val DarkColorScheme = darkColorScheme(
     onTertiary = TrioDarkOnTertiary,
     tertiaryContainer = TrioDarkTertiaryContainer,
     onTertiaryContainer = TrioDarkOnTertiaryContainer,
-    background = NeutralDarkGroupedBg,
+    background = TrioDarkBackground,
     onBackground = TrioDarkOnBackground,
-    surface = NeutralDarkGroupedBg,
+    surface = TrioDarkSurface,
     onSurface = TrioDarkOnSurface,
-    surfaceVariant = NeutralDarkGroupedCard,
+    surfaceVariant = TrioDarkSurfaceVariant,
     onSurfaceVariant = TrioDarkOnSurfaceVariant,
-    surfaceContainerLowest = NeutralDarkGroupedBg,
-    surfaceContainerLow = NeutralDarkGroupedCard,
-    surfaceContainer = NeutralDarkGroupedCard,
-    surfaceContainerHigh = NeutralDarkGroupedCardElevated,
-    surfaceContainerHighest = NeutralDarkGroupedCardElevated,
-    outline = NeutralDarkOutline,
-    outlineVariant = NeutralDarkOutlineVariant,
+    surfaceContainerLowest = TrioDarkBackground,
+    surfaceContainerLow = TrioDarkSurfaceElevated,
+    surfaceContainer = TrioDarkSurface,
+    surfaceContainerHigh = TrioDarkSurfaceVariant,
+    surfaceContainerHighest = TrioDarkSurfaceVariant,
+    outline = TrioDarkOutline,
+    outlineVariant = TrioDarkOutlineVariant,
 )
 
 // App-wide FAB accent color (warm beige, matching iOS New Chat button).
