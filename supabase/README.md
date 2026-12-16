@@ -11,6 +11,9 @@ This folder contains the Supabase schema and server-side Edge Functions; it does
 - `migrations/0005_custom_admin_models.sql` — global and per-user custom model endpoint settings, plus model-catalog endpoint metadata.
 - `functions/llm-proxy/index.ts` — authenticated, quota-limited proxy for built-in providers and admin-configured OpenAI-compatible endpoints.
 - `functions/admin-fetch-models/index.ts` — admin-only model-list fetcher for custom HTTPS endpoints.
+- `functions/oauth-google/index.ts` and `functions/oauth-microsoft/index.ts` — JWT-authenticated OAuth start/exchange/status/disconnect with signed state and encrypted tokens.
+- `functions/mcp-broker/index.ts` — suspended-user/connector-gated built-in Google and Microsoft tools plus HTTPS-only remote MCP JSON-RPC.
+- `functions/admin-list-users/index.ts`, `functions/admin-suspend-user/index.ts`, and `functions/admin-delete-user-data/index.ts` — admin-only user listing, status/quota/model updates, and account/data deletion.
 - `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — reusable helper sources for CLI deployments; Dashboard-ready functions inline the helpers they need.
 - `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
 - `apply_all.sql` — the five migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
@@ -190,23 +193,96 @@ Daily quotas use `user_admin_state` overrides or `app_config` defaults and `mode
 
 The future admin panel is a **separate static website**, hosted elsewhere. It signs an administrator in with Supabase Auth and uses the public/anon key plus the signed-in user's JWT. RLS checks `public.is_admin()` against `public.admins`; the initial owner is added manually as in step 5. `service_role` bypasses RLS, so its key must never be put in the static site's JavaScript, HTML, build variables, or browser requests.
 
-A normal admin-panel operation can use the signed-in user's JWT and the RLS-protected tables. Privileged Auth/storage operations—especially suspending or deleting a user—must go through a server-side Edge Function. The website calls the function with the user's session; the function verifies the caller with `is_admin()` before it uses a server-held service-role key. Never perform a service-role operation directly from the website.
+A normal admin-panel operation can use the signed-in user's JWT and the RLS-protected tables. Privileged Auth/storage operations—especially suspending or deleting a user—must go through a server-side Edge Function. The website calls the function with the user's session; each admin function verifies the caller's JWT and `is_admin()` before using any server-held privileges. Never perform a service-role operation directly from the website.
 
 Implemented in this repository:
 
 - `llm-proxy` — authenticated chat/agent routing to built-in providers or admin-configured OpenAI-compatible endpoints, with quota/kill-switch enforcement, usage recording, and sanitized failure logging.
 - `admin-fetch-models` — JWT- and `is_admin()`-guarded model discovery using a server-side provider secret; secret values never reach the browser.
+- `admin-list-users`, `admin-suspend-user`, and `admin-delete-user-data` — paginated user/profile/admin-state/usage listing, audited status/quota/model changes, and account/data removal.
+- `oauth-google` and `oauth-microsoft` — signed-state OAuth flows with AES-256-GCM token storage in `oauth_connections`.
+- `mcp-broker` — gated Google/Microsoft Workspace tools and HTTPS-only remote MCP JSON-RPC.
 
-Still planned:
+Provider API keys, OAuth client secrets, and the OAuth encryption key belong only in Supabase Edge Function secrets. OAuth tokens are stored as ciphertext in `oauth_connections`; OAuth functions never return access or refresh tokens. Do not put keys, tokens, passwords, or header values in `app_config`, catalog tables, `user_connectors.config`, or Git. Deployment and request contracts for the six Part 3B functions follow below.
 
-- `admin-suspend-user`
-- `admin-delete-user-data`
-- `admin-list-users`
-- `oauth-google`
-- `oauth-microsoft`
-- `mcp-broker`
+## Phase 2 Part 3B Edge Functions
 
-Provider API keys and OAuth encryption keys belong only in Supabase Edge Function secrets. OAuth token columns are ciphertext-only placeholders: AES-256-GCM encryption/decryption must happen in a trusted Edge Function using a secret key. Do not put keys, tokens, passwords, or header values in `app_config`, catalog tables, `user_connectors.config`, or Git.
+All six Part 3B functions are self-contained `index.ts` files: they use only HTTPS/`jsr:` imports and no relative imports. They accept `POST` JSON and CORS `OPTIONS`; send the signed-in user's Supabase access token in `Authorization`, the public anon/publishable key in `apikey`, and never send a service-role key from a browser or phone.
+
+### Phone-browser secrets and deployment for all six functions
+
+1. Open the Trio project in [Supabase Dashboard](https://supabase.com/dashboard) on your phone, then open **Edge Functions** → **Secrets**. Add these exact names; paste values only in the secret-value form:
+   - `OAUTH_ENCRYPTION_KEY` — a cryptographically random value with at least 32 UTF-8 bytes. The OAuth functions derive separate HMAC/AES keys from it. Keep a secure copy and do not rotate it without first migrating every stored OAuth token; an uncoordinated change makes existing ciphertext unreadable.
+   - `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` — the Google OAuth client.
+   - `MS_OAUTH_CLIENT_ID` and `MS_OAUTH_CLIENT_SECRET` — the Microsoft Entra application/client.
+   Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to deployed Edge Functions. Confirm the server-side values exist if the Dashboard reports a missing environment setting; never copy the service-role value into app/browser code.
+2. In the Google and Microsoft provider consoles, create/configure OAuth clients, enable the requested APIs/permissions, and make the app/provider callback agree on the exact `trio://oauth/callback` redirect. The functions reject a different redirect URI. Select the provider's supported installed/mobile redirect configuration; provider consoles can have client-type-specific URI requirements. Google needs Drive, Sheets, Gmail, and Calendar APIs enabled. Microsoft needs delegated `User.Read`, `Files.ReadWrite`, `Mail.ReadWrite`, `Mail.Send`, and `Calendars.ReadWrite` permissions; grant consent if the tenant requires it. Google OAuth Testing-mode refresh tokens may expire after seven days.
+3. For each function in the list below, open its linked file in GitHub on this branch, choose **Raw**, copy the entire file, then return to Supabase Dashboard → **Edge Functions**. Create or open the function using the exact slug shown, paste the complete source into `index.ts`, and tap **Deploy/Update**. Repeat for all six; do not paste `_shared` files.
+   - `oauth-google` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/oauth-google/index.ts)
+   - `oauth-microsoft` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/oauth-microsoft/index.ts)
+   - `mcp-broker` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/mcp-broker/index.ts)
+   - `admin-list-users` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/admin-list-users/index.ts)
+   - `admin-suspend-user` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/admin-suspend-user/index.ts)
+   - `admin-delete-user-data` — [`index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/admin-delete-user-data/index.ts)
+4. From the signed-in app/admin session, call the deployed function URL `https://YOUR_PROJECT_REF.supabase.co/functions/v1/FUNCTION_SLUG` with `Authorization: Bearer <user-access-token>`, `apikey: <anon-or-publishable-key>`, and `Content-Type: application/json`. Keep user tokens private too. Test status/list operations first; do not test deletion against a real account. A missing/expired JWT returns 401; the three admin functions return 403 for non-admin users.
+
+### OAuth function contracts
+
+Both endpoints require a valid signed-in user JWT. They bind signed state to that user, provider, redirect, and a short expiry. The callback returns an authorization `code` and `state` to the app, and the app sends both back for exchange. Access and refresh tokens are encrypted with AES-256-GCM under `OAUTH_ENCRYPTION_KEY` and saved through `service_role` to the RLS-protected `oauth_connections` table. Raw tokens are never returned by any action.
+
+`oauth-google` endpoint: `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/oauth-google`.
+
+`oauth-microsoft` endpoint: `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/oauth-microsoft`.
+
+The action contract is the same for both functions:
+
+```json
+{"action":"start","redirect_uri":"trio://oauth/callback"}
+```
+
+Returns `authorization_url`, signed `state`, and `expires_in`. Open that URL in the browser. Google requests `openid email profile`, Drive file, Sheets, Gmail modify, and Calendar events scopes with offline access and consent. Microsoft requests `openid email profile offline_access User.Read Files.ReadWrite Mail.ReadWrite Mail.Send Calendars.ReadWrite`.
+
+```json
+{"action":"exchange","code":"<provider-code>","state":"<signed-state>","redirect_uri":"trio://oauth/callback"}
+```
+
+Returns only `{ "connected": true, "provider_email": "...", "expires_at": "..." }`; the provider tokens stay server-side. Signed state is bound to the user/provider/redirect and expires after ten minutes; the state is not stored server-side for one-time-use tracking, while provider authorization codes are single-use. State from another user/provider/redirect or an expired state is rejected. `redirect_uri` may be omitted to use the fixed callback, but if supplied it must exactly match.
+
+```json
+{"action":"status"}
+```
+
+Returns `connected`, `provider_email`, and `expires_at` only. To revoke the local stored connection, send `{ "action": "disconnect" }`; it removes the user's provider row and returns `{ "connected": false }`. Disconnect does not call the provider's remote revocation endpoint; revoke consent separately in Google/Microsoft account settings if required.
+
+### `mcp-broker` contract
+
+Endpoint: `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/mcp-broker`. The broker rejects suspended users, requires an enabled `connector_catalog` row, and rejects a user-specific `user_connectors` row when it is disabled. If no user-specific row exists, the enabled catalog entry is sufficient. Built-in Google/Microsoft calls decrypt and refresh the stored provider tokens server-side; the AES key derivation and `v1.<base64url-iv>.<base64url-ciphertext>` format match the OAuth functions. No access/refresh token is included in a broker response.
+
+List a connector's tools:
+
+```json
+{"action":"list_tools","connector_slug":"google-workspace"}
+```
+
+The response includes the connector slug, connection state for built-in OAuth connectors, and tool definitions/input schemas. Built-in slugs are `google-workspace` and `microsoft-365`. Google tools: `drive_search`, `sheets_read_range`, `sheets_write_range`, `gmail_search`, `gmail_send_draft`, `calendar_list_events`, `calendar_create_event`. Microsoft tools: `onedrive_search`, `excel_read_range`, `excel_write_range`, `outlook_search`, `outlook_send_draft`, `calendar_list_events`, `calendar_create_event`.
+
+Call a listed tool:
+
+```json
+{"action":"call_tool","connector_slug":"google-workspace","tool_name":"drive_search","arguments":{"query":"quarterly plan","page_size":20}}
+```
+
+Write/send tools (`sheets_write_range`, `gmail_send_draft`, `calendar_create_event`, `excel_write_range`, `outlook_send_draft`) require `arguments.confirmed: true`. The app must show an Approve/Cancel step before setting that flag. Remote connectors use their catalog slug and MCP JSON-RPC `tools/list` / `tools/call`; the broker accepts only HTTPS `mcp_url` values and rejects redirects. Remote MCP authentication headers are not read from the client request.
+
+### Admin function contracts
+
+Each endpoint below requires both a valid Supabase user JWT and `public.is_admin() = true`. The initial administrator still has to be inserted into `public.admins` by the project owner as described in the phone-browser setup above.
+
+`admin-list-users` — `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/admin-list-users` with `{"page":1,"per_page":50}`. `page` defaults to 1; `per_page` defaults to 50 and is capped at 100. The response contains a paginated `users` array with Auth identity, `profile` (or null), `admin_state` (or null), and `usage_today` (`requests`, input/output tokens, and estimated micro-USD cost for the current UTC day). `pagination` has `page`, `per_page`, `total` (null if the Auth API does not provide it), `has_more`, `next_page`, and `last_page`.
+
+`admin-suspend-user` — `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/admin-suspend-user` with a required UUID `target_user_id` and required `status` (`active` or `suspended`), plus optional `reason`, `daily_request_limit`, `daily_token_limit`, and per-user model overrides: `override_chat_model`, `override_chat_base_url`, `override_chat_api_key_secret`, `override_agent_model`, `override_agent_base_url`, `override_agent_api_key_secret`. Omitted quota/model fields stay unchanged; a quota value of `null` restores the global default. Base URLs must be credential-free HTTPS URLs without query/fragment. `*_api_key_secret` fields hold environment variable names only—put the actual key value in Edge Function Secrets. The function writes `updated_by`/`updated_at` and inserts a `user.suspend` or `user.activate` audit row using the caller's JWT, as required by the schema's grants and RLS. The audit details include the applied status/reason/quota/model fields and secret-name selectors, never provider key values. When activating a user, an omitted `reason` clears the old reason.
+
+`admin-delete-user-data` — `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/admin-delete-user-data` with `{"target_user_id":"<other-user-uuid>"}`. It blocks deleting the caller's own account. It removes objects below `trio-workspace-files/<target-user-uuid>/`, then hard-deletes the Auth user; the schema's `ON DELETE CASCADE` foreign keys remove that user's profiles, OAuth connections, chats/messages, logs, mappings, connector preferences, quota/admin state, and usage rows. It inserts the `user.delete` audit event with the caller's JWT because the schema intentionally grants no audit-log insert privilege to `service_role`. Success returns `deleted`, `target_user_id`, and `storage_objects_deleted`. If Storage listing/removal fails, the account deletion is not attempted; the function reports an error so an admin can retry. Audit history is retained rather than erased with the user.
 
 ## Schema and access summary
 

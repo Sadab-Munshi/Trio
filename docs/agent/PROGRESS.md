@@ -21,12 +21,11 @@
   gate, parallel quota RPC, and suspension screen with optional reason/sign-out.
 
 ## Next (in order)
-1. Edge Functions: oauth-google, oauth-microsoft (encrypt tokens),
-   mcp-broker.
-2. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
-3. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
+1. Phase 3 Android UI: Browse Connectors from `connector_catalog` + apply the
+   Trio palette.
+2. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
    approval cards for write actions, opt-in chat sync, remote error logs.
-4. Separate static admin website (users, models, connector marketplace).
+3. Separate static admin website (users, models, connector marketplace).
 
 ## Known open items
 - Palette: accent colors are still close to the original app; the intended
@@ -76,3 +75,13 @@
   and an admin-only model-list fetcher; documented phone-browser SQL/deployment
   steps. Static checks passed. Next: run migration 0005 and redeploy both Edge
   Functions in Supabase.
+- 2026-12-15 — Phase 2 Part 3B complete (functions: 287deac, 098ed87,
+  a4f926c, 0684aa3, 89651c7): added encrypted Google/Microsoft OAuth, the
+  suspended-user and connector-gated MCP broker, and all three admin user
+  functions. Updated secrets, contracts, and phone-browser deployment docs for
+  all six named functions.
+  The prompt's “all 5” wording conflicts with its six named functions; all six
+  were implemented. Node syntax, strict TypeScript with Deno/Supabase ambient
+  shims, no-relative-import, and generated SQL checks passed; no live provider or
+  Dashboard deployment was exercised. Next: Phase 3 Android UI — Browse
+  Connectors + Trio palette.
