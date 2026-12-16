@@ -121,3 +121,9 @@
   and duplicate-name checks, generated SQL consistency, and `git diff --check`.
   No Gradle, live Supabase/provider/MCP, or hosted-panel test ran. Next: apply
   migrations 0006/0007 and deploy/test the updated Edge Functions and panel.
+- 2026-12-15 — Chat-consent profile-upsert compatibility review (`38c784b`):
+  confirmed the `resolution=merge-duplicates` request omits `chat_sync_enabled`,
+  so PostgREST leaves existing consent untouched on conflict and new profiles
+  take the database default of `false`. Added request-payload and older-schema
+  decoding regression tests. `git diff --check` and the migration generator
+  check passed; Android tests and live PostgREST behavior remain unverified.
