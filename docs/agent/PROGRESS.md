@@ -71,3 +71,8 @@
   and policy-error handling that blocks local fallback. Added proxy request,
   policy, and routing regression tests; static checks passed. Gradle and device
   verification remain for a JDK-enabled environment.
+- 2026-12-15 — Custom admin models (37fe966, 25dd76f, 8b54e8f): added the
+  idempotent custom-model migration, global/per-user OpenAI-compatible routing,
+  and an admin-only model-list fetcher; documented phone-browser SQL/deployment
+  steps. Static checks passed. Next: run migration 0005 and redeploy both Edge
+  Functions in Supabase.

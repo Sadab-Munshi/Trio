@@ -8,12 +8,40 @@ This folder contains the Supabase schema and server-side Edge Functions; it does
 - `migrations/0002_security_functions.sql` — `is_admin()`, `get_my_quota()`, `record_usage()`, and their grants.
 - `migrations/0003_rls_policies_and_grants.sql` — RLS policies and explicit API-role privileges.
 - `migrations/0004_storage_and_retention.sql` — private Storage bucket and optional `pg_cron` retention jobs.
-- `functions/llm-proxy/index.ts` — authenticated, quota-limited OpenAI-compatible proxy for Gemini, OpenAI, Anthropic, and OpenRouter.
+- `migrations/0005_custom_admin_models.sql` — global and per-user custom model endpoint settings, plus model-catalog endpoint metadata.
+- `functions/llm-proxy/index.ts` — authenticated, quota-limited proxy for built-in providers and admin-configured OpenAI-compatible endpoints.
+- `functions/admin-fetch-models/index.ts` — admin-only model-list fetcher for custom HTTPS endpoints.
 - `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — reusable helper sources for CLI deployments; Dashboard-ready functions inline the helpers they need.
 - `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
-- `apply_all.sql` — the four migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
+- `apply_all.sql` — the five migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
 
 To regenerate the paste-once file after editing a migration, run `python3 supabase/build_apply_all.py`; to check it without changing files, run `python3 supabase/build_apply_all.py --check`. The DDL is designed to be re-runnable: tables and indexes use `IF NOT EXISTS`, policies and triggers are dropped before recreation, functions are replaced, and seed rows use `ON CONFLICT DO NOTHING`. Existing admin-edited settings and catalog rows are therefore not overwritten by a repeat run.
+
+### Upgrade an existing project with migration 0005
+
+If migrations 0001–0004 have already been applied, open **SQL Editor** → **New query** in Supabase Dashboard and run this migration once. It is safe to run again; it only adds missing columns. New projects can use the updated `apply_all.sql` instead.
+
+```sql
+ALTER TABLE public.app_config
+    ADD COLUMN IF NOT EXISTS chat_base_url text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS chat_api_key_secret text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS agent_base_url text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS agent_api_key_secret text NOT NULL DEFAULT '';
+
+ALTER TABLE public.user_admin_state
+    ADD COLUMN IF NOT EXISTS override_chat_model text,
+    ADD COLUMN IF NOT EXISTS override_chat_base_url text,
+    ADD COLUMN IF NOT EXISTS override_chat_api_key_secret text,
+    ADD COLUMN IF NOT EXISTS override_agent_model text,
+    ADD COLUMN IF NOT EXISTS override_agent_base_url text,
+    ADD COLUMN IF NOT EXISTS override_agent_api_key_secret text;
+
+ALTER TABLE public.model_catalog
+    ADD COLUMN IF NOT EXISTS base_url text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS api_key_secret text NOT NULL DEFAULT '';
+```
+
+These columns store endpoint URLs, model IDs, and **secret names only**; never put provider key values in SQL or tables. Add key values under **Edge Functions** → **Secrets** as described below.
 
 ## Beginner setup from a phone browser
 
@@ -67,7 +95,7 @@ If the error says `must be owner of table objects`, make sure you copied the lat
 
 ## `llm-proxy` Edge Function: secrets and deployment
 
-`functions/llm-proxy/index.ts` accepts authenticated OpenAI-style `POST` chat-completion requests and returns JSON or server-sent events. The request includes `messages`, optional `mode` (`chat` or `agent`, default `chat`), and optional `model`, `stream`, `temperature`, `max_tokens`, `tools`, and `tool_choice`. The function verifies the caller's bearer token, checks `app_config.id = 1` (`proxy_enabled`), suspension and UTC-day quotas, and records completed usage with `record_usage()`. It routes `google:`/`gemini:`, `openai:`, `anthropic:`, and `openrouter:` models; Gemini and Anthropic replies are converted to OpenAI Chat Completions JSON/SSE.
+`functions/llm-proxy/index.ts` accepts authenticated OpenAI-style `POST` chat-completion requests and returns JSON or server-sent events. The request includes `messages`, optional `mode` (`chat` or `agent`, default `chat`), and optional `model`, `stream`, `temperature`, `max_tokens`, `tools`, and `tool_choice`. The function verifies the caller's bearer token, checks `app_config.id = 1` (`proxy_enabled`), suspension and UTC-day quotas, and records completed usage with `record_usage()`. It routes `google:`/`gemini:`, `openai:`, `anthropic:`, and `openrouter:` models; Gemini and Anthropic replies are converted to OpenAI Chat Completions JSON/SSE. In each mode, nonblank per-user `user_admin_state` overrides are resolved before `app_config`; when a mode has an admin-configured custom `base_url`, the proxy sends OpenAI-compatible JSON/SSE to that endpoint.
 
 ### Add provider secrets from a phone browser
 
@@ -107,6 +135,55 @@ If the error says `must be owner of table objects`, make sure you copied the lat
 
    For streaming, set `"stream": true`; the response is OpenAI-style `text/event-stream` data ending in `data: [DONE]`. The function returns sanitized OpenAI-shaped errors and logs only short error summaries—never prompts, provider tokens, or API keys. Turn `app_config.proxy_enabled` on only after a successful authenticated test. For a phone-only setup, keep secrets in the Dashboard and deploy by pasting the self-contained `index.ts` into the Dashboard editor; the CLI command is optional.
 
+### Custom OpenAI-compatible endpoints
+
+When a mode's `chat_base_url` or `agent_base_url` is blank, `llm-proxy` keeps the built-in `provider:model_id` routing. For a custom endpoint, set the matching `base_url` to an HTTPS API base such as `https://api.example.com/v1`; the proxy appends `/chat/completions`. Set `chat_model` or `agent_model` to the provider's raw model ID (for example, `some-model-v2`); no `provider:` prefix is needed for this route.
+
+Global settings live in `app_config`: `chat_model`, `chat_base_url`, and `chat_api_key_secret`, or the corresponding `agent_*` fields. Per-user values live in `user_admin_state` as `override_chat_model`, `override_chat_base_url`, and `override_chat_api_key_secret`, or the corresponding `override_agent_*` fields. Each nonblank per-user field overrides only that global field; NULL/empty values inherit the global setting. Admins manage these fields; ordinary request JSON cannot supply a `base_url` or secret name. The proxy validates custom URLs as HTTPS and sends custom model requests using the OpenAI-compatible JSON/SSE format.
+
+`api_key_secret` is an **environment variable name**, not an API key. Put the key value in **Supabase Dashboard** → **Edge Functions** → **Secrets**. A custom endpoint uses `OPENAI_API_KEY` when its configured secret name is blank. Built-in routes continue using `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` by default; mode-level `*_api_key_secret` values may select a different server-side secret name. `model_catalog.base_url` and `model_catalog.api_key_secret` are available for admin-managed custom catalog entries; these columns also store only the endpoint and secret name, never a key value.
+
+### Admin model-fetcher request
+
+`admin-fetch-models` verifies the Supabase user JWT and `public.is_admin()` before contacting a provider. The Admin Panel sends the base URL and optional **secret name**—never the key value:
+
+```http
+POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/admin-fetch-models
+Authorization: Bearer <signed-in-admin-access-token>
+apikey: <Supabase anon/publishable key>
+Content-Type: application/json
+```
+
+```json
+{
+  "base_url": "https://api.example.com/v1",
+  "api_key_secret": "CUSTOM_PROVIDER_API_KEY"
+}
+```
+
+Omit `api_key_secret` to use `OPENAI_API_KEY`. The function reads the secret from `Deno.env`, calls `GET <base_url>/models` with `Authorization: Bearer <secret>`, and returns a normalized list:
+
+```json
+{
+  "models": [
+    { "id": "some-model-v2", "label": "Some Model v2" }
+  ]
+}
+```
+
+It accepts OpenAI `{ "data": [{ "id": "..." }] }` and Gemini `{ "models": [{ "name": "...", "displayName": "..." }] }` responses. Invalid/expired JWTs receive 401; authenticated non-admins receive 403. The API key value is never returned to the browser.
+
+### Phone-browser migration and Edge Function deployment
+
+For an existing project, apply migration 0005 using the SQL snippet in **Upgrade an existing project with migration 0005** above (or copy [`0005_custom_admin_models.sql`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/migrations/0005_custom_admin_models.sql) from its **Raw** view into **SQL Editor** and tap **Run**). Do this before redeploying the proxy because the new function reads the added columns. New projects can apply the updated `apply_all.sql` once.
+
+Then, in Supabase Dashboard:
+
+1. Open **Edge Functions** → **Secrets** and add the chosen custom provider key under the exact secret name used in the settings/catalog. Keep the key value here only.
+2. Open **Edge Functions** → create or open `admin-fetch-models`. In GitHub, open [`admin-fetch-models/index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/admin-fetch-models/index.ts), choose **Raw**, copy the complete file, paste it into the Dashboard editor, and deploy/update. It is self-contained and has no relative imports.
+3. Open `llm-proxy` and replace its `index.ts` with the current complete [`llm-proxy/index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/llm-proxy/index.ts) from the **Raw** view, then deploy/update it as well. This keeps the deployed function aligned with the migration and admin-configured routing.
+4. Set the desired global `app_config` fields or per-user `user_admin_state` overrides using the admin panel. For custom endpoints, enter an HTTPS base URL and raw model ID. Never put an API key value in the browser request, SQL, or either table.
+
 Daily quotas use `user_admin_state` overrides or `app_config` defaults and `model_usage_daily`'s UTC date. Input tokens are estimated before a call to cap `max_tokens`; actual provider usage is recorded on completion. Since there is no token-reservation RPC in the schema, simultaneous requests can race past a daily limit by a small amount. `record_usage()` records `p_cost = 0` until a pricing table is added; set hard spending limits and alerts at each provider as well.
 
 ## Admin panel architecture
@@ -117,7 +194,8 @@ A normal admin-panel operation can use the signed-in user's JWT and the RLS-prot
 
 Implemented in this repository:
 
-- `llm-proxy` — authenticated multi-provider chat completions, quota/kill-switch enforcement, usage recording, and sanitized failure logging.
+- `llm-proxy` — authenticated chat/agent routing to built-in providers or admin-configured OpenAI-compatible endpoints, with quota/kill-switch enforcement, usage recording, and sanitized failure logging.
+- `admin-fetch-models` — JWT- and `is_admin()`-guarded model discovery using a server-side provider secret; secret values never reach the browser.
 
 Still planned:
 
@@ -135,12 +213,12 @@ Provider API keys and OAuth encryption keys belong only in Supabase Edge Functio
 - `user_profiles`: a user can select, insert, and update only their own row; the update policy checks both the old and new `user_id`, so it cannot be changed. Admins can additionally select all profiles.
 - `oauth_connections`: RLS is enabled, there are no client policies, and API table grants are removed from `anon` and `authenticated`. Only `service_role` has table privileges.
 - `sync_mappings`: owner-only CRUD.
-- `app_config`: every authenticated user can read the singleton row; only admins can write it. `enabled_connectors` remains as a compatibility field; `connector_catalog` is the source of truth.
+- `app_config`: every authenticated user can read the singleton row; only admins can write it. Its global model IDs, custom base URLs, and API-key secret names configure chat/agent routing; API-key values remain in Edge Function Secrets. `enabled_connectors` remains as a compatibility field; `connector_catalog` is the source of truth.
 - `chats` and `messages`: a user can read their own rows. Inserts and updates require their `user_profiles.cloud_sync_enabled = true`; owners may still delete their own rows after switching sync off. A composite chat/user foreign key prevents messages being attached to another user's chat.
 - `app_logs`: an authenticated user can insert only their own log and cannot read, update, or delete logs. Admins can read all logs.
 - `admins`: RLS is enabled with no client policies or API-role grants. The project owner adds the first admin manually in SQL Editor.
-- `user_admin_state`: users can read their own row; only admins can write. Missing rows mean active status and the global defaults.
-- `model_catalog` and `connector_catalog`: authenticated users can read enabled rows; admins have full table access. Model seeds are disabled examples. The three built-in connector rows are seeded enabled.
+- `user_admin_state`: users can read their own row; only admins can write. Missing rows mean active status and the global defaults; blank/null model override fields inherit each corresponding `app_config` field.
+- `model_catalog` and `connector_catalog`: authenticated users can read enabled rows; admins have full table access. Model rows may include an admin-managed custom HTTPS `base_url` and a secret-name `api_key_secret` (never a key value). Model seeds are disabled examples. The three built-in connector rows are seeded enabled.
 - `user_connectors`: owner-only CRUD; config is for non-secret settings only. Custom MCP secrets stay on-device or are stored encrypted by an Edge Function, never in plaintext here.
 - `model_usage_daily`: users can read their own daily rows and admins can read all rows. There are no authenticated write policies or write grants; `record_usage()` is executable only by `service_role`.
 - `admin_audit_log`: admins can read and insert rows only when `admin_id = auth.uid()`; API roles have no update or delete grant/policy.
