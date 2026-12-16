@@ -1,13 +1,94 @@
 import {
-  eventStreamHeaders,
-  handleOptions,
-  jsonResponse,
-} from "../_shared/cors.ts";
-import {
-  type AuthenticatedUser,
-  getAuthenticatedUser,
-  getServiceClient,
-} from "../_shared/supabase.ts";
+  createClient,
+  type SupabaseClient,
+  type User,
+} from "https://esm.sh/@supabase/supabase-js@2.49.8";
+
+const corsHeaders: Readonly<Record<string, string>> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+
+function handleOptions(req: Request): Response | null {
+  if (req.method.toUpperCase() !== "OPTIONS") return null;
+  return new Response("ok", { status: 200, headers: corsHeaders });
+}
+
+function jsonResponse(
+  value: unknown,
+  status = 200,
+  extraHeaders?: HeadersInit,
+): Response {
+  const headers = new Headers(corsHeaders);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  if (extraHeaders) {
+    new Headers(extraHeaders).forEach((headerValue, name) =>
+      headers.set(name, headerValue)
+    );
+  }
+  return new Response(JSON.stringify(value), { status, headers });
+}
+
+function eventStreamHeaders(): Headers {
+  const headers = new Headers(corsHeaders);
+  headers.set("Content-Type", "text/event-stream; charset=utf-8");
+  headers.set("Cache-Control", "no-cache, no-transform");
+  headers.set("Connection", "keep-alive");
+  return headers;
+}
+
+interface AuthenticatedUser {
+  user: User;
+  accessToken: string;
+  client: SupabaseClient;
+}
+
+function requiredEnv(name: string): string {
+  const value = Deno.env.get(name)?.trim();
+  if (!value) {
+    throw new Error(`Missing required server environment variable: ${name}`);
+  }
+  return value;
+}
+
+async function getAuthenticatedUser(
+  req: Request,
+): Promise<AuthenticatedUser | null> {
+  const authorization = req.headers.get("Authorization") ??
+    req.headers.get("authorization");
+  const match = authorization?.match(/^Bearer\s+(\S+)$/i);
+  if (!match) return null;
+
+  const accessToken = match[1];
+  const url = requiredEnv("SUPABASE_URL");
+  const anonKey = requiredEnv("SUPABASE_ANON_KEY");
+  const client = createClient(url, anonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+  });
+  const { data, error } = await client.auth.getUser(accessToken);
+  if (error || !data.user) return null;
+  return { user: data.user, accessToken, client };
+}
+
+function getServiceClient(): SupabaseClient {
+  const url = requiredEnv("SUPABASE_URL");
+  const serviceRoleKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
+  return createClient(url, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
 
 type Mode = "chat" | "agent";
 type ProviderRoute = "gemini" | "openai" | "anthropic" | "openrouter";

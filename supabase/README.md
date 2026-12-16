@@ -9,7 +9,7 @@ This folder contains the Supabase schema and server-side Edge Functions; it does
 - `migrations/0003_rls_policies_and_grants.sql` — RLS policies and explicit API-role privileges.
 - `migrations/0004_storage_and_retention.sql` — private Storage bucket and optional `pg_cron` retention jobs.
 - `functions/llm-proxy/index.ts` — authenticated, quota-limited OpenAI-compatible proxy for Gemini, OpenAI, Anthropic, and OpenRouter.
-- `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — shared CORS, bearer verification, and service-client helpers.
+- `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — reusable helper sources for CLI deployments; Dashboard-ready functions inline the helpers they need.
 - `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
 - `apply_all.sql` — the four migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
 
@@ -82,16 +82,18 @@ If the error says `must be owner of table objects`, make sure you copied the lat
 
 ### Configure models and deploy
 
+**Dashboard single-file rule:** Every Edge Function's `index.ts` must be self-contained and import external dependencies only from `https://...` or `jsr:...` URLs. Inline any local shared helpers; do not use `./` or `../` file imports. This keeps each function deployable by pasting its single `index.ts` into the Supabase Dashboard editor from a phone browser. Keep `functions/_shared/` in the repository for future CLI use, but do not import it from a Dashboard-ready `index.ts`.
+
 1. In **Table Editor** → `app_config`, keep `proxy_enabled` false until secrets and provider-side spending limits are ready. Set `chat_model` and/or `agent_model` to a `provider:model_id` value, for example `google:gemini-2.5-flash` or `openai:gpt-4o-mini`. The selected mode setting takes precedence over a request's `model`. If the mode setting is blank, a supplied request model must have an enabled `model_catalog` row for that mode or the request is rejected; when no request model is supplied, the default is `google:gemini-2.5-flash`.
 2. If using retries, set `fallback_models` to a JSON array of at most two identifiers, e.g. `["openrouter:google/gemini-2.5-flash","openai:gpt-4o-mini"]`. These are identifiers only, not secrets. Fallbacks are attempted only after an upstream HTTP 429 or 5xx response. Seed catalog entries are disabled examples; enable a catalog row before allowing clients to select it as their request model. Mode-configured and fallback models are admin-controlled values.
-3. Deploy the `llm-proxy` function from the repository root so its `../_shared/` imports are included. If your Dashboard's **Edge Functions** editor supports creating a function from this repository's complete function tree, choose **Deploy a new function**, name it `llm-proxy`, and include `functions/llm-proxy/index.ts` plus both files under `functions/_shared/`. Do not paste only `index.ts`, because it imports those shared modules.
-4. If the Dashboard editor is not available or cannot include shared files, deploy with Supabase CLI from a local terminal or a browser-based development workspace opened on this branch:
+3. For a phone-browser deploy, open this branch's [`llm-proxy/index.ts`](https://github.com/Sadab-Munshi/Trio/blob/arena/ec84650f-trio/supabase/functions/llm-proxy/index.ts) in GitHub, choose **Raw**, and copy the complete file. In Supabase Dashboard, open **Edge Functions** → **Deploy a new function**, name it `llm-proxy`, paste the code into its `index.ts`, and deploy. This `index.ts` includes its CORS and Supabase helpers and has only a URL import, so no `_shared` files need to be copied.
+4. Alternatively, deploy from a local terminal or a browser-based development workspace opened on this branch:
 
    ```sh
    supabase functions deploy llm-proxy --project-ref YOUR_PROJECT_REF
    ```
 
-   The project ref is shown in **Project Settings** → **General**. Authenticate the CLI to your Supabase account in that environment; never paste a CLI access token or a provider key into this chat or the repository. The CLI packages the function and its `_shared` imports together.
+   The project ref is shown in **Project Settings** → **General**. Authenticate the CLI to your Supabase account in that environment; never paste a CLI access token or a provider key into this chat or the repository. The CLI deploys the same self-contained function file; `_shared/` remains available for future CLI-first functions.
 5. After deployment, use **Edge Functions** → `llm-proxy` to confirm it is deployed. Its URL is `https://YOUR_PROJECT_REF.supabase.co/functions/v1/llm-proxy`. Send requests from a signed-in app/session with `Authorization: Bearer <user access token>`, `apikey: <Supabase anon key>`, and `Content-Type: application/json`, plus a body such as:
 
    ```json
@@ -103,7 +105,7 @@ If the error says `must be owner of table objects`, make sure you copied the lat
    }
    ```
 
-   For streaming, set `"stream": true`; the response is OpenAI-style `text/event-stream` data ending in `data: [DONE]`. The function returns sanitized OpenAI-shaped errors and logs only short error summaries—never prompts, provider tokens, or API keys. Turn `app_config.proxy_enabled` on only after a successful authenticated test. For a phone-only setup, keep secrets in the Dashboard and use the Dashboard editor if it supports the shared files; otherwise open the CLI workspace in the phone browser or use a computer for the deploy command.
+   For streaming, set `"stream": true`; the response is OpenAI-style `text/event-stream` data ending in `data: [DONE]`. The function returns sanitized OpenAI-shaped errors and logs only short error summaries—never prompts, provider tokens, or API keys. Turn `app_config.proxy_enabled` on only after a successful authenticated test. For a phone-only setup, keep secrets in the Dashboard and deploy by pasting the self-contained `index.ts` into the Dashboard editor; the CLI command is optional.
 
 Daily quotas use `user_admin_state` overrides or `app_config` defaults and `model_usage_daily`'s UTC date. Input tokens are estimated before a call to cap `max_tokens`; actual provider usage is recorded on completion. Since there is no token-reservation RPC in the schema, simultaneous requests can race past a daily limit by a small amount. `record_usage()` records `p_cost = 0` until a pricing table is added; set hard spending limits and alerts at each provider as well.
 

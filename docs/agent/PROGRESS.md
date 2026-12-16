@@ -60,3 +60,4 @@
   added authenticated multi-provider chat/agent routing, quotas, streaming, and
   usage/error logging; documented Supabase secrets and deployment. Next:
   oauth-google, oauth-microsoft, and mcp-broker.
+- 2026-12-15 — llm-proxy Dashboard deployment follow-up to 3eb5d2c: inlined helpers and made index.ts URL-import-only; kept `_shared/` for CLI reuse. Next: oauth-google, oauth-microsoft, mcp-broker.
