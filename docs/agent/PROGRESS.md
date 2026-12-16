@@ -61,3 +61,9 @@
   usage/error logging; documented Supabase secrets and deployment. Next:
   oauth-google, oauth-microsoft, and mcp-broker.
 - 2026-12-15 — llm-proxy Dashboard deployment follow-up to 3eb5d2c: inlined helpers and made index.ts URL-import-only; kept `_shared/` for CLI reuse. Next: oauth-google, oauth-microsoft, mcp-broker.
+- 2026-12-15 — Cache-first startup (in progress): added per-user encrypted
+  profile snapshots and cached quota-status validation; returning users render
+  from a verified local profile while profile/app-config/quota/last-seen refreshes
+  run silently. Cached policy cannot independently force Update Required or
+  Suspended; those screens require an explicit valid remote response. Next:
+  finish Trio Cloud chat/agent proxy routing, tests, and device verification.

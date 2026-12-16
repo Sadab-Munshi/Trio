@@ -161,21 +161,29 @@ private fun AuthenticatedProfileGate(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current.applicationContext
-    var profileRepository by remember(context) { mutableStateOf<ProfileAndConfigRepository?>(null) }
-    var initializationFinished by remember(context) { mutableStateOf(false) }
-    var initializationFailed by remember(context) { mutableStateOf(false) }
+    var profileRepository by remember(context, userId) { mutableStateOf<ProfileAndConfigRepository?>(null) }
+    var initializationFinished by remember(context, userId) { mutableStateOf(false) }
+    var initializationFailed by remember(context, userId) { mutableStateOf(false) }
+    var hasCachedProfile by remember(userId) { mutableStateOf(false) }
     var retryNumber by remember(userId) { mutableIntStateOf(0) }
     var profileState by remember(userId) { mutableStateOf<ProfileGateUiState>(ProfileGateUiState.Loading) }
     var launchState by remember(userId) { mutableStateOf<LaunchGateUiState>(LaunchGateUiState.Loading) }
 
-    LaunchedEffect(context, retryNumber) {
+    LaunchedEffect(context, userId, retryNumber) {
         profileRepository = null
         initializationFinished = false
         initializationFailed = false
+        hasCachedProfile = false
         profileState = ProfileGateUiState.Loading
         launchState = LaunchGateUiState.Loading
         try {
-            profileRepository = withContext(Dispatchers.IO) { ProfileAndConfigRepository(context) }
+            val dataRepository = withContext(Dispatchers.IO) { ProfileAndConfigRepository(context) }
+            val cachedProfile = withContext(Dispatchers.IO) { dataRepository.cachedProfile(userId) }
+            val cachedLaunchChecks = withContext(Dispatchers.IO) { dataRepository.cachedLaunchChecks(userId) }
+            hasCachedProfile = cachedProfile != null
+            if (cachedProfile != null) profileState = ProfileGateUiState.Loaded(cachedProfile)
+            if (cachedLaunchChecks != null) launchState = LaunchGateUiState.Loaded(cachedLaunchChecks)
+            profileRepository = dataRepository
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -187,34 +195,32 @@ private fun AuthenticatedProfileGate(
 
     LaunchedEffect(profileRepository, userId, accessToken) {
         val dataRepository = profileRepository ?: return@LaunchedEffect
-        profileState = ProfileGateUiState.Loading
-        launchState = LaunchGateUiState.Loading
         launch {
-            profileState = try {
-                ProfileGateUiState.Loaded(dataRepository.fetchProfile(userId, accessToken))
+            try {
+                profileState = ProfileGateUiState.Loaded(dataRepository.fetchProfile(userId, accessToken))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                ProfileGateUiState.Failed
+                // Existing encrypted profile data is sufficient to keep the
+                // workspace/onboarding visible while this refresh fails.
+                if (!hasCachedProfile) profileState = ProfileGateUiState.Failed
             }
         }
         launch {
-            launchState = try {
-                LaunchGateUiState.Loaded(dataRepository.fetchLaunchChecks(userId, accessToken))
+            try {
+                launchState = LaunchGateUiState.Loaded(dataRepository.fetchLaunchChecks(userId, accessToken))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                LaunchGateUiState.Failed
+                // Launch policy is refreshed silently once the user has a local profile.
+                if (!hasCachedProfile) launchState = LaunchGateUiState.Failed
             }
         }
     }
 
     val retry: () -> Unit = { retryNumber++ }
     when {
-        !initializationFinished -> AuthMessageScreen(
-            title = stringResource(R.string.trio_profile_checking),
-            showProgress = true,
-        )
+        !initializationFinished -> AuthCacheLookupScreen()
         initializationFailed || profileRepository == null -> AuthMessageScreen(
             title = stringResource(R.string.trio_profile_check_failed_title),
             body = stringResource(R.string.trio_profile_check_failed_body),
@@ -234,12 +240,18 @@ private fun AuthenticatedProfileGate(
         else -> {
             val dataRepository = requireNotNull(profileRepository)
             when (val profileResult = (profileState as ProfileGateUiState.Loaded).result) {
-                is ProfileFetchResult.Remote -> {
-                    val profile = profileResult.profile
+                is ProfileFetchResult.Remote,
+                is ProfileFetchResult.Cached -> {
+                    val profile = when (profileResult) {
+                        is ProfileFetchResult.Remote -> profileResult.profile
+                        is ProfileFetchResult.Cached -> profileResult.profile
+                        else -> null
+                    }
                     when {
                         profile?.hasCompletedOnboarding() == true -> LaunchChecksGate(
                             authRepository = authRepository,
                             state = launchState,
+                            allowWorkspaceWhileChecking = hasCachedProfile,
                             onRetry = retry,
                             content = content,
                         )
@@ -272,6 +284,7 @@ private fun AuthenticatedProfileGate(
                 ProfileFetchResult.CachedComplete -> LaunchChecksGate(
                     authRepository = authRepository,
                     state = launchState,
+                    allowWorkspaceWhileChecking = hasCachedProfile,
                     onRetry = retry,
                     content = content,
                 )
@@ -290,15 +303,16 @@ private fun AuthenticatedProfileGate(
 private fun LaunchChecksGate(
     authRepository: TrioAuthRepository,
     state: LaunchGateUiState,
+    allowWorkspaceWhileChecking: Boolean,
     onRetry: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     when (state) {
-        LaunchGateUiState.Loading -> AuthMessageScreen(
+        LaunchGateUiState.Loading -> if (allowWorkspaceWhileChecking) content() else AuthMessageScreen(
             title = stringResource(R.string.trio_launch_checks_loading),
             showProgress = true,
         )
-        LaunchGateUiState.Failed -> AuthMessageScreen(
+        LaunchGateUiState.Failed -> if (allowWorkspaceWhileChecking) content() else AuthMessageScreen(
             title = stringResource(R.string.trio_launch_checks_failed_title),
             body = stringResource(R.string.trio_launch_checks_failed_body),
             action = onRetry,
@@ -307,14 +321,31 @@ private fun LaunchChecksGate(
         is LaunchGateUiState.Loaded -> {
             val checks = state.result
             when {
-                NumericSemVer.isBelowMinimum(BuildConfig.VERSION_NAME, checks.config.minAppVersion) ->
+                checks.minimumVersionReportedRemotely &&
+                    NumericSemVer.isBelowMinimum(BuildConfig.VERSION_NAME, checks.config.minAppVersion) ->
                     UpdateRequiredScreen(checks.config.minAppVersion)
-                checks.quotaStatus.equals("suspended", ignoreCase = true) ->
+                checks.quotaStatusReportedRemotely &&
+                    checks.quotaStatus.equals("suspended", ignoreCase = true) ->
                     SuspendedAccountScreen(authRepository, checks.suspensionReason)
+                !allowWorkspaceWhileChecking &&
+                    (!checks.minimumVersionReportedRemotely || !checks.quotaStatusReportedRemotely) -> AuthMessageScreen(
+                        title = stringResource(R.string.trio_launch_checks_failed_title),
+                        body = stringResource(R.string.trio_launch_checks_failed_body),
+                        action = onRetry,
+                        actionLabel = stringResource(R.string.trio_auth_retry),
+                    )
                 else -> content()
             }
         }
     }
+}
+
+@Composable
+private fun AuthCacheLookupScreen() {
+    // Read the per-user encrypted cache before deciding whether this is a
+    // first-login check. Keep this brief local lookup free of the remote-check
+    // message so returning users never see a false "Checking" screen.
+    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {}
 }
 
 @Composable

@@ -13,6 +13,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -53,6 +56,7 @@ data class UserProfileRecord(
 
 internal sealed interface ProfileFetchResult {
     data class Remote(val profile: UserProfileRecord?) : ProfileFetchResult
+    data class Cached(val profile: UserProfileRecord?) : ProfileFetchResult
     data object CachedComplete : ProfileFetchResult
     data object Offline : ProfileFetchResult
 }
@@ -81,6 +85,20 @@ internal data class LaunchCheckResult(
     val config: AppConfigRecord,
     val quotaStatus: String?,
     val suspensionReason: String?,
+    /** True only when this launch's app_config response supplied a valid row. */
+    val minimumVersionReportedRemotely: Boolean = false,
+    /** True only when this launch's quota RPC supplied a recognized status. */
+    val quotaStatusReportedRemotely: Boolean = false,
+)
+
+private data class AppConfigFetchResult(
+    val config: AppConfigRecord,
+    val reportedRemotely: Boolean,
+)
+
+private data class QuotaFetchResult(
+    val status: String?,
+    val reportedRemotely: Boolean,
 )
 
 @Serializable
@@ -150,7 +168,7 @@ class ProfileAndConfigRepository internal constructor(
                     authorizedRequest(url, accessToken).get().build(),
                 )
                 val profile = decodeProfileRows(responseBody).firstOrNull()
-                setOnboardingCompletion(userId, profile?.hasCompletedOnboarding() == true)
+                cacheProfile(userId, profile)
                 if (profile?.hasCompletedOnboarding() == true) {
                     updateLastSeenQuietly(userId, accessToken)
                 }
@@ -158,13 +176,48 @@ class ProfileAndConfigRepository internal constructor(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: IOException) {
-                if (hasCachedOnboardingCompletion(userId)) {
-                    ProfileFetchResult.CachedComplete
-                } else {
-                    ProfileFetchResult.Offline
-                }
+                cachedProfile(userId) ?: ProfileFetchResult.Offline
             }
         }
+
+    /** The encrypted per-user profile snapshot available before remote checks finish. */
+    internal fun cachedProfile(userId: String): ProfileFetchResult? {
+        requireUserId(userId)
+        val raw = runCatching { preferences.getString(profileCacheKey(userId), null) }.getOrNull()
+        val profile = raw?.let { cached ->
+            runCatching { json.decodeFromString(UserProfileRecord.serializer(), cached) }
+                .getOrNull()
+                ?.takeIf { it.userId == userId }
+        }
+        if (profile != null) return ProfileFetchResult.Cached(profile)
+
+        // The completion boolean predates full profile snapshots. Keep reading
+        // it so users upgrading from that cache can still open the workspace.
+        if (hasCachedOnboardingCompletion(userId)) return ProfileFetchResult.CachedComplete
+        val hasProfileSnapshot = runCatching {
+            preferences.contains(completionCacheKey(userId)) ||
+                preferences.contains(profileCacheKey(userId))
+        }.getOrDefault(false)
+        return if (hasProfileSnapshot) ProfileFetchResult.Cached(null) else null
+    }
+
+    /**
+     * Read the launch cache only when both its app minimum and this user's
+     * quota status are present and valid. Cached values are hints for startup;
+     * they never independently trigger an update or suspension gate.
+     */
+    internal fun cachedLaunchChecks(userId: String): LaunchCheckResult? {
+        requireUserId(userId)
+        val config = readCachedAppConfig() ?: return null
+        val status = runCatching { preferences.getString(quotaStatusCacheKey(userId), null) }
+            .getOrNull()
+            ?.let(::normalizedQuotaStatus)
+            ?: return null
+        return LaunchCheckResult(config = config, quotaStatus = status, suspensionReason = null)
+    }
+
+    /** Most recently validated cached/remote app_config for authenticated UI labels. */
+    internal fun cachedAppConfig(): AppConfigRecord = mutableAppConfig.value
 
     /** Upserts profile values after consent/name completion and returns the persisted row. */
     internal suspend fun upsertProfile(
@@ -208,7 +261,7 @@ class ProfileAndConfigRepository internal constructor(
             cloudSyncEnabled = cloudSyncEnabled,
             lastSeenAt = lastSeenAt,
         )
-        setOnboardingCompletion(userId, profile.hasCompletedOnboarding())
+        cacheProfile(userId, profile)
         profile
     }
 
@@ -220,22 +273,26 @@ class ProfileAndConfigRepository internal constructor(
         requireUserId(userId)
         requireAccessToken(accessToken)
         val config = async { fetchAppConfig(accessToken) }
-        val quota = async { fetchQuota(accessToken) }
+        val quota = async { fetchQuota(userId, accessToken) }
         val appConfig = config.await()
-        val quotaRow = quota.await()
-        val suspensionReason = if (quotaRow?.status.equals("suspended", ignoreCase = true)) {
+        val quotaResult = quota.await()
+        val suspensionReason = if (
+            quotaResult.reportedRemotely && quotaResult.status.equals("suspended", ignoreCase = true)
+        ) {
             fetchSuspensionReason(userId, accessToken)
         } else {
             null
         }
         LaunchCheckResult(
-            config = appConfig,
-            quotaStatus = quotaRow?.status,
+            config = appConfig.config,
+            quotaStatus = quotaResult.status,
             suspensionReason = suspensionReason,
+            minimumVersionReportedRemotely = appConfig.reportedRemotely,
+            quotaStatusReportedRemotely = quotaResult.reportedRemotely,
         )
     }
 
-    private suspend fun fetchAppConfig(accessToken: String): AppConfigRecord =
+    private suspend fun fetchAppConfig(accessToken: String): AppConfigFetchResult =
         withContext(Dispatchers.IO) {
             try {
                 val url = restUrl("app_config").newBuilder()
@@ -247,32 +304,40 @@ class ProfileAndConfigRepository internal constructor(
                 )
                 val remote = rows.firstOrNull()
                     ?.takeIf { it.id == 1 && NumericSemVer.isValid(it.minAppVersion) }
-                    ?: return@withContext cachedOrDefaultConfig()
+                    ?: return@withContext AppConfigFetchResult(cachedOrDefaultConfig(), reportedRemotely = false)
                 runCatching {
                     preferences.edit()
                         .putString(KEY_APP_CONFIG_CACHE, json.encodeToString(AppConfigRecord.serializer(), remote))
                         .commit()
                 }
-                remote
+                mutableAppConfig.value = remote
+                AppConfigFetchResult(remote, reportedRemotely = true)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                cachedOrDefaultConfig()
+                AppConfigFetchResult(cachedOrDefaultConfig(), reportedRemotely = false)
             }
         }
 
-    private suspend fun fetchQuota(accessToken: String): QuotaResponse? =
+    private suspend fun fetchQuota(userId: String, accessToken: String): QuotaFetchResult =
         withContext(Dispatchers.IO) {
             try {
                 val request = authorizedRequest(restUrl("rpc", "get_my_quota"), accessToken)
                     .header("Content-Type", JSON_MEDIA_TYPE.toString())
                     .post("{}".toRequestBody(JSON_MEDIA_TYPE))
                     .build()
-                decodeQuota(execute(request))
+                val status = decodeQuota(execute(request))?.status?.let(::normalizedQuotaStatus)
+                    ?: return@withContext QuotaFetchResult(status = null, reportedRemotely = false)
+                runCatching {
+                    preferences.edit()
+                        .putString(quotaStatusCacheKey(userId), status)
+                        .commit()
+                }
+                QuotaFetchResult(status = status, reportedRemotely = true)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                null
+                QuotaFetchResult(status = null, reportedRemotely = false)
             }
         }
 
@@ -320,20 +385,30 @@ class ProfileAndConfigRepository internal constructor(
         }
     }
 
-    private fun cachedOrDefaultConfig(): AppConfigRecord = try {
+    private fun cachedOrDefaultConfig(): AppConfigRecord =
+        readCachedAppConfig() ?: AppConfigRecord.DEFAULT
+
+    private fun readCachedAppConfig(): AppConfigRecord? = try {
         preferences.getString(KEY_APP_CONFIG_CACHE, null)
             ?.let { json.decodeFromString(AppConfigRecord.serializer(), it) }
             ?.takeIf { it.id == 1 && NumericSemVer.isValid(it.minAppVersion) }
-            ?: AppConfigRecord.DEFAULT
     } catch (_: Exception) {
-        AppConfigRecord.DEFAULT
+        null
     }
 
-    private fun setOnboardingCompletion(userId: String, complete: Boolean) {
+    private fun cacheProfile(userId: String, profile: UserProfileRecord?) {
         runCatching {
-            preferences.edit()
-                .putBoolean(completionCacheKey(userId), complete)
-                .commit()
+            val editor = preferences.edit()
+                .putBoolean(completionCacheKey(userId), profile?.hasCompletedOnboarding() == true)
+            if (profile == null) {
+                editor.remove(profileCacheKey(userId))
+            } else {
+                editor.putString(
+                    profileCacheKey(userId),
+                    json.encodeToString(UserProfileRecord.serializer(), profile),
+                )
+            }
+            editor.commit()
         }
     }
 
@@ -365,12 +440,18 @@ class ProfileAndConfigRepository internal constructor(
 
     private class PostgrestFailure(statusCode: Int) : Exception("PostgREST request failed ($statusCode)")
 
-    private companion object {
+    internal companion object {
         const val PREFS_FILE = "supabase_profile_config_cache"
         const val KEY_APP_CONFIG_CACHE = "latest_app_config"
         const val COMPLETED_ONBOARDING_PREFIX = "onboarding_complete:"
+        private const val PROFILE_CACHE_PREFIX = "profile_snapshot:"
+        private const val QUOTA_STATUS_CACHE_PREFIX = "quota_status:"
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        private val mutableAppConfig = MutableStateFlow(AppConfigRecord.DEFAULT)
+        val appConfig: StateFlow<AppConfigRecord> = mutableAppConfig.asStateFlow()
+
+        fun currentAppConfig(): AppConfigRecord = mutableAppConfig.value
 
         fun routedClient(): OkHttpClient {
             val base = OkHttpClient.Builder()
@@ -398,6 +479,15 @@ class ProfileAndConfigRepository internal constructor(
 
         private fun completionCacheKey(userId: String): String =
             "$COMPLETED_ONBOARDING_PREFIX$userId"
+
+        private fun profileCacheKey(userId: String): String = "$PROFILE_CACHE_PREFIX$userId"
+
+        private fun quotaStatusCacheKey(userId: String): String = "$QUOTA_STATUS_CACHE_PREFIX$userId"
+
+        private fun normalizedQuotaStatus(status: String): String? = when (status.trim().lowercase()) {
+            "active", "suspended" -> status.trim().lowercase()
+            else -> null
+        }
 
         private fun decodeProfileRows(body: String): List<UserProfileRecord> =
             json.decodeFromString(ListSerializer(UserProfileRecord.serializer()), body)
