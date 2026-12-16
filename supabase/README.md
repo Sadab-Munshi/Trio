@@ -1,6 +1,6 @@
-# Trio Supabase database schema
+# Trio Supabase backend (schema and Edge Functions)
 
-This folder contains **SQL schema only**. It does not add Android code, an admin website, or Edge Functions. The database is intended to be the single source of truth for the future app and a separately hosted static admin panel. Row-level security (RLS) and the `SECURITY DEFINER` helpers below are the database boundary; a browser must never receive the Supabase service-role key.
+This folder contains the Supabase schema and server-side Edge Functions; it does not add Android code or the separate static admin website. The database is the single source of truth for the app and admin panel. Row-level security (RLS), the `SECURITY DEFINER` helpers below, and authenticated Edge Functions form the backend boundary. A browser or mobile client must never receive the Supabase service-role key or a provider API key.
 
 ## Files and applying the schema
 
@@ -8,6 +8,8 @@ This folder contains **SQL schema only**. It does not add Android code, an admin
 - `migrations/0002_security_functions.sql` — `is_admin()`, `get_my_quota()`, `record_usage()`, and their grants.
 - `migrations/0003_rls_policies_and_grants.sql` — RLS policies and explicit API-role privileges.
 - `migrations/0004_storage_and_retention.sql` — private Storage bucket and optional `pg_cron` retention jobs.
+- `functions/llm-proxy/index.ts` — authenticated, quota-limited OpenAI-compatible proxy for Gemini, OpenAI, Anthropic, and OpenRouter.
+- `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — shared CORS, bearer verification, and service-client helpers.
 - `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
 - `apply_all.sql` — the four migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
 
@@ -63,15 +65,60 @@ To regenerate the paste-once file after editing a migration, run `python3 supaba
 
 If the error says `must be owner of table objects`, make sure you copied the latest `apply_all.sql` from this branch. The Storage migration does not alter, grant/revoke, comment on, index, or create triggers on Supabase-owned Storage tables; Supabase already enables RLS on `storage.objects`. It only inserts the private bucket with `ON CONFLICT DO NOTHING` and creates the bucket-scoped user-folder policies. The SQL Editor transaction rolls back on failure, so after fixing the reported issue rerun the full `apply_all.sql` once. If the error remains, send the complete error text and the SQL Editor line/statement that failed; do not send project secrets.
 
+## `llm-proxy` Edge Function: secrets and deployment
+
+`functions/llm-proxy/index.ts` accepts authenticated OpenAI-style `POST` chat-completion requests and returns JSON or server-sent events. The request includes `messages`, optional `mode` (`chat` or `agent`, default `chat`), and optional `model`, `stream`, `temperature`, `max_tokens`, `tools`, and `tool_choice`. The function verifies the caller's bearer token, checks `app_config.id = 1` (`proxy_enabled`), suspension and UTC-day quotas, and records completed usage with `record_usage()`. It routes `google:`/`gemini:`, `openai:`, `anthropic:`, and `openrouter:` models; Gemini and Anthropic replies are converted to OpenAI Chat Completions JSON/SSE.
+
+### Add provider secrets from a phone browser
+
+1. Open the project in [Supabase Dashboard](https://supabase.com/dashboard), then open **Edge Functions** → **Secrets** (in some Dashboard layouts this is under **Project Settings** → **Edge Functions**).
+2. Add each provider secret that your configured models or fallbacks will use. The secret name must match exactly:
+   - `GEMINI_API_KEY` — Google Gemini (also used by the default `google:gemini-2.5-flash` model).
+   - `OPENAI_API_KEY` — OpenAI.
+   - `ANTHROPIC_API_KEY` — Anthropic.
+   - `OPENROUTER_API_KEY` — OpenRouter.
+3. Paste the provider key into the Dashboard's **secret value** field and save. Keep it only in Edge Function Secrets—never put it in SQL Editor, `app_config`, `model_catalog`, app settings, source code, GitHub variables, or a message. Add only keys for providers you intend to use. Do not send anyone a screenshot showing secret values.
+4. The function also reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` from the Edge Function environment. Supabase supplies these project values to deployed functions; verify they are available under the project's Edge Function secrets if authentication or database access reports a missing server setting. Never expose the service-role key to the phone/browser app.
+
+### Configure models and deploy
+
+1. In **Table Editor** → `app_config`, keep `proxy_enabled` false until secrets and provider-side spending limits are ready. Set `chat_model` and/or `agent_model` to a `provider:model_id` value, for example `google:gemini-2.5-flash` or `openai:gpt-4o-mini`. The selected mode setting takes precedence over a request's `model`. If the mode setting is blank, a supplied request model must have an enabled `model_catalog` row for that mode or the request is rejected; when no request model is supplied, the default is `google:gemini-2.5-flash`.
+2. If using retries, set `fallback_models` to a JSON array of at most two identifiers, e.g. `["openrouter:google/gemini-2.5-flash","openai:gpt-4o-mini"]`. These are identifiers only, not secrets. Fallbacks are attempted only after an upstream HTTP 429 or 5xx response. Seed catalog entries are disabled examples; enable a catalog row before allowing clients to select it as their request model. Mode-configured and fallback models are admin-controlled values.
+3. Deploy the `llm-proxy` function from the repository root so its `../_shared/` imports are included. If your Dashboard's **Edge Functions** editor supports creating a function from this repository's complete function tree, choose **Deploy a new function**, name it `llm-proxy`, and include `functions/llm-proxy/index.ts` plus both files under `functions/_shared/`. Do not paste only `index.ts`, because it imports those shared modules.
+4. If the Dashboard editor is not available or cannot include shared files, deploy with Supabase CLI from a local terminal or a browser-based development workspace opened on this branch:
+
+   ```sh
+   supabase functions deploy llm-proxy --project-ref YOUR_PROJECT_REF
+   ```
+
+   The project ref is shown in **Project Settings** → **General**. Authenticate the CLI to your Supabase account in that environment; never paste a CLI access token or a provider key into this chat or the repository. The CLI packages the function and its `_shared` imports together.
+5. After deployment, use **Edge Functions** → `llm-proxy` to confirm it is deployed. Its URL is `https://YOUR_PROJECT_REF.supabase.co/functions/v1/llm-proxy`. Send requests from a signed-in app/session with `Authorization: Bearer <user access token>`, `apikey: <Supabase anon key>`, and `Content-Type: application/json`, plus a body such as:
+
+   ```json
+   {
+     "mode": "chat",
+     "messages": [{"role": "user", "content": "Hello"}],
+     "stream": false,
+     "max_tokens": 512
+   }
+   ```
+
+   For streaming, set `"stream": true`; the response is OpenAI-style `text/event-stream` data ending in `data: [DONE]`. The function returns sanitized OpenAI-shaped errors and logs only short error summaries—never prompts, provider tokens, or API keys. Turn `app_config.proxy_enabled` on only after a successful authenticated test. For a phone-only setup, keep secrets in the Dashboard and use the Dashboard editor if it supports the shared files; otherwise open the CLI workspace in the phone browser or use a computer for the deploy command.
+
+Daily quotas use `user_admin_state` overrides or `app_config` defaults and `model_usage_daily`'s UTC date. Input tokens are estimated before a call to cap `max_tokens`; actual provider usage is recorded on completion. Since there is no token-reservation RPC in the schema, simultaneous requests can race past a daily limit by a small amount. `record_usage()` records `p_cost = 0` until a pricing table is added; set hard spending limits and alerts at each provider as well.
+
 ## Admin panel architecture
 
 The future admin panel is a **separate static website**, hosted elsewhere. It signs an administrator in with Supabase Auth and uses the public/anon key plus the signed-in user's JWT. RLS checks `public.is_admin()` against `public.admins`; the initial owner is added manually as in step 5. `service_role` bypasses RLS, so its key must never be put in the static site's JavaScript, HTML, build variables, or browser requests.
 
 A normal admin-panel operation can use the signed-in user's JWT and the RLS-protected tables. Privileged Auth/storage operations—especially suspending or deleting a user—must go through a server-side Edge Function. The website calls the function with the user's session; the function verifies the caller with `is_admin()` before it uses a server-held service-role key. Never perform a service-role operation directly from the website.
 
-Planned Edge Functions (not included in this schema task):
+Implemented in this repository:
 
-- `llm-proxy`
+- `llm-proxy` — authenticated multi-provider chat completions, quota/kill-switch enforcement, usage recording, and sanitized failure logging.
+
+Still planned:
+
 - `admin-suspend-user`
 - `admin-delete-user-data`
 - `admin-list-users`
@@ -97,11 +144,11 @@ Provider API keys and OAuth encryption keys belong only in Supabase Edge Functio
 - `admin_audit_log`: admins can read and insert rows only when `admin_id = auth.uid()`; API roles have no update or delete grant/policy.
 - Storage bucket `trio-workspace-files` is private. Its object policies require the first path segment to equal the caller's UUID, e.g. `<auth.uid()>/document.bin`.
 
-`get_my_quota()` returns one row for the caller only: effective daily request/token limits, UTC-day request and token usage, estimated micro-USD cost, active/suspended status, and the global `proxy_enabled` switch. Per-user non-null limits override `app_config` defaults. `record_usage()` atomically increments UTC-day counters and rejects negative values. The SQL schema records quota settings and usage; a future `llm-proxy` must enforce the quota/status/kill switch before calling a provider. `proxy_enabled = false` has no effect until that function exists and checks it.
+`get_my_quota()` returns one row for the caller only: effective daily request/token limits, UTC-day request and token usage, the `est_cost_micro_usd` counter, active/suspended status, and the global `proxy_enabled` switch. Per-user non-null limits override `app_config` defaults. `record_usage()` atomically increments UTC-day counters and rejects negative values. The `llm-proxy` Edge Function enforces the configured status, limits, and kill switch before calling a provider; `proxy_enabled = false` blocks new proxy requests. The current proxy writes zero estimated cost because no per-model pricing table exists yet.
 
 ## Cost safety
 
-The project owner pays for provider usage. Before enabling the proxy, set a **hard monthly spending limit** and **budget alerts** in every AI provider dashboard that may be used. Keep provider keys only in Supabase secrets. The app's daily quotas, usage counters, and global kill switch are safeguards for the future proxy, not provider billing caps and not a substitute for a hard provider-side limit. Review Supabase's own billing/usage limits separately as well.
+The project owner pays for provider usage. Before enabling the proxy, set a **hard monthly spending limit** and **budget alerts** in every AI provider dashboard that may be used. Keep provider keys only in Supabase secrets. The proxy's daily quotas, usage counters, and global kill switch are safeguards, not provider billing caps and not a substitute for a hard provider-side limit. Review Supabase's own billing/usage limits separately as well.
 
 ## Verification checklist
 

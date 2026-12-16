@@ -21,8 +21,8 @@
   gate, parallel quota RPC, and suspension screen with optional reason/sign-out.
 
 ## Next (in order)
-1. Edge Functions: llm-proxy (quota, kill switch, usage recording),
-   oauth-google, oauth-microsoft (encrypt tokens), mcp-broker.
+1. Edge Functions: oauth-google, oauth-microsoft (encrypt tokens),
+   mcp-broker.
 2. Phase 3 UI: Chat/Agent toggle, Browse Connectors from connector_catalog.
 3. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
    approval cards for write actions, opt-in chat sync, remote error logs.
@@ -56,3 +56,7 @@
   app_config, numeric SemVer update gate, parallel quota RPC, and suspended
   account reason/sign-out UI. Next: Edge Functions llm-proxy, oauth-google,
   oauth-microsoft, and mcp-broker.
+- 2026-12-15 — Phase 2 Part 3A llm-proxy (helpers 3610453, function 3eb5d2c):
+  added authenticated multi-provider chat/agent routing, quotas, streaming, and
+  usage/error logging; documented Supabase secrets and deployment. Next:
+  oauth-google, oauth-microsoft, and mcp-broker.
