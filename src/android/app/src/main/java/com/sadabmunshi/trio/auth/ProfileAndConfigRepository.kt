@@ -45,6 +45,7 @@ data class UserProfileRecord(
     @SerialName("privacy_accepted_at") val privacyAcceptedAt: String? = null,
     @SerialName("marketing_opt_in") val marketingOptIn: Boolean = false,
     @SerialName("cloud_sync_enabled") val cloudSyncEnabled: Boolean = false,
+    @SerialName("chat_sync_enabled") val chatSyncEnabled: Boolean = false,
     @SerialName("last_seen_at") val lastSeenAt: String? = null,
 ) {
     fun hasCompletedOnboarding(): Boolean =
@@ -59,6 +60,13 @@ internal sealed interface ProfileFetchResult {
     data class Cached(val profile: UserProfileRecord?) : ProfileFetchResult
     data object CachedComplete : ProfileFetchResult
     data object Offline : ProfileFetchResult
+}
+
+/** Chat-transcript consent is separate from the existing profile cloud-sync preference. */
+internal fun ProfileFetchResult.chatSyncEnabledOrFalse(): Boolean = when (this) {
+    is ProfileFetchResult.Remote -> profile?.chatSyncEnabled == true
+    is ProfileFetchResult.Cached -> profile?.chatSyncEnabled == true
+    ProfileFetchResult.CachedComplete, ProfileFetchResult.Offline -> false
 }
 
 /** The app_config row cached between launches. */
@@ -101,6 +109,8 @@ private data class QuotaFetchResult(
     val reportedRemotely: Boolean,
 )
 
+// Deliberately excludes `chat_sync_enabled`: onboarding/profile upserts must
+// preserve the separate chat-transcript consent instead of resetting it.
 @Serializable
 private data class UserProfileUpsert(
     @SerialName("user_id") val userId: String,
@@ -116,6 +126,11 @@ private data class UserProfileUpsert(
 @Serializable
 private data class LastSeenPatch(
     @SerialName("last_seen_at") val lastSeenAt: String,
+)
+
+@Serializable
+private data class ChatSyncPatch(
+    @SerialName("chat_sync_enabled") val enabled: Boolean,
 )
 
 @Serializable
@@ -261,6 +276,30 @@ class ProfileAndConfigRepository internal constructor(
             cloudSyncEnabled = cloudSyncEnabled,
             lastSeenAt = lastSeenAt,
         )
+        cacheProfile(userId, profile)
+        profile
+    }
+
+    /** Update only chat transcript consent; this never changes cloud_sync_enabled. */
+    internal suspend fun setChatSyncEnabled(
+        userId: String,
+        enabled: Boolean,
+        accessToken: String,
+    ): UserProfileRecord = withContext(Dispatchers.IO) {
+        requireUserId(userId)
+        requireAccessToken(accessToken)
+        val url = restUrl("user_profiles").newBuilder()
+            .addQueryParameter("user_id", "eq.$userId")
+            .build()
+        val request = authorizedRequest(url, accessToken)
+            .header("Prefer", "return=representation")
+            .patch(
+                json.encodeToString(ChatSyncPatch.serializer(), ChatSyncPatch(enabled))
+                    .toRequestBody(JSON_MEDIA_TYPE),
+            )
+            .build()
+        val profile = decodeProfileRows(execute(request)).firstOrNull()
+            ?: throw IOException("The chat-sync preference could not be saved")
         cacheProfile(userId, profile)
         profile
     }

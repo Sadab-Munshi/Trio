@@ -139,7 +139,7 @@ async function listUsers(ctx: AdminContext, body: JsonObject): Promise<Response>
   if (userIds.length) {
     const [profiles, states, usage] = await Promise.all([
       ctx.serviceClient.from("user_profiles")
-        .select("user_id,email,display_name,terms_accepted_at,privacy_accepted_at,marketing_opt_in,cloud_sync_enabled,last_seen_at,created_at,updated_at")
+        .select("user_id,email,display_name,terms_accepted_at,privacy_accepted_at,marketing_opt_in,cloud_sync_enabled,chat_sync_enabled,last_seen_at,created_at,updated_at")
         .in("user_id", userIds),
       ctx.serviceClient.from("user_admin_state")
         .select("user_id,status,reason,daily_request_limit,daily_token_limit,override_chat_model,override_chat_base_url,override_chat_api_key_secret,override_agent_model,override_agent_base_url,override_agent_api_key_secret,updated_by,updated_at")

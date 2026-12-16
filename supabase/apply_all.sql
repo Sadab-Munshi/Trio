@@ -834,3 +834,104 @@ ALTER TABLE public.model_catalog
 -- ============================================================================
 -- END supabase/migrations/0005_custom_admin_models.sql
 -- ============================================================================
+
+-- ============================================================================
+-- BEGIN supabase/migrations/0006_chat_sync_conflict_metadata.sql
+-- ============================================================================
+
+-- Stable per-device ids make chat/message upserts idempotent across installs.
+-- Message edits need a server timestamp for deterministic conflict resolution.
+
+CREATE UNIQUE INDEX IF NOT EXISTS chats_user_local_id_unique_idx
+    ON public.chats (user_id, local_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS messages_user_local_id_unique_idx
+    ON public.messages (user_id, local_id);
+
+ALTER TABLE public.messages
+    ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
+    ADD COLUMN IF NOT EXISTS sort_order integer NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS messages_chat_sort_order_sync_idx
+    ON public.messages (chat_id, sort_order, created_at);
+
+DROP TRIGGER IF EXISTS messages_set_updated_at ON public.messages;
+CREATE TRIGGER messages_set_updated_at
+    BEFORE UPDATE ON public.messages
+    FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ============================================================================
+-- END supabase/migrations/0006_chat_sync_conflict_metadata.sql
+-- ============================================================================
+
+-- ============================================================================
+-- BEGIN supabase/migrations/0007_separate_chat_sync_consent.sql
+-- ============================================================================
+
+-- Chat transcript sync has its own explicit consent, separate from the
+-- existing profile-level cloud_sync_enabled preference.
+ALTER TABLE public.user_profiles
+    ADD COLUMN IF NOT EXISTS chat_sync_enabled boolean NOT NULL DEFAULT false;
+
+COMMENT ON COLUMN public.user_profiles.chat_sync_enabled IS
+    'Explicit opt-in for syncing chat titles and message transcripts to the owner account; independent of cloud_sync_enabled.';
+
+-- Keep owner reads and deletes available when consent is off so existing cloud
+-- data can be viewed or removed. Writes require this dedicated opt-in.
+DROP POLICY IF EXISTS chats_insert_synced ON public.chats;
+CREATE POLICY chats_insert_synced
+    ON public.chats FOR INSERT TO authenticated
+    WITH CHECK (
+        user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1
+            FROM public.user_profiles AS profile
+            WHERE profile.user_id = auth.uid()
+              AND profile.chat_sync_enabled IS TRUE
+        )
+    );
+
+DROP POLICY IF EXISTS chats_update_synced ON public.chats;
+CREATE POLICY chats_update_synced
+    ON public.chats FOR UPDATE TO authenticated
+    USING (user_id = auth.uid())
+    WITH CHECK (
+        user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1
+            FROM public.user_profiles AS profile
+            WHERE profile.user_id = auth.uid()
+              AND profile.chat_sync_enabled IS TRUE
+        )
+    );
+
+DROP POLICY IF EXISTS messages_insert_synced ON public.messages;
+CREATE POLICY messages_insert_synced
+    ON public.messages FOR INSERT TO authenticated
+    WITH CHECK (
+        user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1
+            FROM public.user_profiles AS profile
+            WHERE profile.user_id = auth.uid()
+              AND profile.chat_sync_enabled IS TRUE
+        )
+    );
+
+DROP POLICY IF EXISTS messages_update_synced ON public.messages;
+CREATE POLICY messages_update_synced
+    ON public.messages FOR UPDATE TO authenticated
+    USING (user_id = auth.uid())
+    WITH CHECK (
+        user_id = auth.uid()
+        AND EXISTS (
+            SELECT 1
+            FROM public.user_profiles AS profile
+            WHERE profile.user_id = auth.uid()
+              AND profile.chat_sync_enabled IS TRUE
+        )
+    );
+
+-- ============================================================================
+-- END supabase/migrations/0007_separate_chat_sync_consent.sql
+-- ============================================================================
