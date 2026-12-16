@@ -245,7 +245,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
     const apiKeySecret = settingText(body.api_key_secret) || "OPENAI_API_KEY";
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(apiKeySecret)) {
+    if (!apiKeySecret.includes("_") || !/^[A-Z_][A-Z0-9_]*$/.test(apiKeySecret)) {
       return errorResponse(
         400,
         "invalid_api_key_secret",
@@ -274,6 +274,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           Authorization: `Bearer ${apiKey}`,
           Accept: "application/json",
         },
+        redirect: "error",
         signal: controller.signal,
       });
     } catch {

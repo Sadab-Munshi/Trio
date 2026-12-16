@@ -26,14 +26,22 @@
   platform, and widget resources.
 
 ## Next (in order)
-1. Phase 4: unified MCP tools, spreadsheet sync with SHA-256 hash,
-   approval cards for write actions, opt-in chat sync, remote error logs.
-2. Separate static admin website (users, models, connector marketplace).
+1. Apply migrations 0006/0007 to the live Supabase project and redeploy the
+   updated MCP/admin Edge Functions; host and exercise `admin-panel/` over HTTPS.
+2. Complete Android debug-build and device verification in CI/a JDK-enabled
+   environment; `AGENTS.md` prohibits Gradle in this workspace.
+3. Revisit spreadsheet sync / `cloud_sync_status` separately; this Phase 4
+   implementation covers chat transcripts, not that unsupported stub.
 
 ## Known open items
-- Android build and device verification for the latest Connectors UI remains
-  for a JDK-enabled CI/device environment; `AGENTS.md` says Gradle cannot run
-  in this workspace.
+- Migrations 0006/0007 and the changed Edge Functions have not been applied or
+  deployed in Supabase. No live provider, admin, or remote MCP request was tested.
+- Android build/device verification for Phase 4 and the latest Connectors UI
+  remains for a JDK-enabled CI/device environment; Gradle cannot run here.
+- The standalone static admin panel passed syntax/boot checks but has not been
+  exercised against a hosted Supabase project.
+- `cloud_sync_status` remains unsupported; spreadsheet synchronization is
+  outside this chat-transcript sync implementation.
 - THIRD_PARTY_LICENSES.md still lists stale iOS/iSH entries (review later).
 - Hundreds of inherited unit tests fail; fix later.
 
@@ -104,3 +112,12 @@
   whitespace checks passed; no live provider/Dashboard flow was exercised.
   Next: disable gateway JWT verification for these two callbacks (POST still
   checks the user JWT), register the HTTPS provider redirects, and deploy/test.
+- 2026-12-15 — Phase 4 chat sync, unified MCP, and standalone admin panel
+  (task commits `cbce8cd`, `597c6ec`, `338879d`, `bb3f48f`, plus the final
+  admin-panel commit containing this entry): separated transcript consent from
+  profile sync; added encrypted local sync baselines, reconciliation, sanitized
+  remote error logs, MCP discovery/header forwarding/approval cards, and the
+  static admin console. Static checks passed: Node syntax/boot smoke, XML parse
+  and duplicate-name checks, generated SQL consistency, and `git diff --check`.
+  No Gradle, live Supabase/provider/MCP, or hosted-panel test ran. Next: apply
+  migrations 0006/0007 and deploy/test the updated Edge Functions and panel.

@@ -126,8 +126,8 @@ function safeBaseUrl(value: unknown, field: string): string | null {
 function safeSecretName(value: unknown, field: string): string | null {
   const normalized = nullableText(value, field, 128);
   if (normalized === null || normalized === "") return normalized;
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(normalized)) {
-    throw fail(400, "invalid_secret_name", `${field} must be a Supabase secret name, not a key value.`);
+  if (!normalized.includes("_") || !/^[A-Z_][A-Z0-9_]*$/.test(normalized)) {
+    throw fail(400, "invalid_secret_name", `${field} must be an uppercase Supabase secret variable name, not a key value.`);
   }
   return normalized;
 }

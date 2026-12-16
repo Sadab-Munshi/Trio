@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Trio Admin Console</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="loginView" class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div>
+          <p class="eyebrow">TRIO / OPERATIONS</p>
+          <h1 id="loginTitle">Admin console</h1>
+        </div>
+      </div>
+      <p class="login-intro">Manage accounts, model availability, and the connector marketplace for your Trio project.</p>
+      <form id="loginForm" class="form-stack" autocomplete="on">
+        <fieldset class="config-fields">
+          <legend>Project connection</legend>
+          <label class="field">
+            <span>Supabase project URL</span>
+            <input id="projectUrl" name="projectUrl" type="url" placeholder="https://your-project.supabase.co" required autocomplete="url" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Publishable / anon key</span>
+            <input id="publishableKey" name="publishableKey" type="text" placeholder="sb_publishable_…" required autocomplete="off" spellcheck="false">
+            <small>This public client key is not a service-role key.</small>
+          </label>
+        </fieldset>
+        <div class="login-divider"><span>Administrator sign-in</span></div>
+        <label class="field">
+          <span>Email</span>
+          <input id="email" name="email" type="email" required autocomplete="username" placeholder="admin@example.com">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your account password">
+        </label>
+        <p id="loginError" class="form-error" role="alert" hidden></p>
+        <button id="loginButton" class="button button-primary button-wide" type="submit">
+          <span>Sign in securely</span><span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <div class="security-note">
+        <span class="security-icon" aria-hidden="true">⌑</span>
+        <p>Admin rights are verified by Supabase for every session. Provider API key values are never entered, stored, or displayed here—only Supabase secret names are used.</p>
+      </div>
+      <p class="login-footnote">Use only over HTTPS on a trusted administrator device.</p>
+    </section>
+    <div class="login-aside" aria-hidden="true">
+      <div class="aside-orbit orbit-one"></div>
+      <div class="aside-orbit orbit-two"></div>
+      <div class="aside-orbit orbit-three"></div>
+      <div class="aside-copy">
+        <span class="aside-chip">TRIO CLOUD</span>
+        <h2>One clear view<br>of your workspace.</h2>
+        <p>Account health, model routing, and trusted connectors in one place.</p>
+        <div class="aside-footer"><span class="status-dot"></span> Secure operations workspace</div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark brand-mark-small" aria-hidden="true">T</div>
+        <div><strong>Trio</strong><span>ADMIN CONSOLE</span></div>
+      </div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item is-active" type="button" data-view="overview"><span class="nav-icon" aria-hidden="true">◈</span>Overview</button>
+        <button class="nav-item" type="button" data-view="users"><span class="nav-icon" aria-hidden="true">◎</span>Users</button>
+        <button class="nav-item" type="button" data-view="models"><span class="nav-icon" aria-hidden="true">✳</span>Models</button>
+        <button class="nav-item" type="button" data-view="connectors"><span class="nav-icon" aria-hidden="true">⌘</span>Connector marketplace</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-dot"></span><span>Admin session verified</span></div>
+        <div class="sidebar-project"><span class="project-avatar">S</span><div><strong>Supabase project</strong><span id="projectHost">Connected</span></div></div>
+      </div>
+    </aside>
+
+    <main class="workspace-main">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button mobile-menu" type="button" aria-label="Open navigation">☰</button>
+        <div class="topbar-title"><span class="eyebrow">TRIO CLOUD / ADMIN</span><h1 id="pageTitle">Overview</h1></div>
+        <div class="topbar-actions">
+          <span id="adminEmail" class="admin-email"></span>
+          <button id="refreshButton" class="button button-quiet" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+          <button id="logoutButton" class="button button-outline" type="button">Sign out</button>
+        </div>
+      </header>
+      <section id="contentView" class="content-view" aria-live="polite">
+        <div id="pageContent"></div>
+      </section>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+
+  <dialog id="editorDialog" class="editor-dialog" aria-labelledby="dialogTitle">
+    <div id="dialogContent"></div>
+  </dialog>
+</body>
+</html>

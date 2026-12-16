@@ -1,6 +1,6 @@
 # Trio Supabase backend (schema and Edge Functions)
 
-This folder contains the Supabase schema and server-side Edge Functions; it does not add Android code or the separate static admin website. The database is the single source of truth for the app and admin panel. Row-level security (RLS), the `SECURITY DEFINER` helpers below, and authenticated Edge Functions form the backend boundary. A browser or mobile client must never receive the Supabase service-role key or a provider API key.
+This folder contains the Supabase schema and server-side Edge Functions. The Android app lives under `src/android/`, and the standalone static administrator site lives in `admin-panel/`. The database is the single source of truth for the app and admin panel. Row-level security (RLS), the `SECURITY DEFINER` helpers below, and authenticated Edge Functions form the backend boundary. A browser or mobile client must never receive the Supabase service-role key or a provider API key.
 
 ## Files and applying the schema
 
@@ -9,14 +9,16 @@ This folder contains the Supabase schema and server-side Edge Functions; it does
 - `migrations/0003_rls_policies_and_grants.sql` — RLS policies and explicit API-role privileges.
 - `migrations/0004_storage_and_retention.sql` — private Storage bucket and optional `pg_cron` retention jobs.
 - `migrations/0005_custom_admin_models.sql` — global and per-user custom model endpoint settings, plus model-catalog endpoint metadata.
+- `migrations/0006_chat_sync_conflict_metadata.sql` — stable chat/message upsert keys and message conflict metadata.
+- `migrations/0007_separate_chat_sync_consent.sql` — dedicated transcript-sync consent and matching write policies, independent of profile sync.
 - `functions/llm-proxy/index.ts` — authenticated, quota-limited proxy for built-in providers and admin-configured OpenAI-compatible endpoints.
-- `functions/admin-fetch-models/index.ts` — admin-only model-list fetcher for custom HTTPS endpoints.
+- `functions/admin-fetch-models/index.ts` — admin-only model-list fetcher for custom HTTPS endpoints; provider keys remain server-side and redirects are rejected.
 - `functions/oauth-google/index.ts` and `functions/oauth-microsoft/index.ts` — JWT-authenticated OAuth start/exchange/status/disconnect with signed state and encrypted tokens.
-- `functions/mcp-broker/index.ts` — suspended-user/connector-gated built-in Google and Microsoft tools plus HTTPS-only remote MCP JSON-RPC.
+- `functions/mcp-broker/index.ts` — suspended-user/connector-gated built-in Google and Microsoft tools plus HTTPS-only remote MCP JSON-RPC, approval enforcement, and declared-header forwarding.
 - `functions/admin-list-users/index.ts`, `functions/admin-suspend-user/index.ts`, and `functions/admin-delete-user-data/index.ts` — admin-only user listing, status/quota/model updates, and account/data deletion.
 - `functions/_shared/cors.ts` and `functions/_shared/supabase.ts` — reusable helper sources for CLI deployments; Dashboard-ready functions inline the helpers they need.
 - `build_apply_all.py` — generates `apply_all.sql`; run `python3 supabase/build_apply_all.py --check` from the repository root to confirm it matches the migrations.
-- `apply_all.sql` — the five migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
+- `apply_all.sql` — the seven migrations concatenated in order, with no local-file include commands. Paste this file **once** into the Supabase SQL Editor. Do not paste both `apply_all.sql` and the individual migrations in the same run.
 
 To regenerate the paste-once file after editing a migration, run `python3 supabase/build_apply_all.py`; to check it without changing files, run `python3 supabase/build_apply_all.py --check`. The DDL is designed to be re-runnable: tables and indexes use `IF NOT EXISTS`, policies and triggers are dropped before recreation, functions are replaced, and seed rows use `ON CONFLICT DO NOTHING`. Existing admin-edited settings and catalog rows are therefore not overwritten by a repeat run.
 
@@ -45,6 +47,12 @@ ALTER TABLE public.model_catalog
 ```
 
 These columns store endpoint URLs, model IDs, and **secret names only**; never put provider key values in SQL or tables. Add key values under **Edge Functions** → **Secrets** as described below.
+
+### Upgrade an existing project with migrations 0006 and 0007
+
+If migrations 0001–0005 have already been applied, run `0006_chat_sync_conflict_metadata.sql` and then `0007_separate_chat_sync_consent.sql` from **SQL Editor**, in that order. Both files are idempotent; do not run the same migration twice in parallel. New projects can apply the updated `apply_all.sql` once.
+
+Migration 0006 adds the unique `(user_id, local_id)` upsert indexes and message `updated_at`/`sort_order` metadata used by chat reconciliation. Migration 0007 adds `user_profiles.chat_sync_enabled` with a default of `false` and changes chat/message insert/update RLS policies to require that dedicated consent. It does not copy `cloud_sync_enabled`: each user must separately opt in to syncing chat titles and message transcripts from Trio Settings. Owner reads and deletes remain available when chat sync is off.
 
 ## Beginner setup from a phone browser
 
@@ -191,17 +199,18 @@ Daily quotas use `user_admin_state` overrides or `app_config` defaults and `mode
 
 ## Admin panel architecture
 
-The future admin panel is a **separate static website**, hosted elsewhere. It signs an administrator in with Supabase Auth and uses the public/anon key plus the signed-in user's JWT. RLS checks `public.is_admin()` against `public.admins`; the initial owner is added manually as in step 5. `service_role` bypasses RLS, so its key must never be put in the static site's JavaScript, HTML, build variables, or browser requests.
+The standalone administrator site is in `admin-panel/` (`index.html`, `styles.css`, and `app.js`); it has no build step or remote script/font dependency and can be hosted as static files over HTTPS. Enter the Supabase project URL and public/anon key at sign-in. It uses Supabase Auth and verifies the signed-in user with `public.is_admin()`; the initial owner is added manually as in step 5. The temporary project config and auth session are held in tab-scoped `sessionStorage`. Provider API key values are never entered, stored, or displayed by the panel—only server-side secret variable names are used. `service_role` bypasses RLS, so its key must never be put in the static site's JavaScript, HTML, build variables, or browser requests.
 
-A normal admin-panel operation can use the signed-in user's JWT and the RLS-protected tables. Privileged Auth/storage operations—especially suspending or deleting a user—must go through a server-side Edge Function. The website calls the function with the user's session; each admin function verifies the caller's JWT and `is_admin()` before using any server-held privileges. Never perform a service-role operation directly from the website.
+Model and connector catalog changes use the signed-in user's JWT and RLS-protected tables. Privileged Auth/storage operations—especially suspending or deleting a user—go through server-side Edge Functions. The site calls the function with the user's session; each admin function verifies the caller's JWT and `is_admin()` before using any server-held privileges. Never perform a service-role operation directly from the website.
 
 Implemented in this repository:
 
 - `llm-proxy` — authenticated chat/agent routing to built-in providers or admin-configured OpenAI-compatible endpoints, with quota/kill-switch enforcement, usage recording, and sanitized failure logging.
 - `admin-fetch-models` — JWT- and `is_admin()`-guarded model discovery using a server-side provider secret; secret values never reach the browser.
 - `admin-list-users`, `admin-suspend-user`, and `admin-delete-user-data` — paginated user/profile/admin-state/usage listing, audited status/quota/model changes, and account/data removal.
+- `admin-panel/` — standalone static sign-in, overview, paginated user management, model catalog, and connector marketplace UI; privileged operations remain behind checked Edge Functions.
 - `oauth-google` and `oauth-microsoft` — signed-state OAuth flows with AES-256-GCM token storage in `oauth_connections`.
-- `mcp-broker` — gated Google/Microsoft Workspace tools and HTTPS-only remote MCP JSON-RPC.
+- `mcp-broker` — gated Google/Microsoft Workspace tools and HTTPS-only remote MCP JSON-RPC, with write approvals and schema-checked transient header forwarding.
 
 Provider API keys, OAuth client secrets, and the OAuth encryption key belong only in Supabase Edge Function secrets. OAuth tokens are stored as ciphertext in `oauth_connections`; OAuth functions never return access or refresh tokens. Do not put keys, tokens, passwords, or header values in `app_config`, catalog tables, `user_connectors.config`, or Git. Deployment and request contracts for the six Part 3B functions follow below.
 
@@ -256,7 +265,7 @@ Returns `connected`, `provider_email`, and `expires_at` only. To revoke the loca
 
 ### `mcp-broker` contract
 
-Endpoint: `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/mcp-broker`. The broker rejects suspended users, requires an enabled `connector_catalog` row, and rejects a user-specific `user_connectors` row when it is disabled. If no user-specific row exists, the enabled catalog entry is sufficient. Built-in Google/Microsoft calls decrypt and refresh the stored provider tokens server-side; the AES key derivation and `v1.<base64url-iv>.<base64url-ciphertext>` format match the OAuth functions. No access/refresh token is included in a broker response.
+Endpoint: `POST https://YOUR_PROJECT_REF.supabase.co/functions/v1/mcp-broker`. The broker rejects suspended users, requires an enabled `connector_catalog` row, and rejects a user-specific `user_connectors` row when it is disabled. If no user-specific row exists, the enabled catalog entry is sufficient. Built-in Google/Microsoft calls decrypt and refresh the stored provider tokens server-side; the AES key derivation and `v1.<base64url-iv>.<base64url-ciphertext>` format match the OAuth functions. No access/refresh token is included in a broker response. Remote MCP URLs must be public HTTPS endpoints without URL credentials, query/fragment data, IP literals, or local/internal hostnames; redirects are rejected. For remote connectors using `header` or `bearer` auth, the app may send transient header values in `headers`; the broker validates them against the admin-declared `header_schema`, forwards them only to that connector, and does not persist or log them. Never include header values in the catalog or `user_connectors.config`.
 
 List a connector's tools:
 
@@ -272,7 +281,7 @@ Call a listed tool:
 {"action":"call_tool","connector_slug":"google-workspace","tool_name":"drive_search","arguments":{"query":"quarterly plan","page_size":20}}
 ```
 
-Write/send tools (`sheets_write_range`, `gmail_send_draft`, `calendar_create_event`, `excel_write_range`, `outlook_send_draft`) require `arguments.confirmed: true`. The app must show an Approve/Cancel step before setting that flag. Remote connectors use their catalog slug and MCP JSON-RPC `tools/list` / `tools/call`; the broker accepts only HTTPS `mcp_url` values and rejects redirects. Remote MCP authentication headers are not read from the client request.
+Write/send tools (`sheets_write_range`, `gmail_send_draft`, `calendar_create_event`, `excel_write_range`, `outlook_send_draft`) require explicit user approval in Trio before the app sets `arguments.confirmed: true`. Remote connectors use their catalog slug and MCP JSON-RPC `tools/list` / `tools/call`; before each remote call the broker re-fetches `tools/list` and requires top-level `confirmed: true` for mutating, destructive, explicitly approval-required, or unannotated tools. Only tools explicitly marked read-only and not otherwise classified as mutations can run without a card. The app shows the remote tool arguments in an Approve/Cancel card before sending a call.
 
 ### Admin function contracts
 
@@ -286,11 +295,11 @@ Each endpoint below requires both a valid Supabase user JWT and `public.is_admin
 
 ## Schema and access summary
 
-- `user_profiles`: a user can select, insert, and update only their own row; the update policy checks both the old and new `user_id`, so it cannot be changed. Admins can additionally select all profiles.
+- `user_profiles`: a user can select, insert, and update only their own row; the update policy checks both the old and new `user_id`, so it cannot be changed. `cloud_sync_enabled` remains the profile-sync preference; `chat_sync_enabled` is a separate, default-off opt-in for chat titles and transcripts. Admins can additionally select all profiles.
 - `oauth_connections`: RLS is enabled, there are no client policies, and API table grants are removed from `anon` and `authenticated`. Only `service_role` has table privileges.
 - `sync_mappings`: owner-only CRUD.
 - `app_config`: every authenticated user can read the singleton row; only admins can write it. Its global model IDs, custom base URLs, and API-key secret names configure chat/agent routing; API-key values remain in Edge Function Secrets. `enabled_connectors` remains as a compatibility field; `connector_catalog` is the source of truth.
-- `chats` and `messages`: a user can read their own rows. Inserts and updates require their `user_profiles.cloud_sync_enabled = true`; owners may still delete their own rows after switching sync off. A composite chat/user foreign key prevents messages being attached to another user's chat.
+- `chats` and `messages`: a user can read their own rows. Inserts and updates require their `user_profiles.chat_sync_enabled = true`; owners may still delete their own rows after switching chat sync off. The profile-level `cloud_sync_enabled` flag does not grant transcript-sync consent. A composite chat/user foreign key prevents messages being attached to another user's chat.
 - `app_logs`: an authenticated user can insert only their own log and cannot read, update, or delete logs. Admins can read all logs.
 - `admins`: RLS is enabled with no client policies or API-role grants. The project owner adds the first admin manually in SQL Editor.
 - `user_admin_state`: users can read their own row; only admins can write. Missing rows mean active status and the global defaults; blank/null model override fields inherit each corresponding `app_config` field.
