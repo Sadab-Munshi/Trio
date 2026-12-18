@@ -292,6 +292,8 @@ object ExecutionCoordinator {
          * Null = taken here.
          */
         stopEpoch: Long? = null,
+        /** Commands containing transient MCP arguments should not appear in diagnostic logs. */
+        sensitiveCommand: Boolean = false,
     ): CommandResult {
         // [FEAT-261121-06] The delete guard files this command's deletes under
         // one id (one question per command and folder) and, when the user
@@ -305,7 +307,7 @@ object ExecutionCoordinator {
         )
         var guardNote: String? = null
         val result = try {
-            executeGuarded(sessionId, command, timeout, lineCallback, fsSessionId, stopEpoch)
+            executeGuarded(sessionId, command, timeout, lineCallback, fsSessionId, stopEpoch, sensitiveCommand)
         } finally {
             guardNote = com.sadabmunshi.trio.fileguard.FileGuardWiring.commandDidEnd(guardCommand)
         }
@@ -320,6 +322,7 @@ object ExecutionCoordinator {
         lineCallback: ((String) -> Unit)?,
         fsSessionId: String?,
         stopEpoch: Long?,
+        sensitiveCommand: Boolean,
     ): CommandResult {
         val epoch = stopEpoch ?: stopEpoch(sessionId)
         if (stoppedSince(sessionId, epoch)) return notStarted(sessionId, "before it was queued")
@@ -416,7 +419,7 @@ object ExecutionCoordinator {
                             executeFresh(sessionId, command, timeout, lineCallback, fsSessionId, epoch, spawned)
                         } else {
                             spawned.set(true)
-                            executeWarm(sessionId, command, timeout, lineCallback, fsSessionId)
+                            executeWarm(sessionId, command, timeout, lineCallback, fsSessionId, sensitiveCommand)
                         }
                     }
                 }
@@ -497,6 +500,7 @@ object ExecutionCoordinator {
         timeout: Long,
         lineCallback: ((String) -> Unit)?,
         fsSessionId: String?,
+        sensitiveCommand: Boolean,
     ): CommandResult {
         val lease = acquireShellLease(sessionId, fsSessionId ?: sessionId)
 
@@ -505,7 +509,8 @@ object ExecutionCoordinator {
 
             // [diag] trace the sessionId that shell_execute is dispatched with —
             // suspected source of the Chinese-emoji filename vanishing bug
-            Log.w(TAG, "[diag] execute sessionId=$sessionId cmd=${command.take(120).replace('\n', ' ')}")
+            val commandForLog = if (sensitiveCommand) "[redacted]" else command.take(120).replace('\n', ' ')
+            Log.w(TAG, "[diag] execute sessionId=$sessionId cmd=$commandForLog")
 
             // The lease already resolved (and started) this slot's shell.
             val shell = lease.shell

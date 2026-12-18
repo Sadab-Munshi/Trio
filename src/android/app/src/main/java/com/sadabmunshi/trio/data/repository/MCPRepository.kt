@@ -436,8 +436,8 @@ class MCPRepository(private val context: Context) {
 
     /**
      * Build the system-prompt fragment disclosing enabled MCP servers, Top
-     * [MAX_MCPS_IN_PROMPT] sorted by recent-add (createdAt desc — Android has
-     * no server-side use tracking; the CLI owns invocation). Notes are
+     * [MAX_MCPS_IN_PROMPT] sorted by recent-add (createdAt desc; Android has
+     * no server-side use tracking). Notes are
      * truncated at [MAX_NOTE_LENGTH] to match the skill description cap.
      * Returns null when the session has no enabled servers. Format per the
      * feature design doc §6a.
@@ -451,7 +451,7 @@ class MCPRepository(private val context: Context) {
         val selected = enabled.take(MAX_MCPS_IN_PROMPT)
 
         return buildString {
-            append("Available MCP Servers (use trio-mcp-cli to discover and call):\n")
+            append("Configured Manual MCP Servers (native tools are exposed only in eligible interactive chats):\n")
             for (s in selected) {
                 var note = s.note ?: ""
                 if (note.length > MAX_NOTE_LENGTH) note = note.substring(0, MAX_NOTE_LENGTH) + "…"
@@ -460,8 +460,8 @@ class MCPRepository(private val context: Context) {
                 append("\n")
             }
             append("\n")
-            append("To use: run `trio-mcp-cli tools <server>` to see available tools,\n")
-            append("then `trio-mcp-cli call <server> <tool> [args]` to invoke.\n")
+            append("When interactive MCP tools are listed, use the registered `mcp_*` calls; mutating calls show the inline Approve/Cancel card. `mcp_status` checks both manual servers and Browse Connectors when available. Do not call an MCP server through `shell_execute`; if native MCP tools are not listed, they are unavailable in this run.\n")
+            append("Use `trio-mcp-cli list --all`, `tools <server>`, or `ping <server>` for local diagnostics only; do not invoke `call` through the CLI.\n")
             // [T-mcp-dollar-var-systemprompt-android] Document the $$VAR runtime
             // env placeholder (mirrors iOS 5fa9e6a9). Agent-facing English — not
             // localized; wording must match iOS verbatim.

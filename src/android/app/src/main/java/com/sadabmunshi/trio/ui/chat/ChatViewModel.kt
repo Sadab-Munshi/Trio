@@ -69,7 +69,10 @@ import com.sadabmunshi.trio.tools.MemoryTools
 import com.sadabmunshi.trio.tools.BatchToolOrder
 import com.sadabmunshi.trio.tools.ReadImageTool
 import com.sadabmunshi.trio.tools.ToolExecutionResult
+import com.sadabmunshi.trio.mcp.LocalMcpCliBridge
+import com.sadabmunshi.trio.mcp.LocalMcpServerDescriptor
 import com.sadabmunshi.trio.mcp.McpBrokerToolBridge
+import com.sadabmunshi.trio.mcp.McpRuntimeToolSource
 import com.sadabmunshi.trio.mcp.McpApprovalCard
 import com.sadabmunshi.trio.offload.OffloadPermissionManager
 import com.sadabmunshi.trio.service.SessionActivityTracker
@@ -172,6 +175,7 @@ class ChatViewModel(
         /** [T-android-parity-fixes] Ceiling on shell_execute `timeout`, stated
          *  in the tool schema (AgentTools.shellExecuteDefinition). */
         const val SHELL_TIMEOUT_MAX_SEC = 3600
+        private const val LOCAL_MCP_CALL_TIMEOUT_MS = 120_000L
 
         /** [FIX-261027-18] How often a running shell card's live text is republished. */
         const val SHELL_PREVIEW_PUBLISH_MS = 100L
@@ -2765,8 +2769,8 @@ class ChatViewModel(
     /** Structured agent history for the agent loop (contentParts-based). */
     private val agentHistory = mutableListOf<LLMMessage>()
 
-    /** Authenticated bridge for broker-backed builtin and remote MCP connectors. */
-    private val mcpBroker = McpBrokerToolBridge(context.applicationContext)
+    /** Unified discovery and execution bridge for manual MCP and Browse Connectors. */
+    private val mcpBroker = McpBrokerToolBridge(context.applicationContext, mcpRepository)
 
     /** UI observes this to render approval cards inline without persisting credentials. */
     val mcpApprovalCards: kotlinx.coroutines.flow.StateFlow<Map<String, McpApprovalCard>> =
@@ -2813,6 +2817,112 @@ class ChatViewModel(
             // tools to headless jobs or helper agents that have no chat surface.
             return if (!mcpToolsAllowedThisRun || isHelper) localTools else localTools + mcpBroker.toolDefinitions()
         }
+
+    /**
+     * Prepare both local/manual MCP servers and Browse Connectors for the
+     * interactive request. Local discovery remains independent of Supabase
+     * so the existing local-only configuration keeps working.
+     */
+    private suspend fun prepareMcpForTurn(forceRefresh: Boolean = false) {
+        val repository = mcpRepository
+        val localServers = if (repository == null) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { repository.reloadFromDisk() }
+                repository.servers.value.map { server ->
+                    val sessionEnabled = runCatching {
+                        repository.isEnabledForSession(server.id, activeSessionId)
+                    }.getOrDefault(false)
+                    val startupSeconds = (server.startupTimeoutSeconds ?: 60).coerceIn(1, 900)
+                    LocalMcpServerDescriptor(
+                        name = server.id,
+                        enabled = sessionEnabled,
+                        fingerprint = LocalMcpCliBridge.configFingerprint(server),
+                        timeoutMs = (startupSeconds + 30L) * 1_000L,
+                    )
+                }
+            }
+        }
+        mcpBroker.prepareForTurn(
+            localServers = localServers,
+            localToolLister = { server -> listLocalMcpServerTools(server.name, server.timeoutMs, refresh = true) },
+            forceRefresh = forceRefresh,
+        )
+    }
+
+    private suspend fun listLocalMcpServerTools(
+        serverName: String,
+        timeoutMs: Long? = null,
+        refresh: Boolean,
+    ): LocalMcpCliBridge.ProcessResult {
+        val serverTimeout = mcpRepository?.servers?.value
+            ?.firstOrNull { it.id == serverName }
+            ?.let { server -> ((server.startupTimeoutSeconds ?: 60).coerceIn(1, 900) + 30L) * 1_000L }
+        val configuredTimeout = timeoutMs ?: serverTimeout ?: return LocalMcpCliBridge.ProcessResult("", 1)
+        val result = ExecutionCoordinator.execute(
+            sessionId = activeSessionId,
+            command = LocalMcpCliBridge.listToolsCommand(serverName, refresh),
+            timeout = configuredTimeout,
+            fsSessionId = fsSessionId,
+            sensitiveCommand = true,
+        )
+        return LocalMcpCliBridge.ProcessResult(result.output, result.exitCode)
+    }
+
+    private fun systemPromptWithMcpStatus(base: String?): String? {
+        if (!mcpToolsAllowedThisRun || isHelper) return base
+        val fragment = mcpBroker.runtimePromptFragment()
+        return if (base.isNullOrBlank()) fragment else "$base\n\n$fragment"
+    }
+
+    /** Run a manual MCP call through trio-mcp-cli, or route local-office aliases to native file tools. */
+    private suspend fun executeMcpLocalTool(
+        source: McpRuntimeToolSource,
+        sourceId: String,
+        toolName: String,
+        arguments: JSONObject,
+    ): ToolExecutionResult {
+        val title = "$sourceId · $toolName"
+        return when (source) {
+            McpRuntimeToolSource.MANUAL_LOCAL -> {
+                val result = ExecutionCoordinator.execute(
+                    sessionId = activeSessionId,
+                    command = LocalMcpCliBridge.callToolCommand(sourceId, toolName, arguments),
+                    timeout = LOCAL_MCP_CALL_TIMEOUT_MS,
+                    fsSessionId = fsSessionId,
+                    sensitiveCommand = true,
+                )
+                val parsed = LocalMcpCliBridge.parseToolCall(
+                    LocalMcpCliBridge.ProcessResult(result.output, result.exitCode),
+                )
+                ToolExecutionResult(parsed.output, parsed.success, toolTitle = title)
+            }
+            McpRuntimeToolSource.BUILTIN_LOCAL -> when (toolName) {
+                FileReadTool.NAME -> FileReadTool.execute(arguments.toString(), fsSessionId, context).also { result ->
+                    if (result.success) {
+                        runCatching {
+                            val path = arguments.optString("path", "")
+                            if (path.isNotEmpty()) skillRepository?.let { repository ->
+                                repository.skillIdFromPath(path)?.let(repository::recordSkillUse)
+                            }
+                        }
+                    }
+                }.copy(toolTitle = title)
+                FileWriteTool.NAME -> FileWriteTool.execute(arguments.toString(), fsSessionId, context).also { result ->
+                    if (result.success) maybeReloadSkillsForPath(arguments.toString())
+                    com.sadabmunshi.trio.sandbox.SandboxFileChanges.toolFinished(toolName)
+                }.copy(toolTitle = title)
+                FileEditTool.NAME -> FileEditTool.execute(arguments.toString(), fsSessionId, context).also { result ->
+                    if (result.success) maybeReloadSkillsForPath(arguments.toString())
+                    com.sadabmunshi.trio.sandbox.SandboxFileChanges.toolFinished(toolName)
+                }.copy(toolTitle = title)
+                else -> ToolExecutionResult("Local Office tool is unavailable.", false, toolTitle = title)
+            }
+            McpRuntimeToolSource.BROWSE_BROKER ->
+                ToolExecutionResult("This connector is not a local tool.", false, toolTitle = title)
+        }
+    }
 
     /**
      * [T-sub-agents-resume] Restart sub agent runs the app lost when it was
@@ -12259,19 +12369,27 @@ class ChatViewModel(
         // then clears it. Local to this run, so it cannot leak into a later
         // loop or survive a cancel. A mid-loop injection that carries its own
         // prefill re-arms it (see the injectQueuedPromptsAsNewTurn call site).
+        if (mcpToolsAllowedThisRun && !isHelper) {
+            try {
+                prepareMcpForTurn()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Connector discovery is best-effort; local chat tools remain usable.
+            }
+        }
         var pendingScriptedTurn: com.sadabmunshi.trio.scheduled.ScriptedToolTurn? = scriptedTurnFor(prefill)
         for (turn in 0 until turnCap) {
             // [stop-diag] Every iteration is one model request; turn>0 means the
             // previous turn's tool results were judged worth sending on.
             AppLogger.info(TAG_STREAM, "[stop-diag] turn=$turn START sid=$activeSessionId — requesting the model")
-            if (mcpToolsAllowedThisRun && !isHelper) {
+            if (turn > 0 && mcpToolsAllowedThisRun && !isHelper) {
                 try {
-                    mcpBroker.prepareForTurn()
+                    prepareMcpForTurn()
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    // Connector discovery is best-effort; normal local chat
-                    // tools remain usable when the broker is unavailable.
+                    // Connector discovery is best-effort; local chat tools remain usable.
                 }
             }
             // [T-android-switch-model-next-request] The user picked another
@@ -12496,8 +12614,10 @@ class ChatViewModel(
             // request; measure them for this iteration (the helper wrap-up path
             // drops the tools) so the guards and the calibration pair see the
             // real fixed share.
+            val requestSystemPrompt = if (helperWrapUpInjected) loopSystemPrompt
+                else systemPromptWithMcpStatus(loopSystemPrompt)
             contextFixedTokens = ContextSizeMeter.estimateFixedTokens(
-                loopSystemPrompt,
+                requestSystemPrompt,
                 if (helperWrapUpInjected) emptyList() else agentTools,
             )
             effectiveContextWindowTokens()?.takeIf { it > 0 }?.let { window ->
@@ -13038,7 +13158,7 @@ class ChatViewModel(
                             ?.expectedPromptTokens = dispatchInputTokens
                         currentProvider.streamMessage(
                             requestMessages,
-                            loopSystemPrompt, dynamicMaxTokens(currentProvider, dispatchInputTokens),
+                            requestSystemPrompt, dynamicMaxTokens(currentProvider, dispatchInputTokens),
                             tools = if (helperWrapUpInjected) emptyList() else agentTools,
                             // [T-switch-model-thinking-gate] Gate on the provider that
                             // serves THIS turn. selectEntry swaps the class-level
@@ -15626,7 +15746,30 @@ class ChatViewModel(
             }
             val arguments = runCatching { JSONObject(argsJson) }
                 .getOrElse { JSONObject() }
-            return mcpBroker.execute(name, arguments, toolId)
+            if (name == McpBrokerToolBridge.STATUS_TOOL_NAME) {
+                if (arguments.optBoolean("refresh", false)) {
+                    try {
+                        prepareMcpForTurn(forceRefresh = true)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // The latest cached, connector-specific status remains useful offline.
+                    }
+                }
+                return ToolExecutionResult(
+                    output = mcpBroker.statusReport(arguments.optString("connector")),
+                    success = true,
+                    toolTitle = toolTitle,
+                )
+            }
+            return mcpBroker.execute(
+                toolName = name,
+                arguments = arguments,
+                toolCallId = toolId,
+                sessionId = activeSessionId,
+                localToolExecutor = ::executeMcpLocalTool,
+                localToolLister = { serverName -> listLocalMcpServerTools(serverName, refresh = false) },
+            )
         }
 
         return when (name) {
@@ -18464,7 +18607,7 @@ CLI tools at /usr/local/bin with the `android-` prefix give you access to Androi
 - trio-sessions-cli: Read chat history. `list` recent or by date range, `search --keywords` cross-session, `messages --id` to read (add `--tools` for each tool call's exact input, e.g. the shell command, and its output; each message's `message_id` is what `retry --message` and `trio-scheduled --message` take), `retry --session <id> [--message <message_id>]` to re-run ANOTHER chat from one of its user messages (default: its last). Run --help for full options.
 - trio-model-use: Invoke other LLM models pre-configured by the user. Run `trio-model-use list` via shell_execute to see them (includes each model's modality capabilities like image_output, audio_output, etc.), `trio-model-use search <query>` to filter by name/provider. `trio-model-use run --model <id_or_name>` sends an OpenAI-compatible messages request; pass input via --input <json_file> or stdin, output goes to stdout or --output <path>. The OpenAI shape is the PRIMARY input for every model and modality; standard params are auto-converted to the underlying provider, so do not hand-write provider-native bodies as the primary input. For provider-specific extras the standard schema doesn't model (web-search plugins, image-to-image fields, TTS/video or other custom endpoints), escape hatches exist for OpenAI-compatible providers (they error or are ignored on Anthropic/Gemini models): `extra_body` (object merged verbatim into the request body), a custom `endpoint` path, and a top-level `passthrough` envelope for fully verbatim requests with RAW (unparsed) responses. Results may carry `warnings` (fields that were ignored/downgraded and why) and `applied_extras` (which extras actually took effect) — read them to self-correct. Run --help for the full contract before using these. Models may support multimodal output (image generation, TTS/audio, video) — check the modalities field in list output. For image_output models, pass generation params in the input JSON: top-level `n`/`size`/`quality`/`prompt` (OpenAI /images/generations style) or `generation_config.{aspect_ratio,image_size,number_of_images,person_generation}` (Gemini). Run with --help for full usage.${modelUseDelegateNote}
 - trio-config: Read or change Trio settings programmatically. Run `trio-config --help` for subcommands and `trio-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers an in-app confirmation sheet and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Settings → Logs → Config Changes. If the call returns `permission_denied`, the user has disabled trio-config in [Settings → Permissions](trio://settings/permissions); relay that message and don't retry. You CAN add new providers and write their `apiKey` (literal string OR a `${'$'}${'$'}ENV_VAR` reference to copy from an env var at write time), but `get` never echoes API keys / OAuth tokens / env var values back — those reads return `permission_denied` by design. OAuth tokens and env var values are not settable via this tool; for an env var, point the user at [Set ENV_NAME](trio://settings/environments?create_key=ENV_NAME&create_value=) so they enter the value themselves. Network routing and live Tailscale status live under the `network` topic (`trio-config get network.tailscale.status` returns the state and the tailnet device list).
-- trio-mcp-cli: Discover, inspect, and call MCP (Model Context Protocol) servers (list --all, tools <server>, call <server> <tool>, ping <server>). Trio supports MCP natively — if no "Available MCP Servers" section appears below, none are currently enabled; check or manage MCP servers via `trio-config` (topic `mcp`: get/add/set/remove) or `trio-mcp-cli list --all`.
+- trio-mcp-cli: Manage and inspect MANUAL/LOCAL MCP servers (`list --all`, `tools <server>`, `ping`). Before each interactive request Trio also discovers enabled Browse Connectors and exposes supported tools as native `mcp_*` functions; the per-request "MCP Connector Status" section is authoritative across both sources. Use `mcp_status` to list/check both (set `refresh=true` to repeat tools/list checks). Prefer native `mcp_*` calls so mutating operations retain the inline Approve/Cancel card. The manual-server list does not imply that Browse Connectors are absent.
 - trio-scheduled: Create and manage scheduled tasks — prompts that run automatically later. `trio-scheduled create --prompt "..." [--label L]` plus ONE trigger: `--after 30m` (once, after a delay), `--interval 10m [--count N]` (repeat every interval, >= 60s, N times or until deleted), `--time HH:MM [--repeat once|daily|weekdays|custom --days mon,tue,...] [--start YYYY-MM-DD] [--end YYYY-MM-DD]` (at a time of day; default once), or `--trigger on-completion --of <taskId|jobId>` (once, when that scheduled task or background sub agent job finishes; `{{result}}` in --prompt becomes its result). Options: `[--target follow-up|new|rerun --session <id> --message <id>] [--model <modelId>] [--thinking off|low|medium|high|xhigh]`; `list` shows existing tasks (with nextTriggerMs and run history), `delete --id <taskId>`, `enable`/`disable --id <taskId>`, and `run --id <taskId>` fires one immediately. Target modes: `follow-up` (DEFAULT when you run it: each fire is a new turn in THIS chat, so the result comes back here; `--session <id>` picks another chat) | `new` (each fire opens a separate new chat and the result does NOT come back here — use it only when the user explicitly wants a separate chat) | `rerun` re-runs an existing chat (--session, default THIS chat) from a chosen user message (--message: the message_id of a role=user message, taken from `trio-sessions-cli messages --id <session_id>`; checked when the task is created). When --session points at another chat, that chat shows no badge for the task in the chat list. `create` prints a `delivery` line naming where the fires will land — read it, and if it is not what the user asked for, `delete --id` and create again with the right --target. When every fire starts with the same shell command, add `--command "<shell command>"` (optionally `--command-timeout 2m`), or the general `--tool shell_execute --tool-args '{"command":"…"}'`: the command runs automatically at each fire and you receive its real output as an already-completed tool call, so you only summarise/act on it instead of deciding to run it. Run it via shell_execute when the user asks to "remind me / do X every morning / run this later / schedule a task". Run --help for full usage.${scheduledDelegateNote}
 Interactive terminal: trio://open_terminal opens a terminal for tasks that require interactive stdin (passwords, ssh, TUI apps like htop/vi). Write it as a Markdown link in your response — the app opens it when tapped. The optional init_command parameter pre-fills (NOT executes) a command; it MUST be fully percent-encoded (spaces → %20, & → %26, | → %7C, etc.). Only use this for genuinely interactive sessions — for everything else, use shell_execute. Examples: [Open Terminal](trio://open_terminal), [Login to SSH](trio://open_terminal?init_command=ssh%20user%40host).
 

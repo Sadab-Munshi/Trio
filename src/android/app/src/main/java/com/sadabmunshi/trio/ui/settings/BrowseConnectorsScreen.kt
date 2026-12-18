@@ -122,6 +122,7 @@ fun BrowseConnectorsScreen(onBack: () -> Unit) {
             if (!OAuthCallbackHolder.consumeIfCurrent(callback)) return@collect
             when (repository.handleOAuthCallback(callback, currentUser, token)) {
                 ConnectorOAuthCallbackResult.Connected -> notify(R.string.connectors_oauth_connected)
+                ConnectorOAuthCallbackResult.ConnectedDisabled -> notify(R.string.connectors_oauth_connected_disabled)
                 ConnectorOAuthCallbackResult.Failed -> notify(R.string.connectors_oauth_error)
                 ConnectorOAuthCallbackResult.Ignored -> Unit
             }

@@ -3117,6 +3117,7 @@
     <string name="mcp_approval_cancelled">Cancelled. No external action was executed.</string>
     <string name="mcp_approval_timed_out">Approval expired. No external action was executed.</string>
     <string name="connectors_oauth_connected">Account connected.</string>
+    <string name="connectors_oauth_connected_disabled">Account connected, but this connector is disabled. Enable it in Browse Connectors to use it.</string>
     <string name="connectors_oauth_error">Could not complete the account connection. Try again.</string>
     <string name="connectors_oauth_disconnected">Account disconnected.</string>
     <string name="connectors_browser_error">No browser app is available to continue.</string>

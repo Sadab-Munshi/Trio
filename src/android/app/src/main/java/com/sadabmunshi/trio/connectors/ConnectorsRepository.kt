@@ -76,9 +76,15 @@ data class ConnectorHeaderField(
 enum class ConnectorOAuthProvider(
     val id: String,
     val functionName: String,
+    val connectorSlug: String,
+    val connectorKind: String,
+    val authType: String,
 ) {
-    GOOGLE("google", "oauth-google"),
-    MICROSOFT("microsoft", "oauth-microsoft");
+    GOOGLE("google", "oauth-google", "google-workspace", "builtin_google", "oauth_google"),
+    MICROSOFT("microsoft", "oauth-microsoft", "microsoft-365", "builtin_microsoft", "oauth_microsoft");
+
+    fun matches(connector: ConnectorCatalogEntry): Boolean =
+        connector.slug == connectorSlug && connector.kind == connectorKind && connector.authType == authType
 
     companion object {
         fun forAuthType(authType: String): ConnectorOAuthProvider? = when (authType.lowercase(Locale.ROOT)) {
@@ -118,7 +124,26 @@ data class ConnectorsUiState(
 sealed interface ConnectorOAuthCallbackResult {
     data object Ignored : ConnectorOAuthCallbackResult
     data object Connected : ConnectorOAuthCallbackResult
+    /** OAuth succeeded, but the matching catalog connector could not be enabled. */
+    data object ConnectedDisabled : ConnectorOAuthCallbackResult
     data object Failed : ConnectorOAuthCallbackResult
+}
+
+internal sealed interface OAuthConnectorEnablementPlan {
+    data object Unavailable : OAuthConnectorEnablementPlan
+    data object AlreadyEnabled : OAuthConnectorEnablementPlan
+    data class Enable(val connectorId: String) : OAuthConnectorEnablementPlan
+}
+
+/** Pure slug/kind/auth contract shared by callback handling and its regression tests. */
+internal fun oauthConnectorEnablementPlan(
+    provider: ConnectorOAuthProvider,
+    state: ConnectorsUiState,
+): OAuthConnectorEnablementPlan {
+    val connector = state.catalog.firstOrNull { provider.matches(it) && it.enabled }
+        ?: return OAuthConnectorEnablementPlan.Unavailable
+    return if (state.isEnabled(connector.id)) OAuthConnectorEnablementPlan.AlreadyEnabled
+    else OAuthConnectorEnablementPlan.Enable(connector.id)
 }
 
 /**
@@ -342,7 +367,13 @@ class ConnectorsRepository(context: Context) {
                         current.copy(oauthStatus = current.oauthStatus + (provider to status))
                     }
                     cacheOAuthStatus(userId, provider, status)
-                    ConnectorOAuthCallbackResult.Connected
+                    if (enableConnectorAfterOAuth(provider, userId, accessToken)) {
+                        ConnectorOAuthCallbackResult.Connected
+                    } else {
+                        // Keep the successful OAuth status, but make the
+                        // disabled user_connector/catalog state explicit in the UI.
+                        ConnectorOAuthCallbackResult.ConnectedDisabled
+                    }
                 }
             }
         } catch (cancelled: CancellationException) {
@@ -352,6 +383,37 @@ class ConnectorsRepository(context: Context) {
         } finally {
             clearPendingOAuth()
             markOAuthBusy(provider, false)
+        }
+    }
+
+    private suspend fun enableConnectorAfterOAuth(
+        provider: ConnectorOAuthProvider,
+        userId: String,
+        accessToken: String,
+    ): Boolean {
+        if (mutableState.value.catalog.none { provider.matches(it) }) {
+            // OAuth may finish before the screen's initial catalog fetch. Retry
+            // once here so a successful sign-in is not mistaken for a missing
+            // connector simply because the callback won the race.
+            try {
+                refresh(userId, accessToken)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The cached catalog remains available for the enablement check.
+            }
+        }
+        return when (val plan = oauthConnectorEnablementPlan(provider, mutableState.value)) {
+            OAuthConnectorEnablementPlan.Unavailable -> false
+            OAuthConnectorEnablementPlan.AlreadyEnabled -> true
+            is OAuthConnectorEnablementPlan.Enable -> try {
+                setConnectorEnabled(plan.connectorId, true, userId, accessToken)
+                mutableState.value.isEnabled(plan.connectorId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
         }
     }
 
