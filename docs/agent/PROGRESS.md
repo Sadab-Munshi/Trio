@@ -160,3 +160,15 @@
   `ScheduledTaskStore.kt`; no tests reference `ChatCloudSyncRepository` or
   `createFlow`. `git diff --check` passed. CI run 49864605575 on `373bf52`
   successfully assembled the debug APK; the unit-test job was skipped.
+- 2026-12-15 — Unified manual MCP and Browse Connectors discovery (`754c3b8`):
+  registered native `mcp_*` tools from local CLI and enabled cloud connectors,
+  added sanitized per-source status plus `mcp_status`, mapped Local Office to
+  Trio's native file tools, and retained approval cards with live schema checks
+  (including broker `approval_required` retry). OAuth success now enables the
+  matching catalog connector when possible and distinguishes a still-disabled
+  result. Added CLI quoting/parsing, approval-policy, and OAuth enablement-plan
+  tests. Static audit passed: 942 resource XML files parsed, no duplicate
+  values resources, all `R.string` references resolve in 12 changed/new
+  Kotlin/Java files, and `git diff --check` clean. No Gradle/unit-test, device,
+  live OAuth, or MCP broker run was performed. Next: inspect CI APK build, then
+  run Android tests/device and live connector verification in an enabled env.
