@@ -169,6 +169,8 @@
   result. Added CLI quoting/parsing, approval-policy, and OAuth enablement-plan
   tests. Static audit passed: 942 resource XML files parsed, no duplicate
   values resources, all `R.string` references resolve in 12 changed/new
-  Kotlin/Java files, and `git diff --check` clean. No Gradle/unit-test, device,
-  live OAuth, or MCP broker run was performed. Next: inspect CI APK build, then
-  run Android tests/device and live connector verification in an enabled env.
+  Kotlin/Java files, and `git diff --check` clean. The required push triggered
+  CI run 50227691930, which assembled the debug APK successfully; its
+  non-blocking unit-test job was skipped. No Gradle/tests ran locally, and no
+  device, live OAuth, or MCP broker run was performed. Next: execute Android
+  tests/device and live connector verification in an enabled environment.
